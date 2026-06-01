@@ -1,3 +1,5 @@
+2026-06-01:
+
 first thing, I went searching for nice datasets (pictures of sudoku tables):
 
 I didn't find any persian datasets so I think we can later take some pictures ourselves or find scattered pictures online
@@ -17,4 +19,6 @@ https://www.academia.edu/7799368/A_new_method_for_perspective_correction_of_docu
 so the current approach is to gather data from all those sources and try to use Classical CV to achieve good results and tune parameters
 
 so the next immediate task is to build the dataset
+
+--------------------
 
