@@ -1,2 +1,0 @@
-"""Sudoku computer-vision utilities."""
-
