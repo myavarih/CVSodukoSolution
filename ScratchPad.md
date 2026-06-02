@@ -22,3 +22,51 @@ so the next immediate task is to build the dataset
 
 --------------------
 
+2026-06-02:
+
+I cleaned up the data layout so it feels like one project instead of three random datasets sitting next to each other.
+
+What I ended up doing:
+
+- moved the first Sudoku dataset into `data/raw/sudoku/source_01_first_dataset/`
+- moved the third Sudoku dataset into `data/raw/sudoku/source_02_third_dataset/`
+- put the first dataset `.dat` labels in `manifests/` and left only `.jpg` files in `images/`
+- kept the third dataset as phase 1 only, plus a separate manual-test bundle
+- left phase 2 digit folders empty for now, because MNIST and other digit sets will be loaded later
+
+The phase 1 split is now built from a mix of the first and third datasets:
+
+- `train`
+- `val`
+- `test`
+
+I also wrote a `split_map.csv` so I can see where every image came from.
+
+One thing I noticed while checking the labels: the first dataset has one missing outline row, so `image103.jpg` has no entry in `outlines_sorted.csv`. That means any accuracy code later needs to skip or flag missing labels instead of assuming every image has a clean target.
+
+For phase 1, the metric is going to need to handle two label styles:
+
+- the first dataset gives me 4-corner outline labels
+- the third dataset gives me a box around the Sudoku region
+
+So I should not pretend those are the same thing. The score can be shared, but it needs separate reporting per source.
+
+For phase 2, the plan is still:
+
+- use phase 1 crops/results from the first dataset
+- train a CNN
+- add MNIST and other public digit datasets later
+
+I am not bringing in other datasets right now. The current scope is already enough to build the pipeline properly.
+
+What still needs to happen next:
+
+- write the phase 1 accuracy function
+- add phase 1 logic and try to optimize it
+
+The main point now is that the project has a cleaner shape, and I can work from one data tree instead of jumping around between dataset folders.
+
+
+the data directory structue: 
+
+
