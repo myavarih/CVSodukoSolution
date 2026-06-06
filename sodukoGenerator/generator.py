@@ -26,15 +26,19 @@ def findAllFonts():
 	fonts = set()
 
 	for font in fm.findSystemFonts():
-		if font.endswith(('.ttf', '.TTF')):
+		if not font.endswith(('.ttf', '.TTF')):
+			continue
+		try:
 			for table in TTFont(font)['cmap'].tables:
 				if table.cmap.get(ord('0')) == 'zero':
 					fonts.add(
 						fm.FontProperties(fname=font).get_name()
 					)
 					break
+		except Exception:
+			continue
 
-	return list(fonts)
+	return sorted(fonts)
 
 
 def base64ToPIL(x):
@@ -202,8 +206,11 @@ if __name__ == '__main__':
 	# Imports
 	import argparse
 	import os
+	import random
 
 	from solver import Sudoku
+
+	random.seed(42)
 
 	# Parser
 	parser = argparse.ArgumentParser(description='Sudoku Solver')
@@ -211,14 +218,21 @@ if __name__ == '__main__':
 	parser.add_argument('-n', '--number', type=int, default=100)
 	args = parser.parse_args()
 
-	# Directory where generator.py is located
-	project_dir = os.path.dirname(os.path.abspath(__file__))
+	# Project root (one level above sodukoGenerator/)
+	project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-	# Create output folder inside project
-	output_dir = os.path.join(project_dir, "new_generated_images")
-	os.makedirs(output_dir, exist_ok=True)
+	# Output directories inside data/raw/sudoku/source_3/
+	gen_dir = os.path.join(project_root, "data", "raw", "sudoku", "source_3")
+	images_dir = os.path.join(gen_dir, "images")
+	manifests_dir = os.path.join(gen_dir, "manifests")
+	labels_dir = os.path.join(gen_dir, "labels")
+	os.makedirs(images_dir, exist_ok=True)
+	os.makedirs(manifests_dir, exist_ok=True)
+	os.makedirs(labels_dir, exist_ok=True)
 
-	filename = os.path.join(output_dir, args.output) + '_{:04}'
+	jpg_path = os.path.join(images_dir, args.output) + '_{:04}.jpg'
+	dat_path = os.path.join(manifests_dir, args.output) + '_{:04}.dat'
+	json_path = os.path.join(labels_dir, args.output) + '_{:04}.json'
 
 	# Fonts
 	fonts = findAllFonts()
@@ -234,15 +248,13 @@ if __name__ == '__main__':
 		img, corners = draw(solution, random.choice(fonts))
 
 		## Save
-		basename = filename.format(i)
-
-		img.save(basename + '.jpg')
+		img.save(jpg_path.format(i))
 
 		np.savetxt(
-    		basename + '.dat',
-   		    solution,
-    		fmt='%d'
+			dat_path.format(i),
+			solution,
+			fmt='%d'
 		)
 
-		with open(basename + '.json', 'w') as f:
+		with open(json_path.format(i), 'w') as f:
 			json.dump(corners, f, indent=4)
