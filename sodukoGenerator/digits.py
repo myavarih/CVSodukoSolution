@@ -83,8 +83,9 @@ def detect(img):
 
 	Returns
 	-------
-	numpy.uint8
-		isolated grid image
+	(numpy.uint8, numpy.uint8, list, numpy.ndarray)
+		(isolated grid image, Otsu threshold image, all contours, selected grid contour)
+		Returns (None, None, None, None) if no grid is found.
 	"""
 
 	# Detect grid countour
@@ -101,16 +102,19 @@ def detect(img):
 			area = temp
 
 	if grid is None:
-		return None
+		return None, None, None, None
+
+	# Convex hull: bridges inward gaps from faint lines or shadows
+	hull = cv2.convexHull(grid)
 
 	# Isolate grid
 	mask = np.zeros(img.shape, dtype=np.uint8)
-	cv2.drawContours(mask, [grid], 0, 255, -1)
+	cv2.drawContours(mask, [hull], 0, 255, -1)
 	img = img.copy()
 	img[mask == 0] = 255
 
 	# Rotate
-	center, _, angle = cv2.minAreaRect(grid)
+	center, _, angle = cv2.minAreaRect(hull)
 
 	if angle < -45.:
 		angle += 90.
@@ -118,7 +122,7 @@ def detect(img):
 	M = cv2.getRotationMatrix2D(center, angle, 1)
 	img = cv2.warpAffine(img, M, (img.shape[1], img.shape[0]), borderValue=255)
 
-	return img
+	return img, thresh, cnts, grid
 
 
 def lines(img, ksize=3, w=2, h=5):
@@ -342,7 +346,7 @@ if __name__ == '__main__':
 			cv2.imshow('1 - Preprocessed', img)
 			cv2.waitKey()
 
-		img = detect(img)
+		img, _, _, _ = detect(img)
 
 		if verbose:
 			cv2.imshow('2 - Isolated', img)
