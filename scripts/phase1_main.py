@@ -192,7 +192,7 @@ def laplacian_sharpen(img: np.ndarray) -> np.ndarray:
 
 
 PAD_PX = 20
-IOU_THRESHOLD = 0.5       # IoU above which = correct (all sources)
+IOU_THRESHOLD = 0.9       # IoU above which = correct (source_2)
 gt_lookup = load_all_ground_truth(BASE)
 
 stats = {
@@ -252,16 +252,20 @@ for src in SOURCES:
                                 cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 255, 255), 1)
             corner_panel = cv2.resize(corner_overlay, size)
 
+            correct_flag = False
+            correct_flag = False
             if gt_entry is not None:
                 detected = corners - PAD_PX
                 if src in ("source_1", "source_3"):
                     errs = np.linalg.norm(detected - gt_entry, axis=1)
-                    stats[src]["corner_err"].append(float(errs.mean()))
+                    mean_err = float(errs.mean())
+                    stats[src]["corner_err"].append(mean_err)
                     stats[src]["max_err"].append(float(errs.max()))
-                    iou = polygon_iou(detected, gt_entry)
-                    stats[src]["ious"].append(iou)
-                    if iou >= IOU_THRESHOLD:
+                    stats[src]["ious"].append(polygon_iou(detected, gt_entry))
+                    thresh_px = max(orig_h, orig_w) / 100
+                    if mean_err < thresh_px:
                         stats[src]["correct"] += 1
+                        correct_flag = True
                 elif src == "source_2":
                     db = np.array([
                         detected[:, 0].min(), detected[:, 1].min(),
@@ -271,18 +275,20 @@ for src in SOURCES:
                     stats[src]["ious"].append(best)
                     if best >= IOU_THRESHOLD:
                         stats[src]["correct"] += 1
+                        correct_flag = True
             else:
                 stats[src]["no_gt"] += 1
 
-            cell_dir = CELLS_OUT / src / f.stem
-            if not cell_dir.exists():
-                cell_dir.mkdir(parents=True)
-            cell_src = cv2.resize(straightened, (1260, 1260))
-            cell_src = laplacian_sharpen(cell_src)
-            for r in range(9):
-                for c in range(9):
-                    cell = cell_src[r * 140:(r + 1) * 140, c * 140:(c + 1) * 140]
-                    cv2.imwrite(str(cell_dir / f"row{r}_col{c}.jpg"), cell)
+            if correct_flag:
+                cell_dir = CELLS_OUT / src / f.stem
+                if not cell_dir.exists():
+                    cell_dir.mkdir(parents=True)
+                cell_src = cv2.resize(straightened, (1260, 1260))
+                cell_src = laplacian_sharpen(cell_src)
+                for r in range(9):
+                    for c in range(9):
+                        cell = cell_src[r * 140:(r + 1) * 140, c * 140:(c + 1) * 140]
+                        cv2.imwrite(str(cell_dir / f"row{r}_col{c}.jpg"), cell)
 
         except Exception:
             stats[src]["failed"] += 1
@@ -340,7 +346,7 @@ for src in SOURCES:
         f"{mean_ce:>14} {max_ce:>13} {mean_iou:>8}"
     )
 print("=" * 110)
-print(f"  Threshold: IoU >= {IOU_THRESHOLD} (all sources)")
+print(f"  Thresholds: CornerErr < 1/100 of max(h,w) (source_1/3)  |  IoU >= {IOU_THRESHOLD} (source_2)")
 print("  CornerErr    = mean Euclidean distance per corner (detected vs ground truth)")
 print("  IoU          = intersection-over-union of quadrilaterals (source_1/3) or bounding boxes (source_2)")
 print("  %Correct     = percentage of images with GT that pass the threshold")
