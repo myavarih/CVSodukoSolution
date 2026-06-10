@@ -90,6 +90,11 @@ def detect(img):
 
 	# Detect grid countour
 	_, thresh = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+	thresh = cv2.dilate(
+		thresh,
+		cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3)),
+		iterations=2
+	)
 	cnts, _ = cv2.findContours(thresh, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
 
 	grid = None
