@@ -256,12 +256,11 @@ for src in SOURCES:
                 detected = corners - PAD_PX
                 if src in ("source_1", "source_3"):
                     errs = np.linalg.norm(detected - gt_entry, axis=1)
-                    mean_err = float(errs.mean())
-                    stats[src]["corner_err"].append(mean_err)
+                    stats[src]["corner_err"].append(float(errs.mean()))
                     stats[src]["max_err"].append(float(errs.max()))
-                    stats[src]["ious"].append(polygon_iou(detected, gt_entry))
-                    thresh_px = max(orig_h, orig_w) / 200
-                    if mean_err < thresh_px:
+                    iou = polygon_iou(detected, gt_entry)
+                    stats[src]["ious"].append(iou)
+                    if iou >= IOU_THRESHOLD:
                         stats[src]["correct"] += 1
                 elif src == "source_2":
                     db = np.array([
@@ -341,7 +340,7 @@ for src in SOURCES:
         f"{mean_ce:>14} {max_ce:>13} {mean_iou:>8}"
     )
 print("=" * 110)
-print(f"  Thresholds: CornerErr < 1/200 of max(h,w) (source_1/3)  |  IoU >= {IOU_THRESHOLD} (source_2)")
+print(f"  Threshold: IoU >= {IOU_THRESHOLD} (all sources)")
 print("  CornerErr    = mean Euclidean distance per corner (detected vs ground truth)")
 print("  IoU          = intersection-over-union of quadrilaterals (source_1/3) or bounding boxes (source_2)")
 print("  %Correct     = percentage of images with GT that pass the threshold")
