@@ -23,7 +23,7 @@ IMG_EXTS      = {".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif"}
 
 GRID_SIZE     = 252      # 28 * 9 — each cell comes out exactly 28×28px
 CELL_SIZE     = GRID_SIZE // 9   # 28px per cell
-IOU_THRESHOLD = 0.9      # minimum IoU to count as correct detection (source_2)
+IOU_THRESHOLD = 0.96      # minimum IoU to count as correct detection (source_2)
 
 # Visualization
 PANEL_SIZE    = 300      # each debug panel is scaled to this width/height
