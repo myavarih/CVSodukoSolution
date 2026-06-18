@@ -24,6 +24,7 @@ IMG_EXTS      = {".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif"}
 GRID_SIZE     = 252      # 28 * 9 — each cell comes out exactly 28×28px
 CELL_SIZE     = GRID_SIZE // 9   # 28px per cell
 IOU_THRESHOLD = 0.96      # minimum IoU to count as correct detection (source_2)
+THRESH_MODE = "simple_invert"  # "adaptive" or "simple_invert"
 
 # Visualization
 PANEL_SIZE    = 300      # each debug panel is scaled to this width/height
@@ -163,6 +164,58 @@ def straighten(img: np.ndarray, grid: np.ndarray) -> tuple[np.ndarray, np.ndarra
     return warped, src
 
 
+def binarize_warped(
+    warped: np.ndarray,
+    mode: str = "adaptive",
+) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Convert the straightened board to binary form and clean it up.
+
+    Returns:
+      - raw threshold output
+      - cleaned binary image after morphology
+
+    Uses adaptive thresholding or a simple grayscale inversion on the warped
+    image, then removes small noise and suppresses horizontal/vertical line
+    segments longer than 23 pixels so cell crops are less contaminated by
+    grid artifacts.
+    """
+    gray = cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY) if warped.ndim == 3 else warped.copy()
+
+    if mode == "adaptive":
+        thresh = cv2.adaptiveThreshold(
+            gray,
+            255,
+            cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+            cv2.THRESH_BINARY_INV,
+            11,
+            2,
+        )
+    elif mode == "simple_invert":
+        thresh = cv2.bitwise_not(gray)
+        return thresh, thresh
+    else:
+        raise ValueError(f"Unknown threshold mode: {mode}")
+
+    # Remove isolated specks first.
+    open_3_circle_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+    cleaned = cv2.morphologyEx(thresh, cv2.MORPH_OPEN, open_3_circle_kernel, iterations=1)
+
+    # Extract larger connected horizontal/diagonal structures and remove them.
+    open_1x16_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (16, 1))
+    open_16x1_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 16))
+
+    feature_1x16 = cv2.morphologyEx(cleaned, cv2.MORPH_OPEN, open_1x16_kernel)
+    feature_16x1 = cv2.morphologyEx(cleaned, cv2.MORPH_OPEN, open_16x1_kernel)
+
+    cleaned = cv2.subtract(cleaned, feature_1x16)
+    cleaned = cv2.subtract(cleaned, feature_16x1)
+
+    # Reconnect slightly broken strokes after removing the large structures.
+    cleaned = cv2.morphologyEx(cleaned, cv2.MORPH_OPEN, open_3_circle_kernel, iterations=1)
+    return thresh, cleaned
+
+
 # ── Cell extraction ────────────────────────────────────────────────────────────
 
 def save_cells(grid_img: np.ndarray, out_dir: Path) -> None:
@@ -174,7 +227,7 @@ def save_cells(grid_img: np.ndarray, out_dir: Path) -> None:
 
     for r in range(9):
         for c in range(9):
-            cell = 255 - grid_img[
+            cell = grid_img[
                 r * CELL_SIZE : (r + 1) * CELL_SIZE,
                 c * CELL_SIZE : (c + 1) * CELL_SIZE,
             ]
@@ -258,11 +311,13 @@ def save_debug_image(
     grid:     np.ndarray,
     corners:  np.ndarray,
     gt_entry,
-    warped:   np.ndarray,
+    warped_thresh: np.ndarray,
+    warped_clean:  np.ndarray,
 ) -> None:
     """
-    Save a 5-panel debug strip for one image:
-      Original | Preprocessed | Contours | Corners (+ GT diff) | Straightened
+    Save a 6-panel debug strip for one image:
+      Original | Preprocessed | Contours | Corners (+ GT diff) |
+      Threshold | Morph Cleaned
     """
     h, w  = img.shape[:2]
     scale = PANEL_SIZE / max(h, w)
@@ -275,10 +330,11 @@ def save_debug_image(
     panel_proc     = _scale_to_panel(_to_bgr(proc))
     panel_contours = _scale_to_panel(contour_overlay)
     panel_corner   = draw_corners_panel(img, corners, gt_entry, scale)
-    panel_warp     = _to_bgr(255 - warped)
+    panel_thresh   = _to_bgr(warped_thresh)
+    panel_clean    = _to_bgr(warped_clean)
 
-    panels = [panel_orig, panel_proc, panel_contours, panel_corner, panel_warp]
-    titles = ["Original", "Preprocessed", "Contours", "Corners", "Straightened"]
+    panels = [panel_orig, panel_proc, panel_contours, panel_corner, panel_thresh, panel_clean]
+    titles = ["Original", "Preprocessed", "Contours", "Corners", "Adaptive Threshold", "Morph Cleaned"]
 
     # Pad all panels to the same height before stacking horizontally
     max_h    = max(p.shape[0] for p in panels)
@@ -472,27 +528,17 @@ for src in SOURCES:
             print(f"  NO GRID: {src}/{f.name}")
             continue
 
-        # Recompute thresh for visualization (same logic as inside detect_grid)
-        _, thresh = cv2.threshold(proc, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-        thresh    = cv2.dilate(thresh,
-                               cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)),
-                               iterations=2)
-
-        # Recompute thresh for visualization (same logic as inside detect_grid)
-        _, thresh = cv2.threshold(proc, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-        thresh    = cv2.dilate(thresh,
-                               cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)),
-                               iterations=2)
-
         try:
             # Warp detected grid to a flat GRID_SIZE × GRID_SIZE square
             warped, corners = straighten(img, grid)
-            warped_gray     = cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY)
+            warped_thresh, warped_clean = binarize_warped(warped, mode=THRESH_MODE)
 
             # GT corners for sources with polygon GT (source_2 uses bbox so skip corner panel GT)
             gt_corners = gt_entry if src in ("source_1", "source_3") else None
 
-            save_debug_image(src, f.stem, img, proc, grid, corners, gt_corners, warped_gray)
+            save_debug_image(
+                src, f.stem, img, proc, grid, corners, gt_corners, warped_thresh, warped_clean
+            )
 
             if gt_entry is not None:
                 correct, mean_err, max_err, iou = evaluate(
@@ -504,11 +550,11 @@ for src in SOURCES:
                     stats[src]["max_err"].append(max_err)
                 if correct:
                     stats[src]["correct"] += 1
-                    save_cells(warped_gray, CELLS_OUT / src / f.stem)
+                    save_cells(warped_clean, CELLS_OUT / src / f.stem)
             else:
                 # No ground truth — save cells anyway, skip accuracy tracking
                 stats[src]["no_gt"] += 1
-                save_cells(warped_gray, CELLS_OUT / src / f.stem)
+                save_cells(warped_clean, CELLS_OUT / src / f.stem)
 
             stats[src]["successful"] += 1
 
