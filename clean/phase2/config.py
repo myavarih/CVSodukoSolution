@@ -26,7 +26,8 @@ FT_RUN_DIR = os.path.join(BASE_DIR, "stage2_finetune")
 
 DATASET_PATH = str(LOCAL_DATASET_ROOT / "phase1_cells_dataset.npz")
 FT_DATASET_PATH = str(PROJECT_ROOT / "clean" / "phase1" / "npz" / "phase1_cells_dataset.npz")
-STAGE1_MODEL_PATH = os.path.join(RUN_DIR, "best_model2.keras")
+STAGE1_MODEL_PATH = os.path.join(RUN_DIR, "stage1_best.pt")
+STAGE2_MODEL_PATH = os.path.join(FT_RUN_DIR, "stage2_final.pt")
 
 
 def make_run_stamp():

@@ -11,7 +11,7 @@ if __package__ in (None, ""):
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
 
-from clean.phase2.config import CHECKPOINT_DIR, DATASET_PATH, FT_DATASET_PATH, FT_RUN_DIR, LOGS_ROOT, PLOTS_ROOT, RUN_DIR, SEED, make_run_stamp
+from clean.phase2.config import CHECKPOINT_DIR, DATASET_PATH, FT_DATASET_PATH, FT_RUN_DIR, LOGS_ROOT, PLOTS_ROOT, RUN_DIR, SEED, STAGE1_MODEL_PATH, STAGE2_MODEL_PATH, make_run_stamp
 from clean.phase2.data_utils import load_npz_dataset
 from clean.phase2.dataset_builder import build_dataset
 from clean.phase2.evaluation_utils import evaluate_dual_branch_model, evaluate_finetuned_model, plot_history, set_plot_dir, show_wrong_predictions
@@ -73,6 +73,7 @@ def _main(run_dir, checkpoint_dir, ft_run_dir, plots_root, device):
     model, feature_a, feature_b = build_dual_branch_model()
     history = train_dual_branch_model(model, train_ds, val_ds, str(run_dir), str(checkpoint_dir), device=device)
     plot_history(history, "Stage 1")
+    torch.save(model.state_dict(), STAGE1_MODEL_PATH)
     evaluate_dual_branch_model(model, build_val_dataset(X_test, y_test), y_test, device=device)
 
     X_ft_train, y_ft_train, X_ft_val, y_ft_val, X_ft_test, y_ft_test = load_finetune_dataset(FT_DATASET_PATH)
@@ -98,6 +99,8 @@ def _main(run_dir, checkpoint_dir, ft_run_dir, plots_root, device):
     history_phase2 = compile_and_train(combined_model, ft_train_ds, ft_val_ds, class_weight_dict, run_dir=str(ft_run_dir), phase=2, device=device)
     plot_history(history_phase1, "Phase 1 (classifier only)")
     plot_history(history_phase2, "Phase 2 (full fine-tune)")
+    torch.save(combined_model.state_dict(), STAGE2_MODEL_PATH)
+    print(f"Saved final combined model to {STAGE2_MODEL_PATH}")
 
     y_pred = evaluate_finetuned_model(combined_model, build_ft_val_dataset(X_ft_test, y_ft_test), y_ft_test, X_ft_test, device=device)
     show_wrong_predictions(X_ft_test, y_ft_test, y_pred)

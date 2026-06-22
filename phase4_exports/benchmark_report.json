@@ -1,0 +1,9 @@
+{
+  "pytorch_model_mb": 0.993,
+  "torchscript_mb": 1.044,
+  "onnx_mb": 0.045,
+  "pytorch_cpu_ms": 7.469,
+  "torchscript_cpu_ms": 5.756,
+  "onnx_cpu_ms": 2.876,
+  "notes": "ONNX runtime benchmarking is included when onnxruntime is installed."
+}
