@@ -19,22 +19,50 @@ from PIL import Image
 # Functions #
 #############
 
-def findAllFonts():
+def findEnglishFonts():
 	import matplotlib.font_manager as fm
 	from fontTools.ttLib import TTFont
 
 	fonts = set()
+	allowed_prefixes = (
+		"DejaVu",
+		"Liberation",
+		"Lato",
+		"Ubuntu",
+		"Adwaita",
+		"Carlito",
+		"Caladea",
+		"FreeSans",
+		"FreeSerif",
+		"FreeMono",
+		"Nimbus",
+		"JetBrains Mono",
+		"Caskaydia Mono",
+		"Cascadia Code",
+		"Hack",
+		"Open Sans",
+		"Roboto",
+		"Source Code Pro",
+		"PT Sans",
+		"PT Serif",
+	)
 
 	for font in fm.findSystemFonts():
 		if not font.endswith(('.ttf', '.TTF')):
 			continue
 		try:
-			for table in TTFont(font)['cmap'].tables:
-				if table.cmap.get(ord('0')) == 'zero':
-					fonts.add(
-						fm.FontProperties(fname=font).get_name()
-					)
-					break
+			props = fm.FontProperties(fname=font)
+			family = props.get_name()
+			if not family or not any(family.startswith(prefix) for prefix in allowed_prefixes):
+				continue
+
+			tt = TTFont(font)
+			cmap = tt["cmap"]
+			required_chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+			if not all(any(table.cmap.get(ord(ch)) is not None for table in cmap.tables) for ch in required_chars):
+				continue
+
+			fonts.add(family)
 		except Exception:
 			continue
 
@@ -61,7 +89,7 @@ def buildPrintedDigits(filename, size=28):
 			ctx = cairo.Context(surface)
 			ctx.scale(size, size)
 
-			for font in findAllFonts():
+			for font in findEnglishFonts():
 				## Select Font
 				ctx.select_font_face(
 					font,
@@ -235,7 +263,7 @@ if __name__ == '__main__':
 	json_path = os.path.join(labels_dir, args.output) + '_{:04}.json'
 
 	# Fonts
-	fonts = findAllFonts()
+	fonts = findEnglishFonts()
 
 	# Grids
 	for i in range(1, args.number + 1):

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from PIL import Image, ImageOps
 
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
@@ -530,7 +531,18 @@ for src in SOURCES:
 
         try:
             # Warp detected grid to a flat GRID_SIZE × GRID_SIZE square
+
             warped, corners = straighten(img, grid)
+
+            # Fix orientation after warp
+            orientation = Image.open(str(f)).getexif().get(274)
+            if orientation == 6:
+                warped = cv2.rotate(warped, cv2.ROTATE_90_COUNTERCLOCKWISE)
+            elif orientation == 8:
+                warped = cv2.rotate(warped, cv2.ROTATE_90_CLOCKWISE)
+            elif orientation == 3:
+                warped = cv2.rotate(warped, cv2.ROTATE_180)
+
             warped_thresh, warped_clean = binarize_warped(warped, mode=THRESH_MODE)
 
             # GT corners for sources with polygon GT (source_2 uses bbox so skip corner panel GT)
