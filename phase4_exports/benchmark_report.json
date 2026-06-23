@@ -1,9 +1,10 @@
 {
+  "batch_size": 81,
   "pytorch_model_mb": 0.993,
   "torchscript_mb": 1.044,
-  "onnx_mb": 0.045,
-  "pytorch_cpu_ms": 7.469,
-  "torchscript_cpu_ms": 5.756,
-  "onnx_cpu_ms": 2.876,
-  "notes": "ONNX runtime benchmarking is included when onnxruntime is installed."
+  "onnx_mb": 0.972,
+  "pytorch_cpu_ms": 20.471,
+  "torchscript_cpu_ms": 18.257,
+  "onnx_cpu_ms": 5.429,
+  "notes": "Batch=81 (one full Sudoku grid). Warmup=10 rounds discarded. ONNX size includes consolidated weights (no external .data file)."
 }

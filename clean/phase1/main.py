@@ -487,128 +487,129 @@ def evaluate(
 
 # ── Main loop ──────────────────────────────────────────────────────────────────
 
-gt_lookup = load_ground_truth(BASE)
+if __name__ == "__main__":
+    gt_lookup = load_ground_truth(BASE)
 
-stats = {
-    src: {
-        "total":      0,
-        "successful": 0,
-        "no_grid":    0,
-        "failed":     0,
-        "no_gt":      0,
-        "correct":    0,
-        "corner_err": [],
-        "max_err":    [],
-        "ious":       [],
+    stats = {
+        src: {
+            "total":      0,
+            "successful": 0,
+            "no_grid":    0,
+            "failed":     0,
+            "no_gt":      0,
+            "correct":    0,
+            "corner_err": [],
+            "max_err":    [],
+            "ious":       [],
+        }
+        for src in SOURCES
     }
-    for src in SOURCES
-}
 
-for src in SOURCES:
-    img_dir = BASE / src / "images"
-    if not img_dir.exists():
-        continue
-
-    for f in sorted(img_dir.iterdir()):
-        if f.suffix.lower() not in IMG_EXTS:
+    for src in SOURCES:
+        img_dir = BASE / src / "images"
+        if not img_dir.exists():
             continue
 
-        stats[src]["total"] += 1
-        gt_entry = gt_lookup.get((src, f.name))
+        for f in sorted(img_dir.iterdir()):
+            if f.suffix.lower() not in IMG_EXTS:
+                continue
 
-        # Load image and capture size
-        img            = load(str(f))
-        orig_h, orig_w = img.shape[:2]
+            stats[src]["total"] += 1
+            gt_entry = gt_lookup.get((src, f.name))
 
-        # Preprocess and detect grid contour
-        proc = preprocess(img)
-        grid = detect_grid(proc)
+            # Load image and capture size
+            img            = load(str(f))
+            orig_h, orig_w = img.shape[:2]
 
-        if grid is None:
-            stats[src]["no_grid"] += 1
-            print(f"  NO GRID: {src}/{f.name}")
-            continue
+            # Preprocess and detect grid contour
+            proc = preprocess(img)
+            grid = detect_grid(proc)
 
-        try:
-            # Warp detected grid to a flat GRID_SIZE × GRID_SIZE square
+            if grid is None:
+                stats[src]["no_grid"] += 1
+                print(f"  NO GRID: {src}/{f.name}")
+                continue
 
-            warped, corners = straighten(img, grid)
+            try:
+                # Warp detected grid to a flat GRID_SIZE × GRID_SIZE square
 
-            # Fix orientation after warp
-            orientation = Image.open(str(f)).getexif().get(274)
-            if orientation == 6:
-                warped = cv2.rotate(warped, cv2.ROTATE_90_COUNTERCLOCKWISE)
-            elif orientation == 8:
-                warped = cv2.rotate(warped, cv2.ROTATE_90_CLOCKWISE)
-            elif orientation == 3:
-                warped = cv2.rotate(warped, cv2.ROTATE_180)
+                warped, corners = straighten(img, grid)
 
-            warped_thresh, warped_clean = binarize_warped(warped, mode=THRESH_MODE)
+                # Fix orientation after warp
+                orientation = Image.open(str(f)).getexif().get(274)
+                if orientation == 6:
+                    warped = cv2.rotate(warped, cv2.ROTATE_90_COUNTERCLOCKWISE)
+                elif orientation == 8:
+                    warped = cv2.rotate(warped, cv2.ROTATE_90_CLOCKWISE)
+                elif orientation == 3:
+                    warped = cv2.rotate(warped, cv2.ROTATE_180)
 
-            # GT corners for sources with polygon GT (source_2 uses bbox so skip corner panel GT)
-            gt_corners = gt_entry if src in ("source_1", "source_3") else None
+                warped_thresh, warped_clean = binarize_warped(warped, mode=THRESH_MODE)
 
-            save_debug_image(
-                src, f.stem, img, proc, grid, corners, gt_corners, warped_thresh, warped_clean
-            )
+                # GT corners for sources with polygon GT (source_2 uses bbox so skip corner panel GT)
+                gt_corners = gt_entry if src in ("source_1", "source_3") else None
 
-            if gt_entry is not None:
-                correct, mean_err, max_err, iou = evaluate(
-                    src, corners, gt_entry, orig_h, orig_w,
+                save_debug_image(
+                    src, f.stem, img, proc, grid, corners, gt_corners, warped_thresh, warped_clean
                 )
-                stats[src]["ious"].append(iou)
-                if mean_err is not None:
-                    stats[src]["corner_err"].append(mean_err)
-                    stats[src]["max_err"].append(max_err)
-                if correct:
-                    stats[src]["correct"] += 1
+
+                if gt_entry is not None:
+                    correct, mean_err, max_err, iou = evaluate(
+                        src, corners, gt_entry, orig_h, orig_w,
+                    )
+                    stats[src]["ious"].append(iou)
+                    if mean_err is not None:
+                        stats[src]["corner_err"].append(mean_err)
+                        stats[src]["max_err"].append(max_err)
+                    if correct:
+                        stats[src]["correct"] += 1
+                        save_cells(warped_clean, CELLS_OUT / src / f.stem)
+                else:
+                    # No ground truth — save cells anyway, skip accuracy tracking
+                    stats[src]["no_gt"] += 1
                     save_cells(warped_clean, CELLS_OUT / src / f.stem)
-            else:
-                # No ground truth — save cells anyway, skip accuracy tracking
-                stats[src]["no_gt"] += 1
-                save_cells(warped_clean, CELLS_OUT / src / f.stem)
 
-            stats[src]["successful"] += 1
+                stats[src]["successful"] += 1
 
-        except Exception as e:
-            stats[src]["failed"] += 1
-            print(f"  FAILED: {src}/{f.name}  ({e})")
+            except Exception as e:
+                stats[src]["failed"] += 1
+                print(f"  FAILED: {src}/{f.name}  ({e})")
 
 
-# ── Accuracy summary ───────────────────────────────────────────────────────────
+    # ── Accuracy summary ───────────────────────────────────────────────────────
 
-W = 110
-print(f"\n{'=' * W}")
-print("ACCURACY SUMMARY")
-print(f"{'=' * W}")
+    W = 110
+    print(f"\n{'=' * W}")
+    print("ACCURACY SUMMARY")
+    print(f"{'=' * W}")
 
-header = (
-    f"{'Source':<12} {'Total':>6} {'OK':>6} {'NoGrid':>7} {'Fail':>5} {'NoGT':>5}  "
-    f"{'Correct':>7} {'%Corr':>7}  {'MeanCornerErr':>14} {'MaxCornerErr':>13} {'MeanIoU':>8}"
-)
-print(header)
-print(f"{'-' * W}")
-
-for src in SOURCES:
-    s        = stats[src]
-    n_ce     = len(s["corner_err"])
-    correct  = s["correct"]
-    total_gt = len(s["ious"]) + s["no_gt"]
-
-    pct      = f"{correct / max(total_gt, 1) * 100:>6.1f}%" if total_gt  else "      —"
-    mean_ce  = f"{np.mean(s['corner_err']):>8.2f}px"        if n_ce      else "         —"
-    max_ce   = f"{np.mean(s['max_err']):>8.2f}px"           if n_ce      else "         —"
-    mean_iou = f"{np.mean(s['ious']):>7.4f}"                if s["ious"] else "       —"
-
-    print(
-        f"{src:<12} {s['total']:>6} {s['successful']:>6} {s['no_grid']:>7} "
-        f"{s['failed']:>5} {s['no_gt']:>5}  {correct:>7} {pct:>7}  "
-        f"{mean_ce:>14} {max_ce:>13} {mean_iou:>8}"
+    header = (
+        f"{'Source':<12} {'Total':>6} {'OK':>6} {'NoGrid':>7} {'Fail':>5} {'NoGT':>5}  "
+        f"{'Correct':>7} {'%Corr':>7}  {'MeanCornerErr':>14} {'MaxCornerErr':>13} {'MeanIoU':>8}"
     )
+    print(header)
+    print(f"{'-' * W}")
 
-print(f"{'=' * W}")
-print(f"  Thresholds : CornerErr < 1/100 of max(h,w) for source_1/3  |  IoU >= {IOU_THRESHOLD} for source_2")
-print("  CornerErr  : mean Euclidean distance per corner (detected vs ground truth, original pixel space)")
-print("  IoU        : polygon IoU for source_1/3,  bounding-box IoU for source_2")
-print("  %Correct   : fraction of images with ground truth that pass the threshold")
-print(f"{'=' * W}")
+    for src in SOURCES:
+        s        = stats[src]
+        n_ce     = len(s["corner_err"])
+        correct  = s["correct"]
+        total_gt = len(s["ious"]) + s["no_gt"]
+
+        pct      = f"{correct / max(total_gt, 1) * 100:>6.1f}%" if total_gt  else "      —"
+        mean_ce  = f"{np.mean(s['corner_err']):>8.2f}px"        if n_ce      else "         —"
+        max_ce   = f"{np.mean(s['max_err']):>8.2f}px"           if n_ce      else "         —"
+        mean_iou = f"{np.mean(s['ious']):>7.4f}"                if s["ious"] else "       —"
+
+        print(
+            f"{src:<12} {s['total']:>6} {s['successful']:>6} {s['no_grid']:>7} "
+            f"{s['failed']:>5} {s['no_gt']:>5}  {correct:>7} {pct:>7}  "
+            f"{mean_ce:>14} {max_ce:>13} {mean_iou:>8}"
+        )
+
+    print(f"{'=' * W}")
+    print(f"  Thresholds : CornerErr < 1/100 of max(h,w) for source_1/3  |  IoU >= {IOU_THRESHOLD} for source_2")
+    print("  CornerErr  : mean Euclidean distance per corner (detected vs ground truth, original pixel space)")
+    print("  IoU        : polygon IoU for source_1/3,  bounding-box IoU for source_2")
+    print("  %Correct   : fraction of images with ground truth that pass the threshold")
+    print(f"{'=' * W}")
