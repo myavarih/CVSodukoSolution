@@ -9,7 +9,7 @@ from PIL import Image, ImageOps
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 
-BASE      = Path("./data/sudoku_images")
+BASE      = Path("./data")
 CELLS_OUT = Path("./phase1/cropped_cells")
 DEBUG_OUT = Path("./phase1/debug")
 
@@ -189,11 +189,21 @@ def binarize_warped(
             255,
             cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
             cv2.THRESH_BINARY_INV,
-            11,
-            2,
+            21,
+            8,
         )
     elif mode == "simple_invert":
         thresh = cv2.bitwise_not(gray)
+
+        kernel = np.array([
+                 [0, -1,  0],
+                 [-1,  5, -1],
+                 [0, -1, 0]
+        ], dtype=np.float32)
+
+        thresh = cv2.filter2D(thresh, ddepth=-1, kernel=kernel)
+        
+
         return thresh, thresh
     else:
         raise ValueError(f"Unknown threshold mode: {mode}")

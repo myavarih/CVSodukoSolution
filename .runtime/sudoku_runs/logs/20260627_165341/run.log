@@ -1,0 +1,166 @@
+Loading Kaggle dataset: kshitijdhama/printed-digits-dataset …
+Downloading to /home/emmwhy/.cache/kagglehub/datasets/kshitijdhama/printed-digits-dataset/66.archive...
+  0%|          | 0.00/6.56M [00:00<?, ?B/s] 15%|#5        | 1.00M/6.56M [00:00<00:05, 1.13MB/s] 31%|###       | 2.00M/6.56M [00:01<00:02, 1.87MB/s] 46%|####5     | 3.00M/6.56M [00:01<00:01, 2.76MB/s] 61%|######1   | 4.00M/6.56M [00:01<00:01, 2.38MB/s] 76%|#######6  | 5.00M/6.56M [00:02<00:00, 3.00MB/s] 92%|#########1| 6.00M/6.56M [00:02<00:00, 3.10MB/s]100%|##########| 6.56M/6.56M [00:02<00:00, 2.72MB/s]
+Extracting files...
+  Downloaded to: /home/emmwhy/.cache/kagglehub/datasets/kshitijdhama/printed-digits-dataset/versions/66
+  Loaded 5,658 samples, classes: [1 2 3 4 5 6 7 8 9]
+Loading Kaggle dataset: dhruvmomoman/printed-digits …
+Downloading to /home/emmwhy/.cache/kagglehub/datasets/dhruvmomoman/printed-digits/1.archive...
+  0%|          | 0.00/8.93M [00:00<?, ?B/s] 11%|#1        | 1.00M/8.93M [00:01<00:09, 895kB/s] 22%|##2       | 2.00M/8.93M [00:01<00:04, 1.79MB/s] 34%|###3      | 3.00M/8.93M [00:01<00:02, 2.61MB/s] 45%|####4     | 4.00M/8.93M [00:02<00:02, 2.28MB/s] 78%|#######8  | 7.00M/8.93M [00:02<00:00, 4.87MB/s] 90%|########9 | 8.00M/8.93M [00:02<00:00, 4.96MB/s]100%|##########| 8.93M/8.93M [00:02<00:00, 4.97MB/s]100%|##########| 8.93M/8.93M [00:02<00:00, 3.49MB/s]
+Extracting files...
+  Downloaded to: /home/emmwhy/.cache/kagglehub/datasets/dhruvmomoman/printed-digits/versions/1
+  Loaded 5,085 samples, classes: [1 2 3 4 5 6 7 8 9]
+Loading Kaggle dataset: preatcher/standard-fonts-digit-dataset-09 …
+Downloading to /home/emmwhy/.cache/kagglehub/datasets/preatcher/standard-fonts-digit-dataset-09/1.archive...
+  0%|          | 0.00/10.6M [00:00<?, ?B/s]  9%|9         | 1.00M/10.6M [00:01<00:10, 942kB/s] 19%|#8        | 2.00M/10.6M [00:01<00:04, 1.83MB/s] 28%|##8       | 3.00M/10.6M [00:01<00:03, 2.60MB/s] 38%|###7      | 4.00M/10.6M [00:01<00:02, 3.39MB/s] 47%|####7     | 5.00M/10.6M [00:01<00:01, 4.11MB/s] 57%|#####6    | 6.00M/10.6M [00:02<00:01, 3.32MB/s] 76%|#######5  | 8.00M/10.6M [00:02<00:00, 5.39MB/s] 85%|########4 | 9.00M/10.6M [00:02<00:00, 5.60MB/s] 94%|#########4| 10.0M/10.6M [00:02<00:00, 4.21MB/s]100%|##########| 10.6M/10.6M [00:02<00:00, 3.71MB/s]
+Extracting files...
+  Downloaded to: /home/emmwhy/.cache/kagglehub/datasets/preatcher/standard-fonts-digit-dataset-09/versions/1
+  Loaded 10,323 samples, classes: [1 2 3 4 5 6 7 8 9]
+Loading Kaggle dataset: shreyasubbu/synthetic-character-set …
+Downloading to /home/emmwhy/.cache/kagglehub/datasets/shreyasubbu/synthetic-character-set/1.archive...
+  0%|          | 0.00/18.7M [00:00<?, ?B/s]  5%|5         | 1.00M/18.7M [00:01<00:24, 748kB/s] 11%|#         | 2.00M/18.7M [00:01<00:11, 1.49MB/s] 16%|#6        | 3.00M/18.7M [00:01<00:07, 2.30MB/s] 21%|##1       | 4.00M/18.7M [00:01<00:04, 3.11MB/s] 27%|##6       | 5.00M/18.7M [00:02<00:03, 3.78MB/s] 32%|###2      | 6.00M/18.7M [00:02<00:03, 3.36MB/s] 37%|###7      | 7.00M/18.7M [00:02<00:03, 3.58MB/s] 54%|#####3    | 10.0M/18.7M [00:02<00:01, 6.09MB/s] 59%|#####8    | 11.0M/18.7M [00:03<00:01, 6.09MB/s] 64%|######4   | 12.0M/18.7M [00:03<00:01, 4.33MB/s] 75%|#######4  | 14.0M/18.7M [00:04<00:01, 4.78MB/s] 80%|########  | 15.0M/18.7M [00:04<00:00, 3.90MB/s] 91%|#########1| 17.0M/18.7M [00:04<00:00, 5.40MB/s]100%|##########| 18.7M/18.7M [00:04<00:00, 4.23MB/s]
+Extracting files...
+  Downloaded to: /home/emmwhy/.cache/kagglehub/datasets/shreyasubbu/synthetic-character-set/versions/1
+  WARNING: No digit images found in 'shreyasubbu/synthetic-character-set'
+Loading Kaggle dataset: karnikakapoor/digits …
+Downloading to /home/emmwhy/.cache/kagglehub/datasets/karnikakapoor/digits/4.archive...
+  0%|          | 0.00/33.2M [00:00<?, ?B/s]  3%|3         | 1.00M/33.2M [00:01<00:35, 955kB/s]  6%|6         | 2.00M/33.2M [00:01<00:18, 1.81MB/s]  9%|9         | 3.00M/33.2M [00:01<00:15, 2.10MB/s] 12%|#2        | 4.00M/33.2M [00:01<00:10, 3.04MB/s] 18%|#8        | 6.00M/33.2M [00:02<00:06, 4.45MB/s] 21%|##1       | 7.00M/33.2M [00:02<00:05, 4.70MB/s] 24%|##4       | 8.00M/33.2M [00:02<00:06, 4.17MB/s] 30%|###       | 10.0M/33.2M [00:02<00:04, 4.90MB/s] 33%|###3      | 11.0M/33.2M [00:03<00:05, 4.28MB/s] 36%|###6      | 12.0M/33.2M [00:03<00:04, 4.97MB/s] 39%|###9      | 13.0M/33.2M [00:04<00:06, 3.13MB/s] 42%|####2     | 14.0M/33.2M [00:04<00:05, 3.46MB/s] 45%|####5     | 15.0M/33.2M [00:04<00:04, 4.27MB/s] 51%|#####1    | 17.0M/33.2M [00:04<00:03, 5.45MB/s] 54%|#####4    | 18.0M/33.2M [00:04<00:02, 5.70MB/s] 57%|#####7    | 19.0M/33.2M [00:04<00:02, 5.75MB/s] 60%|######    | 20.0M/33.2M [00:05<00:02, 5.94MB/s] 63%|######3   | 21.0M/33.2M [00:05<00:02, 5.22MB/s] 66%|######6   | 22.0M/33.2M [00:05<00:02, 4.86MB/s] 69%|######9   | 23.0M/33.2M [00:05<00:02, 5.10MB/s] 72%|#######2  | 24.0M/33.2M [00:06<00:01, 5.42MB/s] 75%|#######5  | 25.0M/33.2M [00:06<00:01, 5.64MB/s] 78%|#######8  | 26.0M/33.2M [00:06<00:01, 5.93MB/s] 81%|########1 | 27.0M/33.2M [00:06<00:01, 6.00MB/s] 84%|########4 | 28.0M/33.2M [00:06<00:00, 5.95MB/s] 87%|########7 | 29.0M/33.2M [00:07<00:01, 3.46MB/s] 93%|#########3| 31.0M/33.2M [00:07<00:00, 5.28MB/s] 96%|#########6| 32.0M/33.2M [00:07<00:00, 5.33MB/s] 99%|#########9| 33.0M/33.2M [00:07<00:00, 4.76MB/s]100%|##########| 33.2M/33.2M [00:07<00:00, 4.38MB/s]
+Extracting files...
+  Downloaded to: /home/emmwhy/.cache/kagglehub/datasets/karnikakapoor/digits/versions/4
+  Loaded 18,288 samples, classes: [1 2 3 4 5 6 7 8 9]
+
+Total from all Kaggle datasets: 39,354 samples
+  class 1: 4,486
+  class 2: 4,494
+  class 3: 4,349
+  class 4: 4,374
+  class 5: 4,336
+  class 6: 4,270
+  class 7: 4,432
+  class 8: 4,304
+  class 9: 4,309
+Combined digits: 39,354 samples
+Average per digit class: 4372 → generating 4,372 empty cells
+Applying enhance_digit …
+Generating 4,372 empty cells …
+Full dataset: (43726, 28, 28)  labels: (43726,)
+  class 0: 4,372
+  class 1: 4,486
+  class 2: 4,494
+  class 3: 4,349
+  class 4: 4,374
+  class 5: 4,336
+  class 6: 4,270
+  class 7: 4,432
+  class 8: 4,304
+  class 9: 4,309
+train: (30608, 28, 28, 1)  val: (6559, 28, 28, 1)  test: (6559, 28, 28, 1)
+Dataset saved to: /home/emmwhy/Projects/CV_Sudoku_Solution/clean/phase1/npz/phase1_cells_dataset.npz
+(30608, 28, 28, 1)
+(6559, 28, 28, 1)
+(6559, 28, 28, 1)
+epoch 1/20 loss=3.8265 acc=0.3596 val_loss=3.1615 val_acc=0.4675
+epoch 2/20 loss=2.8186 acc=0.5845 val_loss=2.4094 val_acc=0.6518
+epoch 3/20 loss=2.2436 acc=0.6787 val_loss=1.9130 val_acc=0.7047
+epoch 4/20 loss=1.8719 acc=0.7359 val_loss=1.4885 val_acc=0.7969
+epoch 5/20 loss=1.6043 acc=0.7762 val_loss=1.2715 val_acc=0.8215
+epoch 6/20 loss=1.4055 acc=0.8019 val_loss=1.0618 val_acc=0.8596
+epoch 7/20 loss=1.2500 acc=0.8233 val_loss=1.0549 val_acc=0.8443
+epoch 8/20 loss=1.1284 acc=0.8388 val_loss=1.0191 val_acc=0.8438
+epoch 9/20 loss=1.0413 acc=0.8482 val_loss=0.9254 val_acc=0.8549
+epoch 10/20 loss=0.9645 acc=0.8599 val_loss=0.8097 val_acc=0.8757
+epoch 11/20 loss=0.9010 acc=0.8682 val_loss=0.8606 val_acc=0.8704
+epoch 12/20 loss=0.8359 acc=0.8788 val_loss=0.5929 val_acc=0.9170
+epoch 13/20 loss=0.7968 acc=0.8813 val_loss=0.5293 val_acc=0.9266
+epoch 14/20 loss=0.7554 acc=0.8889 val_loss=0.7975 val_acc=0.8739
+epoch 15/20 loss=0.7178 acc=0.8955 val_loss=0.5253 val_acc=0.9228
+epoch 16/20 loss=0.6796 acc=0.9000 val_loss=0.4399 val_acc=0.9371
+epoch 17/20 loss=0.6487 acc=0.9034 val_loss=0.5036 val_acc=0.9279
+epoch 18/20 loss=0.6215 acc=0.9101 val_loss=0.6076 val_acc=0.9066
+epoch 19/20 loss=0.6014 acc=0.9114 val_loss=0.4022 val_acc=0.9447
+epoch 20/20 loss=0.5701 acc=0.9168 val_loss=0.4127 val_acc=0.9416
+
+==================================================
+  Model 1 Head
+==================================================
+              precision    recall  f1-score   support
+
+           0       1.00      1.00      1.00       655
+           1       0.92      0.96      0.94       673
+           2       0.96      0.91      0.94       674
+           3       0.98      0.88      0.93       652
+           4       0.84      0.98      0.91       656
+           5       0.94      0.95      0.94       651
+           6       0.91      0.94      0.92       641
+           7       0.96      0.97      0.96       665
+           8       0.94      0.93      0.93       646
+           9       0.97      0.89      0.93       646
+
+    accuracy                           0.94      6559
+   macro avg       0.94      0.94      0.94      6559
+weighted avg       0.94      0.94      0.94      6559
+
+
+==================================================
+  Model 2 Head
+==================================================
+              precision    recall  f1-score   support
+
+           0       0.99      1.00      1.00       655
+           1       0.88      0.96      0.92       673
+           2       0.97      0.97      0.97       674
+           3       0.98      0.89      0.94       652
+           4       0.94      0.95      0.94       656
+           5       0.88      0.96      0.92       651
+           6       0.95      0.94      0.95       641
+           7       0.97      0.94      0.95       665
+           8       0.97      0.91      0.94       646
+           9       0.96      0.93      0.95       646
+
+    accuracy                           0.95      6559
+   macro avg       0.95      0.95      0.95      6559
+weighted avg       0.95      0.95      0.95      6559
+
+
+==================================================
+  Ensemble (avg)
+==================================================
+              precision    recall  f1-score   support
+
+           0       1.00      1.00      1.00       655
+           1       0.92      0.97      0.94       673
+           2       0.97      0.95      0.96       674
+           3       0.99      0.91      0.95       652
+           4       0.90      0.98      0.93       656
+           5       0.93      0.96      0.95       651
+           6       0.95      0.95      0.95       641
+           7       0.97      0.97      0.97       665
+           8       0.97      0.95      0.96       646
+           9       0.99      0.93      0.96       646
+
+    accuracy                           0.96      6559
+   macro avg       0.96      0.96      0.96      6559
+weighted avg       0.96      0.96      0.96      6559
+
+Fine-tune dataset loaded
+  train : (30608, 28, 28, 1)  labels: (30608,)
+  val   : (6559, 28, 28, 1)  labels: (6559,)
+  test  : (6559, 28, 28, 1)  labels: (6559,)
+  classes: [0 1 2 3 4 5 6 7 8 9]
+Class weights:
+  class 0: 1.000
+  class 1: 0.975
+  class 2: 0.973
+  class 3: 1.006
+  class 4: 1.000
+  class 5: 1.009
+  class 6: 1.024
+  class 7: 0.987
+  class 8: 1.016
+  class 9: 1.015
+phase 1 epoch 1/40 loss=0.6157 acc=0.8534 val_loss=0.0966 val_acc=0.9700
+phase 1 epoch 2/40 loss=0.2897 acc=0.9102 val_loss=0.0806 val_acc=0.9720
+phase 1 epoch 3/40 loss=0.2547 acc=0.9212 val_loss=0.0741 val_acc=0.9728
+phase 1 epoch 4/40 loss=0.2419 acc=0.9221 val_loss=0.0609 val_acc=0.9791
+phase 1 epoch 5/40 loss=0.2238 acc=0.9278 val_loss=0.0560 val_acc=0.9803
+phase 1 epoch 6/40 loss=0.2270 acc=0.9274 val_loss=0.0505 val_acc=0.9837

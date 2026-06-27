@@ -1,23 +1,20 @@
 # data/dataset_builder.py
-# Combines MNIST + Chars74K, generates empty cells, splits and saves the dataset.
+# Combines 5 Kaggle datasets, generates empty cells, splits and saves the dataset.
 
 import os
 import numpy as np
 from sklearn.model_selection import train_test_split
 
-from .config import DATASET_PATH, SEED, PLOTS_ROOT
-from .mnist_loader import load_mnist
-from .chars74k_loader import load_chars74k
+from .config import KAGGLE_DATASET_PATH, SEED, PLOTS_ROOT
+from .kaggle_datasets_loader import load_all_kaggle_datasets
 from .image_ops import enhance_digit, generate_empty_cell
 
-NUM_EMPTY = 14_000
-
-
-def build_dataset(save_path: str = DATASET_PATH):
+def build_dataset(save_path: str = KAGGLE_DATASET_PATH):
     """
     Builds the full digit + empty-cell dataset and saves it as a .npz file.
 
     Split: 70% train / 15% val / 15% test  (stratified, seed=SEED)
+    Empty cells are generated to roughly match the average count per digit class.
 
     Saved arrays (all float32 images with channel dim, uint8 labels):
         X_train, y_train
@@ -26,14 +23,15 @@ def build_dataset(save_path: str = DATASET_PATH):
     """
 
     # ── 1. Load source datasets ───────────────────────────────────────────────
-    mnist_images, mnist_labels     = load_mnist()
-    chars_images, chars_labels     = load_chars74k()
-
-    # ── 2. Combine digit sources ──────────────────────────────────────────────
-    digit_images = np.concatenate([mnist_images, chars_images], axis=0)
-    digit_labels = np.concatenate([mnist_labels, chars_labels], axis=0)
+    digit_images, digit_labels     = load_all_kaggle_datasets()
 
     print(f"Combined digits: {len(digit_images):,} samples")
+
+    # ── 2. Compute empty count to match average per-class ─────────────────────
+    unique, counts = np.unique(digit_labels, return_counts=True)
+    avg_per_class = int(np.mean(counts))
+    num_empty = avg_per_class
+    print(f"Average per digit class: {avg_per_class} → generating {num_empty:,} empty cells")
 
     # ── 3. Apply enhance_digit to every digit image ───────────────────────────
     print("Applying enhance_digit …")
@@ -43,12 +41,12 @@ def build_dataset(save_path: str = DATASET_PATH):
     )
 
     # ── 4. Generate empty cells (label = 0) ───────────────────────────────────
-    print(f"Generating {NUM_EMPTY:,} empty cells …")
+    print(f"Generating {num_empty:,} empty cells …")
     empty_images = np.array(
-        [generate_empty_cell() for _ in range(NUM_EMPTY)],
+        [generate_empty_cell() for _ in range(num_empty)],
         dtype=np.float32
     ) / 255.0
-    empty_labels = np.zeros(NUM_EMPTY, dtype=np.uint8)
+    empty_labels = np.zeros(num_empty, dtype=np.uint8)
 
     # ── 5. Final concatenation ────────────────────────────────────────────────
     X = np.concatenate([digit_images, empty_images], axis=0)
@@ -97,7 +95,7 @@ if __name__ == "__main__":
     classes = sorted(np.unique(y_train))
     samples_per_class = 5
     fig, axes = plt.subplots(len(classes), samples_per_class, figsize=(14, 16))
-    fig.suptitle("Dataset samples (MNIST + Chars74K + empty cells)", fontsize=14)
+    fig.suptitle("Dataset samples (5 Kaggle datasets + empty cells)", fontsize=14)
 
     for row, cls in enumerate(classes):
         idx = np.where(y_train == cls)[0]
