@@ -25,7 +25,9 @@ def line_angle_degrees(x1: int, y1: int, x2: int, y2: int) -> float:
     return abs(angle)
 
 
-def classify_lines(lines: np.ndarray | None) -> tuple[list[tuple[int, int, int, int]], list[tuple[int, int, int, int]]]:
+def classify_lines(
+    lines: np.ndarray | None,
+) -> tuple[list[tuple[int, int, int, int]], list[tuple[int, int, int, int]]]:
     horizontals: list[tuple[int, int, int, int]] = []
     verticals: list[tuple[int, int, int, int]] = []
     if lines is None:
@@ -41,7 +43,9 @@ def classify_lines(lines: np.ndarray | None) -> tuple[list[tuple[int, int, int, 
     return horizontals, verticals
 
 
-def draw_lines(image: np.ndarray, lines: list[tuple[int, int, int, int]], color: tuple[int, int, int]) -> np.ndarray:
+def draw_lines(
+    image: np.ndarray, lines: list[tuple[int, int, int, int]], color: tuple[int, int, int]
+) -> np.ndarray:
     vis = image.copy()
     for x1, y1, x2, y2 in lines:
         cv2.line(vis, (x1, y1), (x2, y2), color, 2)

@@ -18,7 +18,9 @@ class SudokuGridExtractor:
     def __init__(self, warp_size: int = 450) -> None:
         self.warp_size = warp_size
 
-    def extract(self, image: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[np.ndarray]]:
+    def extract(
+        self, image: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[np.ndarray]]:
         original = image.copy()
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         blur = cv2.GaussianBlur(gray, (7, 7), 0)
@@ -166,7 +168,9 @@ def build_contact_sheet(
     return np.vstack([title_bar, np.hstack(panels)])
 
 
-def process_image(path: Path, extractor: SudokuGridExtractor) -> tuple[bool, str, np.ndarray | None]:
+def process_image(
+    path: Path, extractor: SudokuGridExtractor
+) -> tuple[bool, str, np.ndarray | None]:
     image = cv2.imread(str(path))
     if image is None:
         return False, "Could not read image", None
@@ -181,7 +185,9 @@ def process_image(path: Path, extractor: SudokuGridExtractor) -> tuple[bool, str
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Visualize Sudoku contour detection and grid extraction")
+    parser = argparse.ArgumentParser(
+        description="Visualize Sudoku contour detection and grid extraction"
+    )
     parser.add_argument("input", type=Path, help="Image file or directory of Sudoku photos")
     parser.add_argument(
         "--output-dir",

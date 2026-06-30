@@ -36,10 +36,12 @@ for src in SOURCES:
         scale = 400 / max(h, w)
         size = (int(w * scale), int(h * scale))
 
-        panels = np.hstack([
-            cv2.resize(cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR), size),
-            cv2.resize(vis, size),
-        ])
+        panels = np.hstack(
+            [
+                cv2.resize(cv2.cvtColor(edges, cv2.COLOR_GRAY2BGR), size),
+                cv2.resize(vis, size),
+            ]
+        )
 
         out_dir = OUT / src / "images"
         out_dir.mkdir(parents=True, exist_ok=True)

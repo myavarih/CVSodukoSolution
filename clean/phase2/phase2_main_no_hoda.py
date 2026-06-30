@@ -65,6 +65,7 @@ print("Images shape:", mnist_images.shape)
 print("Labels shape:", mnist_labels.shape)
 
 import kagglehub
+
 path = kagglehub.dataset_download("rasethi/chars74k-sudoku")
 
 # ============================================================
@@ -83,18 +84,15 @@ chars_images = []
 chars_labels = []
 
 for split in ["train", "test"]:
-
     split_path = os.path.join(CHARS74K_PATH, split)
 
-    for digit in range(1, 10):   # exclude digit 0
-
+    for digit in range(1, 10):  # exclude digit 0
         digit_path = os.path.join(split_path, str(digit))
 
         if not os.path.exists(digit_path):
             continue
 
         for filename in os.listdir(digit_path):
-
             filepath = os.path.join(digit_path, filename)
 
             img = cv2.imread(filepath, cv2.IMREAD_GRAYSCALE)
@@ -122,7 +120,6 @@ print("Shape:", chars_images.shape)
 fig, axes = plt.subplots(3, 5, figsize=(10, 6))
 
 for ax in axes.flatten():
-
     idx = np.random.randint(len(chars_images))
 
     ax.imshow(chars_images[idx], cmap="gray")
@@ -133,15 +130,14 @@ plt.suptitle("Chars74K Sudoku Samples")
 plt.tight_layout()
 plt.show()
 
+
 def add_grid_edges(img):
 
     h, w = img.shape
 
     color = np.random.randint(60, 180)
 
-    thickness = np.random.choice(
-        [1,1,1,2,2,3,4]
-    )
+    thickness = np.random.choice([1, 1, 1, 2, 2, 3, 4])
 
     sides = []
 
@@ -158,48 +154,34 @@ def add_grid_edges(img):
         sides.append("bottom")
 
     for side in sides:
-
         partial = np.random.rand() < 0.5
 
         if side in ["left", "right"]:
-
             if partial:
-                y1 = np.random.randint(0, h//2)
-                y2 = np.random.randint(h//2, h)
+                y1 = np.random.randint(0, h // 2)
+                y2 = np.random.randint(h // 2, h)
             else:
                 y1 = 0
-                y2 = h-1
+                y2 = h - 1
 
-            x = 0 if side == "left" else w-1
+            x = 0 if side == "left" else w - 1
 
-            cv2.line(
-                img,
-                (x, y1),
-                (x, y2),
-                color,
-                thickness
-            )
+            cv2.line(img, (x, y1), (x, y2), color, thickness)
 
         else:
-
             if partial:
-                x1 = np.random.randint(0, w//2)
-                x2 = np.random.randint(w//2, w)
+                x1 = np.random.randint(0, w // 2)
+                x2 = np.random.randint(w // 2, w)
             else:
                 x1 = 0
-                x2 = w-1
+                x2 = w - 1
 
-            y = 0 if side == "top" else h-1
+            y = 0 if side == "top" else h - 1
 
-            cv2.line(
-                img,
-                (x1, y),
-                (x2, y),
-                color,
-                thickness
-            )
+            cv2.line(img, (x1, y), (x2, y), color, thickness)
 
     return img
+
 
 def zoom_out_digit(img, scale_range=(0.65, 0.95)):
     scale = np.random.uniform(*scale_range)
@@ -208,18 +190,15 @@ def zoom_out_digit(img, scale_range=(0.65, 0.95)):
 
     small = cv2.resize(img, (new_size, new_size))
 
-    canvas = np.full(
-    (28, 28),
-    np.random.uniform(0.85, 1.0),
-    dtype=img.dtype
-)
+    canvas = np.full((28, 28), np.random.uniform(0.85, 1.0), dtype=img.dtype)
 
     y = (28 - new_size) // 2
     x = (28 - new_size) // 2
 
-    canvas[y:y+new_size, x:x+new_size] = small
+    canvas[y : y + new_size, x : x + new_size] = small
 
     return canvas
+
 
 def enhance_digit(img):
 
@@ -233,7 +212,6 @@ def enhance_digit(img):
 
     # brightness/background variation
     if np.random.rand() < 0.7:
-
         amount = np.random.randint(5, 31)
 
         inv = (255 - img).astype(np.int16)
@@ -248,26 +226,30 @@ def enhance_digit(img):
 
     return img.astype(np.float32) / 255.0
 
+
 # ============================================================
 # STEP 4 — Combine MNIST + Chars74K
 # ============================================================
 
 import numpy as np
 
-digit_images = np.concatenate([
-    mnist_images,
-    chars_images,
-], axis=0)
+digit_images = np.concatenate(
+    [
+        mnist_images,
+        chars_images,
+    ],
+    axis=0,
+)
 
-digit_labels = np.concatenate([
-    mnist_labels,
-    chars_labels,
-], axis=0)
+digit_labels = np.concatenate(
+    [
+        mnist_labels,
+        chars_labels,
+    ],
+    axis=0,
+)
 
-digit_images = np.array([
-    enhance_digit(img)
-    for img in digit_images
-], dtype=np.float32)
+digit_images = np.array([enhance_digit(img) for img in digit_images], dtype=np.float32)
 
 print("Combined digit dataset")
 print("Images:", digit_images.shape)
@@ -281,6 +263,7 @@ for cls, cnt in zip(unique, counts):
 
 import matplotlib.pyplot as plt
 import numpy as np
+
 
 def show_dataset_samples(images, labels, samples_per_class=5, figsize=(14, 16)):
     classes = sorted(np.unique(labels))
@@ -310,36 +293,31 @@ def show_dataset_samples(images, labels, samples_per_class=5, figsize=(14, 16)):
     plt.tight_layout()
     plt.show()
 
+
 show_dataset_samples(digit_images, digit_labels, samples_per_class=5)
+
 
 def create_background():
 
     base = np.random.randint(190, 230)
 
-    img = np.full(
-        (28, 28),
-        base,
-        dtype=np.float32
-    )
+    img = np.full((28, 28), base, dtype=np.float32)
 
     noise = np.random.normal(
         0,
-        2.0,          # very subtle
-        (28, 28)
+        2.0,  # very subtle
+        (28, 28),
     )
 
     img += noise
 
-    img = np.clip(
-        img,
-        0,
-        255
-    ).astype(np.uint8)
+    img = np.clip(img, 0, 255).astype(np.uint8)
 
     return img
 
+
 def add_dust(img):
-    count = np.random.randint(2,10)
+    count = np.random.randint(2, 10)
 
     h, w = img.shape
 
@@ -347,77 +325,54 @@ def add_dust(img):
         x = np.random.randint(w)
         y = np.random.randint(h)
 
-        img[y,x] = np.random.randint(0,120)
+        img[y, x] = np.random.randint(0, 120)
 
     return img
+
 
 def add_smudge(img):
     h, w = img.shape
 
-    for _ in range(np.random.randint(1,4)):
+    for _ in range(np.random.randint(1, 4)):
+        center = (np.random.randint(w), np.random.randint(h))
 
-        center = (
-            np.random.randint(w),
-            np.random.randint(h)
-        )
+        radius = np.random.randint(1, 3)
 
-        radius = np.random.randint(1,3)
-
-        cv2.circle(
-            img,
-            center,
-            radius,
-            np.random.randint(120,180),
-            -1
-        )
+        cv2.circle(img, center, radius, np.random.randint(120, 180), -1)
 
     return img
+
 
 def add_digit_fragment(blank, digit):
     h, w = digit.shape
 
-    crop = digit[
-        np.random.randint(0,h-5):,
-        np.random.randint(0,w-5):
-    ]
+    crop = digit[np.random.randint(0, h - 5) :, np.random.randint(0, w - 5) :]
 
-    crop = cv2.resize(crop, (6,6))
+    crop = cv2.resize(crop, (6, 6))
 
     y = np.random.choice([0, 22])
     x = np.random.choice([0, 22])
 
-    blank[y:y+6, x:x+6] = np.minimum(
-        blank[y:y+6, x:x+6],
-        crop
-    )
+    blank[y : y + 6, x : x + 6] = np.minimum(blank[y : y + 6, x : x + 6], crop)
 
     return blank
 
-def add_blur(img):
-    k = np.random.choice([3,5])
 
-    return cv2.GaussianBlur(
-        img,
-        (k,k),
-        0
-    )
+def add_blur(img):
+    k = np.random.choice([3, 5])
+
+    return cv2.GaussianBlur(img, (k, k), 0)
+
 
 def add_crop_shift(img):
 
     shift_x = np.random.randint(-4, 5)
     shift_y = np.random.randint(-4, 5)
 
-    M = np.float32([
-        [1, 0, shift_x],
-        [0, 1, shift_y]
-    ])
+    M = np.float32([[1, 0, shift_x], [0, 1, shift_y]])
 
-    return cv2.warpAffine(
-        img,
-        M,
-        (28, 28),
-        borderMode=cv2.BORDER_REPLICATE
-    )
+    return cv2.warpAffine(img, M, (28, 28), borderMode=cv2.BORDER_REPLICATE)
+
 
 def generate_empty_cell():
 
@@ -445,18 +400,13 @@ def generate_empty_cell():
 
     return img
 
-fig, axes = plt.subplots(5, 5, figsize=(8,8))
+
+fig, axes = plt.subplots(5, 5, figsize=(8, 8))
 
 for ax in axes.ravel():
-
     img = generate_empty_cell()
 
-    ax.imshow(
-        img,
-        cmap="gray",
-        vmin=0,
-        vmax=255
-    )
+    ax.imshow(img, cmap="gray", vmin=0, vmax=255)
 
     ax.axis("off")
 
@@ -465,29 +415,17 @@ plt.show()
 
 NUM_EMPTY = 14000
 
-empty_images = np.array(
-    [generate_empty_cell() for _ in range(NUM_EMPTY)],
-    dtype=np.float32
-) / 255.0
+empty_images = np.array([generate_empty_cell() for _ in range(NUM_EMPTY)], dtype=np.float32) / 255.0
 
-empty_labels = np.zeros(
-    NUM_EMPTY,
-    dtype=np.uint8
-)
+empty_labels = np.zeros(NUM_EMPTY, dtype=np.uint8)
 
 # ============================================================
 # STEP 6 — Create Final Dataset
 # ============================================================
 
-X = np.concatenate([
-    digit_images,
-    empty_images
-], axis=0)
+X = np.concatenate([digit_images, empty_images], axis=0)
 
-y = np.concatenate([
-    digit_labels,
-    empty_labels
-], axis=0)
+y = np.concatenate([digit_labels, empty_labels], axis=0)
 
 print("X shape:", X.shape)
 print("y shape:", y.shape)
@@ -500,24 +438,16 @@ for cls, cnt in zip(unique, counts):
 from sklearn.model_selection import train_test_split
 
 X_train, X_temp, y_train, y_temp = train_test_split(
-    X,
-    y,
-    test_size=0.30,
-    stratify=y,
-    random_state=42
+    X, y, test_size=0.30, stratify=y, random_state=42
 )
 
 X_val, X_test, y_val, y_test = train_test_split(
-    X_temp,
-    y_temp,
-    test_size=0.50,
-    stratify=y_temp,
-    random_state=42
+    X_temp, y_temp, test_size=0.50, stratify=y_temp, random_state=42
 )
 
 X_train = X_train[..., np.newaxis]
-X_val   = X_val[..., np.newaxis]
-X_test  = X_test[..., np.newaxis]
+X_val = X_val[..., np.newaxis]
+X_test = X_test[..., np.newaxis]
 
 X_train.shape
 
@@ -526,7 +456,8 @@ X_val.shape
 X_test.shape
 
 from google.colab import drive
-drive.mount('/content/drive')
+
+drive.mount("/content/drive")
 
 save_path = "/content/drive/MyDrive/datasets/digits_dataset.npz"
 
@@ -537,7 +468,7 @@ np.savez_compressed(
     X_val=X_val,
     y_val=y_val,
     X_test=X_test,
-    y_test=y_test
+    y_test=y_test,
 )
 
 print("Saved:", save_path)
@@ -556,7 +487,7 @@ from sklearn.metrics import (
     classification_report,
     f1_score,
     precision_score,
-    recall_score
+    recall_score,
 )
 
 import tensorflow as tf
@@ -579,18 +510,13 @@ BASE_DIR = "/content/drive/MyDrive/sudoku_runs"
 
 RUN_DIR = os.path.join(BASE_DIR, RUN_NAME)
 
-CHECKPOINT_DIR = os.path.join(
-    RUN_DIR,
-    "checkpoints"
-)
+CHECKPOINT_DIR = os.path.join(RUN_DIR, "checkpoints")
 
 os.makedirs(CHECKPOINT_DIR, exist_ok=True)
 
 tf.keras.utils.set_random_seed(SEED)
 
-data = np.load(
-    "/content/drive/MyDrive/datasets/digits_dataset.npz"
-)
+data = np.load("/content/drive/MyDrive/datasets/digits_dataset.npz")
 
 X_train = data["X_train"]
 y_train = data["y_train"]
@@ -615,13 +541,15 @@ import cv2
 import numpy as np
 import tensorflow as tf
 
+
 def random_projective_transform(img):
     h, w = img.shape
     margin = np.random.uniform(1, 4)
-    src = np.float32([[0,0],[w-1,0],[w-1,h-1],[0,h-1]])
+    src = np.float32([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]])
     dst = src + np.random.uniform(-margin, margin, src.shape).astype(np.float32)
     M = cv2.getPerspectiveTransform(src, dst)
     return cv2.warpPerspective(img, M, (w, h), borderMode=cv2.BORDER_REPLICATE)
+
 
 def random_morphology(img):
     kernel = np.ones((2, 2), np.uint8)
@@ -630,12 +558,14 @@ def random_morphology(img):
     else:
         return cv2.erode(img, kernel, iterations=1)
 
+
 def salt_and_pepper(img):
     mask = np.random.rand(28, 28)
     img = img.copy()
     img[mask < 0.02] = 0
     img[mask > 0.98] = 255
     return img
+
 
 def cutout(img):
     img = img.copy()
@@ -644,20 +574,21 @@ def cutout(img):
     x0 = np.random.randint(0, 28 - size)
     # use background-ish value instead of hard black/white
     fill = np.random.randint(200, 240)
-    img[y0:y0+size, x0:x0+size] = fill
+    img[y0 : y0 + size, x0 : x0 + size] = fill
     return img
+
 
 def augment_numpy(img: np.ndarray) -> np.ndarray:
     """
     Full augmentation pipeline on a single (28,28,1) float32 image.
     Returns (28,28,1) float32.
     """
-    img = img.squeeze()                           # → (28, 28)
+    img = img.squeeze()  # → (28, 28)
     img_u8 = (img * 255).astype(np.uint8)
 
     # ── geometric ──────────────────────────────────────────
     if np.random.rand() < 0.40:
-        img_u8 = add_crop_shift(img_u8)           # translation
+        img_u8 = add_crop_shift(img_u8)  # translation
 
     if np.random.rand() < 0.35:
         img_u8 = random_projective_transform(img_u8)
@@ -665,15 +596,14 @@ def augment_numpy(img: np.ndarray) -> np.ndarray:
     if np.random.rand() < 0.30:
         angle = np.random.uniform(-15, 15)
         M = cv2.getRotationMatrix2D((14, 14), angle, 1.0)
-        img_u8 = cv2.warpAffine(img_u8, M, (28, 28),
-                                 borderMode=cv2.BORDER_REPLICATE)
+        img_u8 = cv2.warpAffine(img_u8, M, (28, 28), borderMode=cv2.BORDER_REPLICATE)
 
     # ── stroke / texture ───────────────────────────────────
     if np.random.rand() < 0.30:
-        img_u8 = random_morphology(img_u8)        # dilate or erode
+        img_u8 = random_morphology(img_u8)  # dilate or erode
 
     if np.random.rand() < 0.40:
-        img_u8 = add_grid_edges(img_u8)           # sudoku grid lines
+        img_u8 = add_grid_edges(img_u8)  # sudoku grid lines
 
     if np.random.rand() < 0.25:
         img_u8 = add_dust(img_u8)
@@ -704,180 +634,105 @@ def augment_numpy(img: np.ndarray) -> np.ndarray:
         img_u8 = np.clip(img_u8.astype(np.int16) + delta, 0, 255).astype(np.uint8)
 
     img_out = img_u8.astype(np.float32) / 255.0
-    return img_out[..., np.newaxis]               # → (28, 28, 1)
+    return img_out[..., np.newaxis]  # → (28, 28, 1)
+
 
 def build_train_dataset(x, y):
 
-    ds = tf.data.Dataset.from_tensor_slices(
-        (x, y)
-    )
+    ds = tf.data.Dataset.from_tensor_slices((x, y))
 
-    ds = ds.shuffle(
-        len(x),
-        seed=SEED
-    )
+    ds = ds.shuffle(len(x), seed=SEED)
 
     def mapper(img, label):
 
-        aug = tf.py_function(
-            func=lambda x: augment_numpy(x.numpy()),
-            inp=[img],
-            Tout=tf.float32
-        )
+        aug = tf.py_function(func=lambda x: augment_numpy(x.numpy()), inp=[img], Tout=tf.float32)
         aug.set_shape((28, 28, 1))
 
-        return (
-            (img, aug),
-            (label, label)
-        )
+        return ((img, aug), (label, label))
 
-    ds = ds.map(
-        mapper,
-        num_parallel_calls=AUTOTUNE
-    )
+    ds = ds.map(mapper, num_parallel_calls=AUTOTUNE)
 
-    ds = ds.batch(
-        BATCH_SIZE
-    )
+    ds = ds.batch(BATCH_SIZE)
 
-    ds = ds.prefetch(
-        AUTOTUNE
-    )
+    ds = ds.prefetch(AUTOTUNE)
 
     return ds
 
 
 def build_val_dataset(x, y):
 
-    ds = tf.data.Dataset.from_tensor_slices(
-        (x, y)
-    )
+    ds = tf.data.Dataset.from_tensor_slices((x, y))
 
     def mapper(img, label):
 
-        return (
-            (img, img),
-            (label, label)
-        )
+        return ((img, img), (label, label))
 
-    ds = ds.map(
-        mapper,
-        num_parallel_calls=AUTOTUNE
-    )
+    ds = ds.map(mapper, num_parallel_calls=AUTOTUNE)
 
-    ds = ds.batch(
-        BATCH_SIZE
-    )
+    ds = ds.batch(BATCH_SIZE)
 
-    ds = ds.prefetch(
-        AUTOTUNE
-    )
+    ds = ds.prefetch(AUTOTUNE)
 
     return ds
 
 
-train_ds = build_train_dataset(
-    X_train,
-    y_train
-)
+train_ds = build_train_dataset(X_train, y_train)
 
-val_ds = build_val_dataset(
-    X_val,
-    y_val
-)
+val_ds = build_val_dataset(X_val, y_val)
 
 sample = X_train[:8]
 
-fig, axes = plt.subplots(
-    8,
-    6,
-    figsize=(10, 14)
-)
+fig, axes = plt.subplots(8, 6, figsize=(10, 14))
 
 for row in range(8):
-
-    axes[row, 0].imshow(
-        sample[row].squeeze(),
-        cmap="gray",
-        vmin=0,
-        vmax=1
-    )
+    axes[row, 0].imshow(sample[row].squeeze(), cmap="gray", vmin=0, vmax=1)
 
     axes[row, 0].axis("off")
 
     for col in range(1, 6):
-
         aug = augment_numpy(sample[row])
 
-        axes[row, col].imshow(
-            aug.squeeze(),
-            cmap="gray",
-            vmin=0,
-            vmax=1
-        )
+        axes[row, col].imshow(aug.squeeze(), cmap="gray", vmin=0, vmax=1)
 
         axes[row, col].axis("off")
 
 plt.tight_layout()
 plt.show()
 
+
 def build_feature_extractor(name):
 
-    inp = keras.Input(
-        shape=INPUT_SHAPE
-    )
+    inp = keras.Input(shape=INPUT_SHAPE)
 
-    x = layers.Conv2D(
-        16,
-        3,
-        padding="same",
-        kernel_initializer="he_normal"
-    )(inp)
+    x = layers.Conv2D(16, 3, padding="same", kernel_initializer="he_normal")(inp)
 
     x = layers.BatchNormalization()(x)
     x = layers.ReLU()(x)
 
     x = layers.MaxPool2D()(x)
 
-    x = layers.Conv2D(
-        16,
-        3,
-        padding="same",
-        kernel_initializer="he_normal"
-    )(x)
+    x = layers.Conv2D(16, 3, padding="same", kernel_initializer="he_normal")(x)
 
     x = layers.BatchNormalization()(x)
     x = layers.ReLU()(x)
 
     x = layers.MaxPool2D()(x)
 
-    x = layers.Conv2D(
-        32,
-        3,
-        padding="same",
-        kernel_initializer="he_normal"
-    )(x)
+    x = layers.Conv2D(32, 3, padding="same", kernel_initializer="he_normal")(x)
 
     x = layers.BatchNormalization()(x)
     x = layers.ReLU()(x)
 
-    return keras.Model(
-        inp,
-        x,
-        name=name
-    )
+    return keras.Model(inp, x, name=name)
+
 
 feature_a = build_feature_extractor("feature_extractor_a")
 
 feature_b = build_feature_extractor("feature_extractor_b")
 
-input_a = keras.Input(
-    shape=INPUT_SHAPE
-)
+input_a = keras.Input(shape=INPUT_SHAPE)
 
-input_b = keras.Input(
-    shape=INPUT_SHAPE
-)
+input_b = keras.Input(shape=INPUT_SHAPE)
 
 fa = feature_a(input_a)
 fb = feature_b(input_b)
@@ -885,101 +740,46 @@ fb = feature_b(input_b)
 ga = layers.GlobalAveragePooling2D()(fa)
 gb = layers.GlobalAveragePooling2D()(fb)
 
-out_a = layers.Dense(
-    NUM_CLASSES,
-    activation="softmax",
-    name="model1"
-)(ga)
+out_a = layers.Dense(NUM_CLASSES, activation="softmax", name="model1")(ga)
 
-out_b = layers.Dense(
-    NUM_CLASSES,
-    activation="softmax",
-    name="model2"
-)(gb)
+out_b = layers.Dense(NUM_CLASSES, activation="softmax", name="model2")(gb)
 
-model = keras.Model(
-    [input_a, input_b],
-    [out_a, out_b]
-)
+model = keras.Model([input_a, input_b], [out_a, out_b])
 
 model.summary()
 
 model.compile(
     optimizer=keras.optimizers.Adam(),
-
-    loss={
-        "model1":"sparse_categorical_crossentropy",
-        "model2":"sparse_categorical_crossentropy"
-    },
-
+    loss={"model1": "sparse_categorical_crossentropy", "model2": "sparse_categorical_crossentropy"},
     metrics={
-        "model1":[
-            "accuracy",
-            keras.metrics.SparseTopKCategoricalAccuracy(
-                k=2
-            )
-        ],
-
-        "model2":[
-            "accuracy",
-            keras.metrics.SparseTopKCategoricalAccuracy(
-                k=2
-            )
-        ]
-    }
+        "model1": ["accuracy", keras.metrics.SparseTopKCategoricalAccuracy(k=2)],
+        "model2": ["accuracy", keras.metrics.SparseTopKCategoricalAccuracy(k=2)],
+    },
 )
 
 callbacks = [
-
     keras.callbacks.ModelCheckpoint(
-        filepath=os.path.join(
-            CHECKPOINT_DIR,
-            "epoch_{epoch:03d}.keras"
-        ),
-        save_best_only=False
+        filepath=os.path.join(CHECKPOINT_DIR, "epoch_{epoch:03d}.keras"), save_best_only=False
     ),
-
     keras.callbacks.ModelCheckpoint(
-        filepath=os.path.join(
-            RUN_DIR,
-            "best_model1.keras"
-        ),
+        filepath=os.path.join(RUN_DIR, "best_model1.keras"),
         monitor="val_model1_accuracy",
         mode="max",
-        save_best_only=True
+        save_best_only=True,
     ),
-
     keras.callbacks.ModelCheckpoint(
-        filepath=os.path.join(
-            RUN_DIR,
-            "best_model2.keras"
-        ),
+        filepath=os.path.join(RUN_DIR, "best_model2.keras"),
         monitor="val_model2_accuracy",
         mode="max",
-        save_best_only=True
+        save_best_only=True,
     ),
-
-    keras.callbacks.CSVLogger(
-        os.path.join(
-            RUN_DIR,
-            "training_log.csv"
-        )
-    ),
-
+    keras.callbacks.CSVLogger(os.path.join(RUN_DIR, "training_log.csv")),
     keras.callbacks.EarlyStopping(
-        monitor="val_model2_accuracy",
-        mode="max",
-        patience=8,
-        restore_best_weights=True
-    )
+        monitor="val_model2_accuracy", mode="max", patience=8, restore_best_weights=True
+    ),
 ]
 
-history = model.fit(
-    train_ds,
-    validation_data=val_ds,
-    epochs=EPOCHS,
-    callbacks=callbacks
-)
+history = model.fit(train_ds, validation_data=val_ds, epochs=EPOCHS, callbacks=callbacks)
 
 hist = history.history
 
@@ -987,9 +787,9 @@ plt.figure(figsize=(12, 5))
 
 plt.subplot(1, 2, 1)
 
-plt.plot(hist["model1_accuracy"],     label="model1 train")
+plt.plot(hist["model1_accuracy"], label="model1 train")
 plt.plot(hist["val_model1_accuracy"], label="model1 val")
-plt.plot(hist["model2_accuracy"],     label="model2 train")
+plt.plot(hist["model2_accuracy"], label="model2 train")
 plt.plot(hist["val_model2_accuracy"], label="model2 val")
 plt.title("Accuracy")
 plt.legend()
@@ -997,7 +797,7 @@ plt.grid()
 
 plt.subplot(1, 2, 2)
 
-plt.plot(hist["loss"],     label="train")
+plt.plot(hist["loss"], label="train")
 plt.plot(hist["val_loss"], label="val")
 plt.title("Loss")
 plt.legend()
@@ -1018,27 +818,27 @@ for name, val in zip(model.metrics_names, results):
 y_pred_raw = model.predict(test_ds, verbose=0)
 prob1, prob2 = y_pred_raw[0], y_pred_raw[1]
 
-pred1      = np.argmax(prob1, axis=1)
-pred2      = np.argmax(prob2, axis=1)
-prob_ens   = (prob1 + prob2) / 2
-pred_ens   = np.argmax(prob_ens, axis=1)
+pred1 = np.argmax(prob1, axis=1)
+pred2 = np.argmax(prob2, axis=1)
+prob_ens = (prob1 + prob2) / 2
+pred_ens = np.argmax(prob_ens, axis=1)
 
 # ── 3. Reports ───────────────────────────────────────────────────────────────
-for label, preds in [("Model 1 Head", pred1),
-                     ("Model 2 Head", pred2),
-                     ("Ensemble (avg)", pred_ens)]:
-    print(f"\n{'='*50}")
+for label, preds in [
+    ("Model 1 Head", pred1),
+    ("Model 2 Head", pred2),
+    ("Ensemble (avg)", pred_ens),
+]:
+    print(f"\n{'=' * 50}")
     print(f"  {label}")
-    print('='*50)
+    print("=" * 50)
     print(classification_report(y_test, preds))
 
 # ── 4. Confusion matrices — one row, three columns ──────────────────────────
 fig, axes = plt.subplots(1, 3, figsize=(20, 6))
 
 for ax, preds, title in zip(
-    axes,
-    [pred1, pred2, pred_ens],
-    ["Model 1 Head", "Model 2 Head", "Ensemble (avg)"]
+    axes, [pred1, pred2, pred_ens], ["Model 1 Head", "Model 2 Head", "Ensemble (avg)"]
 ):
     cm = confusion_matrix(y_test, preds)
     sns.heatmap(
@@ -1048,7 +848,7 @@ for ax, preds, title in zip(
         cmap="Blues",
         xticklabels=range(NUM_CLASSES),
         yticklabels=range(NUM_CLASSES),
-        ax=ax
+        ax=ax,
     )
     ax.set_title(f"CM — {title}")
     ax.set_xlabel("Predicted")
@@ -1059,7 +859,9 @@ plt.tight_layout()
 plt.show()
 
 # load your trained dual-branch model
-model = tf.keras.models.load_model("/content/drive/MyDrive/sudoku_runs/stage1_dual_branch/best_model2.keras")
+model = tf.keras.models.load_model(
+    "/content/drive/MyDrive/sudoku_runs/stage1_dual_branch/best_model2.keras"
+)
 
 # extract the two feature extractors (already named)
 feature_a = model.get_layer("feature_extractor_a")
@@ -1102,18 +904,17 @@ combined_model.summary()
 # ============================================================
 
 ft_data = np.load(
-    "/content/drive/MyDrive/datasets/phase1_cells_dataset_english_fonts.npz",
-    allow_pickle=True
+    "/content/drive/MyDrive/datasets/phase1_cells_dataset_english_fonts.npz", allow_pickle=True
 )
 
 X_ft_train = ft_data["X_train"]
 y_ft_train = ft_data["y_train"]
 
-X_ft_val   = ft_data["X_val"]
-y_ft_val   = ft_data["y_val"]
+X_ft_val = ft_data["X_val"]
+y_ft_val = ft_data["y_val"]
 
-X_ft_test  = ft_data["X_test"]
-y_ft_test  = ft_data["y_test"]
+X_ft_test = ft_data["X_test"]
+y_ft_test = ft_data["y_test"]
 
 print("Fine-tune dataset loaded")
 print(f"  train : {X_ft_train.shape}  labels: {y_ft_train.shape}")
@@ -1121,16 +922,13 @@ print(f"  val   : {X_ft_val.shape}  labels: {y_ft_val.shape}")
 print(f"  test  : {X_ft_test.shape}  labels: {y_ft_test.shape}")
 print(f"  classes: {np.unique(y_ft_train)}")
 
+
 def build_ft_train_dataset(x, y):
     ds = tf.data.Dataset.from_tensor_slices((x, y))
     ds = ds.shuffle(len(x), seed=SEED)
 
     def mapper(img, label):
-        aug = tf.py_function(
-            func=lambda x: augment_numpy(x.numpy()),
-            inp=[img],
-            Tout=tf.float32
-        )
+        aug = tf.py_function(func=lambda x: augment_numpy(x.numpy()), inp=[img], Tout=tf.float32)
         aug.set_shape((28, 28, 1))
         return aug, label
 
@@ -1139,21 +937,21 @@ def build_ft_train_dataset(x, y):
     ds = ds.prefetch(AUTOTUNE)
     return ds
 
+
 def build_ft_val_dataset(x, y):
     ds = tf.data.Dataset.from_tensor_slices((x, y))
     ds = ds.batch(BATCH_SIZE)
     ds = ds.prefetch(AUTOTUNE)
     return ds
 
+
 ft_train_ds = build_ft_train_dataset(X_ft_train, y_ft_train)
-ft_val_ds   = build_ft_val_dataset(X_ft_val, y_ft_val)
+ft_val_ds = build_ft_val_dataset(X_ft_val, y_ft_val)
 
 from sklearn.utils.class_weight import compute_class_weight
 
 class_weights = compute_class_weight(
-    class_weight="balanced",
-    classes=np.unique(y_ft_train),
-    y=y_ft_train
+    class_weight="balanced", classes=np.unique(y_ft_train), y=y_ft_train
 )
 
 class_weight_dict = dict(enumerate(class_weights))
@@ -1168,7 +966,7 @@ os.makedirs(FT_RUN_DIR, exist_ok=True)
 combined_model.compile(
     optimizer=keras.optimizers.Adam(1e-3),
     loss="sparse_categorical_crossentropy",
-    metrics=["accuracy"]
+    metrics=["accuracy"],
 )
 
 callbacks_phase1 = [
@@ -1176,14 +974,10 @@ callbacks_phase1 = [
         filepath=os.path.join(FT_RUN_DIR, "phase1_best.keras"),
         monitor="val_accuracy",
         mode="max",
-        save_best_only=True
+        save_best_only=True,
     ),
     keras.callbacks.CSVLogger(os.path.join(FT_RUN_DIR, "phase1_log.csv")),
-    keras.callbacks.EarlyStopping(
-        monitor="val_accuracy",
-        patience=6,
-        restore_best_weights=True
-    )
+    keras.callbacks.EarlyStopping(monitor="val_accuracy", patience=6, restore_best_weights=True),
 ]
 
 history_phase1 = combined_model.fit(
@@ -1191,7 +985,7 @@ history_phase1 = combined_model.fit(
     validation_data=ft_val_ds,
     epochs=40,
     callbacks=callbacks_phase1,
-    class_weight=class_weight_dict
+    class_weight=class_weight_dict,
 )
 
 feature_a.trainable = True
@@ -1201,7 +995,7 @@ feature_b.trainable = True
 combined_model.compile(
     optimizer=keras.optimizers.Adam(1e-5),
     loss="sparse_categorical_crossentropy",
-    metrics=["accuracy"]
+    metrics=["accuracy"],
 )
 
 callbacks_phase2 = [
@@ -1209,14 +1003,10 @@ callbacks_phase2 = [
         filepath=os.path.join(FT_RUN_DIR, "phase2_best.keras"),
         monitor="val_accuracy",
         mode="max",
-        save_best_only=True
+        save_best_only=True,
     ),
     keras.callbacks.CSVLogger(os.path.join(FT_RUN_DIR, "phase2_log.csv")),
-    keras.callbacks.EarlyStopping(
-        monitor="val_accuracy",
-        patience=8,
-        restore_best_weights=True
-    )
+    keras.callbacks.EarlyStopping(monitor="val_accuracy", patience=8, restore_best_weights=True),
 ]
 
 history_phase2 = combined_model.fit(
@@ -1224,7 +1014,7 @@ history_phase2 = combined_model.fit(
     validation_data=ft_val_ds,
     epochs=40,
     callbacks=callbacks_phase2,
-    class_weight=class_weight_dict
+    class_weight=class_weight_dict,
 )
 
 # ============================================================
@@ -1258,7 +1048,7 @@ sns.heatmap(
     cmap="Blues",
     xticklabels=range(NUM_CLASSES),
     yticklabels=range(NUM_CLASSES),
-    ax=axes[0]
+    ax=axes[0],
 )
 axes[0].set_title("Confusion Matrix — Real Sudoku Cells Test Set")
 axes[0].set_xlabel("Predicted")
@@ -1270,8 +1060,12 @@ classes = [str(i) for i in range(NUM_CLASSES) if str(i) in report]
 f1_scores = [report[c]["f1-score"] for c in classes]
 
 axes[1].bar(classes, f1_scores, color="steelblue")
-axes[1].axhline(report["macro avg"]["f1-score"], color="red",
-                linestyle="--", label=f'macro avg: {report["macro avg"]["f1-score"]:.3f}')
+axes[1].axhline(
+    report["macro avg"]["f1-score"],
+    color="red",
+    linestyle="--",
+    label=f"macro avg: {report['macro avg']['f1-score']:.3f}",
+)
 axes[1].set_ylim(0, 1.05)
 axes[1].set_title("Per-class F1 Score")
 axes[1].set_xlabel("Class")
@@ -1286,20 +1080,21 @@ plt.show()
 # TRAINING CURVES
 # ============================================================
 
+
 def plot_history(history, title):
     hist = history.history
 
     plt.figure(figsize=(12, 5))
 
     plt.subplot(1, 2, 1)
-    plt.plot(hist["accuracy"],     label="train")
+    plt.plot(hist["accuracy"], label="train")
     plt.plot(hist["val_accuracy"], label="val")
     plt.title(f"{title} — Accuracy")
     plt.legend()
     plt.grid()
 
     plt.subplot(1, 2, 2)
-    plt.plot(hist["loss"],     label="train")
+    plt.plot(hist["loss"], label="train")
     plt.plot(hist["val_loss"], label="val")
     plt.title(f"{title} — Loss")
     plt.legend()
@@ -1307,6 +1102,7 @@ def plot_history(history, title):
 
     plt.tight_layout()
     plt.show()
+
 
 plot_history(history_phase1, "Phase 1 (classifier only)")
 plot_history(history_phase2, "Phase 2 (full fine-tune)")
@@ -1320,8 +1116,10 @@ y_pred = np.argmax(y_prob, axis=1)
 
 wrong_idx = np.where(y_pred != y_ft_test)[0]
 
-print(f"Wrong predictions: {len(wrong_idx)} / {len(y_ft_test)} "
-      f"({100 * len(wrong_idx) / len(y_ft_test):.1f}%)")
+print(
+    f"Wrong predictions: {len(wrong_idx)} / {len(y_ft_test)} "
+    f"({100 * len(wrong_idx) / len(y_ft_test):.1f}%)"
+)
 
 # cap at 60 for display
 show_idx = wrong_idx[:60]
@@ -1336,11 +1134,7 @@ axes = axes.flatten()
 for i, idx in enumerate(show_idx):
     ax = axes[i]
     ax.imshow(X_ft_test[idx].squeeze(), cmap="gray", vmin=0, vmax=1)
-    ax.set_title(
-        f"T:{y_ft_test[idx]} P:{y_pred[idx]}",
-        fontsize=8,
-        color="red"
-    )
+    ax.set_title(f"T:{y_ft_test[idx]} P:{y_pred[idx]}", fontsize=8, color="red")
     ax.axis("off")
 
 # hide unused axes
@@ -1348,8 +1142,7 @@ for ax in axes[n:]:
     ax.axis("off")
 
 plt.suptitle(
-    f"Wrong Predictions ({len(wrong_idx)} total) — True:T  Predicted:P",
-    fontsize=12, y=1.01
+    f"Wrong Predictions ({len(wrong_idx)} total) — True:T  Predicted:P", fontsize=12, y=1.01
 )
 plt.tight_layout()
 plt.show()
@@ -1362,9 +1155,7 @@ print("\nError breakdown (true class → predicted class):")
 
 from collections import Counter
 
-error_pairs = Counter(
-    zip(y_ft_test[wrong_idx], y_pred[wrong_idx])
-)
+error_pairs = Counter(zip(y_ft_test[wrong_idx], y_pred[wrong_idx]))
 
 for (true, pred), count in sorted(error_pairs.items(), key=lambda x: -x[1]):
     print(f"  {true} → {pred} : {count}x")

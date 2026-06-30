@@ -81,4 +81,3 @@ def build_finetune_model(feature_a, feature_b):
 
 def build_combined_model(feature_a, feature_b):
     return build_finetune_model(feature_a, feature_b)
-

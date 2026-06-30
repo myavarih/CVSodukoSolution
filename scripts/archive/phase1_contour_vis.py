@@ -43,7 +43,7 @@ for src, fname in SAMPLES:
         cv2.resize(vis, size),
     ]
     out = np.hstack(panels)
-    out_path = OUT / f"{src}_{fname.replace('.jpg','').replace('.jpeg','')}_contours.jpg"
+    out_path = OUT / f"{src}_{fname.replace('.jpg', '').replace('.jpeg', '')}_contours.jpg"
     cv2.imwrite(str(out_path), out)
     print(f"{src}: {len(contours)} contours -> {out_path}")
 

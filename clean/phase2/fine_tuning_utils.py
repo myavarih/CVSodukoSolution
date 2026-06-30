@@ -30,7 +30,14 @@ class SingleBranchDataset(Dataset):
 
 def load_finetune_dataset(path=FT_DATASET_PATH):
     ft_data = np.load(path, allow_pickle=True)
-    return ft_data["X_train"], ft_data["y_train"], ft_data["X_val"], ft_data["y_val"], ft_data["X_test"], ft_data["y_test"]
+    return (
+        ft_data["X_train"],
+        ft_data["y_train"],
+        ft_data["X_val"],
+        ft_data["y_val"],
+        ft_data["X_test"],
+        ft_data["y_test"],
+    )
 
 
 def build_ft_train_dataset(x, y):
@@ -43,6 +50,7 @@ def build_ft_val_dataset(x, y):
 
 def build_finetune_model(feature_a, feature_b):
     from .model_builder import CombinedSudokuModel
+
     feature_a.requires_grad_(False)
     feature_b.requires_grad_(False)
     return CombinedSudokuModel(feature_a=feature_a, feature_b=feature_b)
@@ -53,13 +61,21 @@ def compute_class_weights(y):
     return {int(k): float(v) for k, v in zip(np.unique(y), class_weights)}
 
 
-def compile_and_train(model, train_ds, val_ds, class_weight_dict, run_dir=FT_RUN_DIR, phase=1, device=None):
+def compile_and_train(
+    model, train_ds, val_ds, class_weight_dict, run_dir=FT_RUN_DIR, phase=1, device=None
+):
     os.makedirs(run_dir, exist_ok=True)
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
     lr = 1e-3 if phase == 1 else 1e-5
     optimizer = torch.optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=lr)
-    criterion = nn.CrossEntropyLoss(weight=torch.tensor([class_weight_dict[i] for i in sorted(class_weight_dict)], dtype=torch.float32, device=device))
+    criterion = nn.CrossEntropyLoss(
+        weight=torch.tensor(
+            [class_weight_dict[i] for i in sorted(class_weight_dict)],
+            dtype=torch.float32,
+            device=device,
+        )
+    )
     history = {"accuracy": [], "val_accuracy": [], "loss": [], "val_loss": []}
     best_val = -1.0
     epochs = 40
@@ -100,10 +116,12 @@ def compile_and_train(model, train_ds, val_ds, class_weight_dict, run_dir=FT_RUN
         if va >= best_val:
             best_val = va
             torch.save(model.state_dict(), os.path.join(run_dir, f"phase{phase}_best.pt"))
-        print(f"phase {phase} epoch {epoch+1}/{epochs} loss={tl:.4f} acc={ta:.4f} val_loss={vl:.4f} val_acc={va:.4f}")
+        print(
+            f"phase {phase} epoch {epoch + 1}/{epochs} loss={tl:.4f} acc={ta:.4f} val_loss={vl:.4f} val_acc={va:.4f}"
+        )
 
     class History:
         def __init__(self, history):
             self.history = history
-    return History(history)
 
+    return History(history)

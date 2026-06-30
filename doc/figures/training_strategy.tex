@@ -1,0 +1,72 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, fit, calc, decorations.pathreplacing}
+
+\definecolor{stage1}{RGB}{66,133,244}
+\definecolor{stage2a}{RGB}{251,188,4}
+\definecolor{stage2b}{RGB}{52,168,83}
+\definecolor{dataset}{RGB}{156,39,176}
+
+\tikzset{
+    block/.style={draw, rounded corners=4pt, minimum width=5.5cm,
+                  minimum height=0.8cm, font=\small, align=center, thick},
+    data/.style={block, fill=dataset!12, draw=dataset!60},
+    stage/.style={block, fill=#1!15, draw=#1!60},
+    detail/.style={font=\scriptsize\sffamily, gray!70!black},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    stagelabel/.style={font=\small\bfseries\sffamily, #1!80!black},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=0.45cm]
+
+% Stage 1
+\node[stagelabel=stage1] (s1label) {Stage 1 --- Pretraining on Generic Digits};
+\node[data, below=0.3cm of s1label] (ds1) {Dataset A (Kaggle printed digits + empty cells)};
+\node[stage=stage1, below=0.4cm of ds1] (train1) {Train CombinedSudokuModel};
+\node[detail, right=0.3cm of train1] {Adam, lr=$10^{-3}$, 40 epochs};
+\node[stage=stage1, below=0.35cm of train1] (extract) {Save Pretrained Weights};
+
+% Transfer arrow
+\node[below=0.6cm of extract] (transfer) {};
+\draw[arrow, dashed, thick, gray] (extract.south) -- (transfer.center)
+    node[midway, right=0.2cm, font=\small\sffamily, gray] {Load weights};
+
+% Stage 2a
+\node[stagelabel=stage2a, below=0.3cm of transfer] (s2alabel) {Stage 2a --- Frozen Backbone};
+\node[data, below=0.3cm of s2alabel] (ds2) {Dataset B (Sudoku cells)};
+\node[stage=stage2a, below=0.4cm of ds2] (freeze) {Freeze Feature Extractors};
+\node[stage=stage2a, below=0.35cm of freeze] (train2a) {Train Classifier Only};
+\node[detail, right=0.3cm of train2a] {Adam, lr=$10^{-3}$, 40 epochs};
+
+% Stage 2b
+\node[stagelabel=stage2b, below=0.7cm of train2a] (s2blabel) {Stage 2b --- Full Fine-Tuning};
+\node[stage=stage2b, below=0.3cm of s2blabel] (unfreeze) {Unfreeze All Layers};
+\node[stage=stage2b, below=0.35cm of unfreeze] (train2b) {Fine-Tune Entire Network};
+\node[detail, right=0.3cm of train2b] {Adam, lr=$10^{-5}$, 40 epochs};
+
+% Output
+\node[block, fill=gray!12, draw=gray!50, below=0.5cm of train2b] (final) {Final CombinedSudokuModel};
+
+% Arrows
+\draw[arrow] (ds1) -- (train1);
+\draw[arrow] (train1) -- (extract);
+\draw[arrow] (ds2) -- (freeze);
+\draw[arrow] (freeze) -- (train2a);
+\draw[arrow] (train2a) -- ++(0,-0.5) -- (s2blabel.north);
+\draw[arrow] (unfreeze) -- (train2b);
+\draw[arrow] (train2b) -- (final);
+
+% Side braces
+\draw[decorate, decoration={brace, amplitude=6pt, mirror}, thick, stage1!70]
+    ([xshift=-0.3cm]ds1.north west) -- ([xshift=-0.3cm]extract.south west)
+    node[midway, left=8pt, rotate=90, anchor=south, font=\scriptsize\sffamily, stage1!80!black]
+    {Generic digit features};
+
+\draw[decorate, decoration={brace, amplitude=6pt, mirror}, thick, stage2b!70]
+    ([xshift=-0.3cm]ds2.north west) -- ([xshift=-0.3cm]train2b.south west)
+    node[midway, left=8pt, rotate=90, anchor=south, font=\scriptsize\sffamily, stage2b!80!black]
+    {Sudoku-specific adaptation};
+
+\end{tikzpicture}
+\end{document}

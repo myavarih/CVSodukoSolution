@@ -15,7 +15,6 @@ for ext in ["*.jpg", "*.jpeg", "*.png"]:
 print(f"Found {len(image_paths)} images")
 
 for img_path in image_paths:
-
     print("\nProcessing:", img_path.name)
 
     image = read_image(str(img_path))
@@ -40,12 +39,7 @@ for img_path in image_paths:
         continue
 
     warped_binary = cv2.adaptiveThreshold(
-        warped,
-        255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY_INV,
-        11,
-        2
+        warped, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 11, 2
     )
 
     cells = split_cells(warped_binary)

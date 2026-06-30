@@ -104,7 +104,9 @@ def build_dataset(records: list[CellRecord], size: int) -> dict[str, np.ndarray]
     }
 
 
-def split_indices(labels: np.ndarray, seed: int, train_ratio: float, val_ratio: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def split_indices(
+    labels: np.ndarray, seed: int, train_ratio: float, val_ratio: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     if not np.isclose(train_ratio + val_ratio, 0.9):
         raise ValueError("train_ratio + val_ratio must leave 10% for test in this script")
 
@@ -125,17 +127,17 @@ def split_indices(labels: np.ndarray, seed: int, train_ratio: float, val_ratio: 
         n_test = n - n_train - n_val
 
         train_idx.extend(class_idx[:n_train].tolist())
-        val_idx.extend(class_idx[n_train:n_train + n_val].tolist())
-        test_idx.extend(class_idx[n_train + n_val:n_train + n_val + n_test].tolist())
+        val_idx.extend(class_idx[n_train : n_train + n_val].tolist())
+        test_idx.extend(class_idx[n_train + n_val : n_train + n_val + n_test].tolist())
 
-    train_idx = np.array(train_idx, dtype=np.int64) # type: ignore
-    val_idx = np.array(val_idx, dtype=np.int64) # type: ignore
-    test_idx = np.array(test_idx, dtype=np.int64) # type: ignore
+    train_idx = np.array(train_idx, dtype=np.int64)  # type: ignore
+    val_idx = np.array(val_idx, dtype=np.int64)  # type: ignore
+    test_idx = np.array(test_idx, dtype=np.int64)  # type: ignore
 
     rng.shuffle(train_idx)
     rng.shuffle(val_idx)
     rng.shuffle(test_idx)
-    return train_idx, val_idx, test_idx # type: ignore
+    return train_idx, val_idx, test_idx  # type: ignore
 
 
 def split_dataset(x: np.ndarray, y: np.ndarray, seed: int = DEFAULT_SEED) -> dict[str, np.ndarray]:
@@ -157,7 +159,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build an NPZ from phase 1 Sudoku cell crops.")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Output .npz path")
     parser.add_argument("--size", type=int, default=28, help="Resize each crop to NxN pixels")
-    parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="Random seed for stratified splitting")
+    parser.add_argument(
+        "--seed", type=int, default=DEFAULT_SEED, help="Random seed for stratified splitting"
+    )
     args = parser.parse_args()
 
     sources = [
@@ -180,11 +184,13 @@ def main() -> None:
     splits = split_dataset(dataset["X"], dataset["y"], seed=args.seed)
     dataset.update(splits)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(args.output, **dataset) # type: ignore
+    np.savez_compressed(args.output, **dataset)  # type: ignore
 
     print(f"Wrote {args.output}")
     print(f"Samples: {dataset['X'].shape[0]}")
-    print(f"Train/Val/Test: {dataset['X_train'].shape[0]}/{dataset['X_val'].shape[0]}/{dataset['X_test'].shape[0]}")
+    print(
+        f"Train/Val/Test: {dataset['X_train'].shape[0]}/{dataset['X_val'].shape[0]}/{dataset['X_test'].shape[0]}"
+    )
     print(f"Image shape: {dataset['X_train'].shape[1:]}")
     print(f"Label classes: {sorted(set(dataset['y'].tolist()))}")
 

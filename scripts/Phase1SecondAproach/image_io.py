@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 
+
 def read_image(path):
     try:
         with open(path, "rb") as f:

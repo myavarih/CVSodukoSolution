@@ -9,6 +9,7 @@ from .config import KAGGLE_DATASET_PATH, SEED, PLOTS_ROOT
 from .kaggle_datasets_loader import load_all_kaggle_datasets
 from .image_ops import enhance_digit, generate_empty_cell
 
+
 def build_dataset(save_path: str = KAGGLE_DATASET_PATH):
     """
     Builds the full digit + empty-cell dataset and saves it as a .npz file.
@@ -23,7 +24,7 @@ def build_dataset(save_path: str = KAGGLE_DATASET_PATH):
     """
 
     # ── 1. Load source datasets ───────────────────────────────────────────────
-    digit_images, digit_labels     = load_all_kaggle_datasets()
+    digit_images, digit_labels = load_all_kaggle_datasets()
 
     print(f"Combined digits: {len(digit_images):,} samples")
 
@@ -35,22 +36,18 @@ def build_dataset(save_path: str = KAGGLE_DATASET_PATH):
 
     # ── 3. Apply enhance_digit to every digit image ───────────────────────────
     print("Applying enhance_digit …")
-    digit_images = np.array(
-        [enhance_digit(img) for img in digit_images],
-        dtype=np.float32
-    )
+    digit_images = np.array([enhance_digit(img) for img in digit_images], dtype=np.float32)
 
     # ── 4. Generate empty cells (label = 0) ───────────────────────────────────
     print(f"Generating {num_empty:,} empty cells …")
-    empty_images = np.array(
-        [generate_empty_cell() for _ in range(num_empty)],
-        dtype=np.float32
-    ) / 255.0
+    empty_images = (
+        np.array([generate_empty_cell() for _ in range(num_empty)], dtype=np.float32) / 255.0
+    )
     empty_labels = np.zeros(num_empty, dtype=np.uint8)
 
     # ── 5. Final concatenation ────────────────────────────────────────────────
     X = np.concatenate([digit_images, empty_images], axis=0)
-    y = np.concatenate([digit_labels, empty_labels],  axis=0)
+    y = np.concatenate([digit_labels, empty_labels], axis=0)
 
     print(f"Full dataset: {X.shape}  labels: {y.shape}")
     unique, counts = np.unique(y, return_counts=True)
@@ -67,8 +64,8 @@ def build_dataset(save_path: str = KAGGLE_DATASET_PATH):
 
     # ── 7. Add channel dimension  (N, 28, 28) → (N, 28, 28, 1) ───────────────
     X_train = X_train[..., np.newaxis]
-    X_val   = X_val[...,   np.newaxis]
-    X_test  = X_test[...,  np.newaxis]
+    X_val = X_val[..., np.newaxis]
+    X_test = X_test[..., np.newaxis]
 
     print(f"train: {X_train.shape}  val: {X_val.shape}  test: {X_test.shape}")
 
@@ -76,9 +73,12 @@ def build_dataset(save_path: str = KAGGLE_DATASET_PATH):
     os.makedirs(os.path.dirname(save_path), exist_ok=True)
     np.savez_compressed(
         save_path,
-        X_train=X_train, y_train=y_train,
-        X_val=X_val,     y_val=y_val,
-        X_test=X_test,   y_test=y_test,
+        X_train=X_train,
+        y_train=y_train,
+        X_val=X_val,
+        y_val=y_val,
+        X_test=X_test,
+        y_test=y_test,
     )
     print(f"Dataset saved to: {save_path}")
 

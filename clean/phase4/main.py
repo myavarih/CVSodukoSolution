@@ -10,11 +10,24 @@ from .pipeline import run_pipeline
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the full Sudoku pipeline and overlay the solution on the source image")
+    parser = argparse.ArgumentParser(
+        description="Run the full Sudoku pipeline and overlay the solution on the source image"
+    )
     parser.add_argument("image", type=Path, help="Input Sudoku image")
     parser.add_argument("-m", "--model", type=Path, default=None, help="Optional digit model path")
-    parser.add_argument("-o", "--output", type=Path, default=Path("phase4_solution_overlay.png"), help="Output image path")
-    parser.add_argument("--board-output", type=Path, default=None, help="Optional text or npy output for the predicted and solved boards")
+    parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=Path("phase4_solution_overlay.png"),
+        help="Output image path",
+    )
+    parser.add_argument(
+        "--board-output",
+        type=Path,
+        default=None,
+        help="Optional text or npy output for the predicted and solved boards",
+    )
     args = parser.parse_args()
 
     result = run_pipeline(args.image, model_path=args.model)

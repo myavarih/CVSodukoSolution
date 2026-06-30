@@ -1,4 +1,28 @@
-sodukoGenerator/__pycache__/
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+venv/
+env/
+.env/
+
+# Data and Models
 clean/data/
+data/
+refactored_project/data/
+*.npz
+*.pt
+*.onnx
+
+# Outputs and Artifacts
 clean/phase1/cropped_cells/
 clean/phase1/debug/
+phase1/cropped_cells/
+phase1/debug/
+phase4_exports/
+reports/
+outputs/
+refactored_project/outputs/
+.runtime/

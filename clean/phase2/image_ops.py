@@ -123,4 +123,3 @@ def generate_empty_cell():
     if np.random.rand() < 0.45:
         img = add_blur(img)
     return 255 - img
-

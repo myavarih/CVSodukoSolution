@@ -27,6 +27,7 @@ st.title("Sudoku Solver — Full Pipeline")
 
 # ── Model cache ───────────────────────────────────────────────────────────────
 
+
 @st.cache_resource
 def _load_model(model_path: str) -> torch.nn.Module | None:
     try:
@@ -48,7 +49,9 @@ with st.sidebar:
 
 # ── Upload ────────────────────────────────────────────────────────────────────
 
-uploaded = st.file_uploader("Upload Sudoku image", type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"])
+uploaded = st.file_uploader(
+    "Upload Sudoku image", type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"]
+)
 
 if uploaded is None:
     st.info("Upload an image to begin.")
@@ -74,6 +77,7 @@ with st.spinner("Running pipeline…"):
 
 # ── Helper: bgr → rgb for st.image ───────────────────────────────────────────
 
+
 def _show(img: np.ndarray, **kwargs) -> None:
     if img is None or img.size == 0:
         st.caption("(not available)")
@@ -86,6 +90,7 @@ def _show(img: np.ndarray, **kwargs) -> None:
 
 # ── Helper: draw corners on a copy of an image ────────────────────────────────
 
+
 def _draw_corners(img: np.ndarray, corners: np.ndarray) -> np.ndarray:
     vis = img.copy()
     if vis.ndim == 2:
@@ -95,7 +100,9 @@ def _draw_corners(img: np.ndarray, corners: np.ndarray) -> np.ndarray:
         x, y = int(pt[0]), int(pt[1])
         cv2.circle(vis, (x, y), 12, colors[i], -1)
         cv2.circle(vis, (x, y), 12, (255, 255, 255), 2)
-        cv2.putText(vis, label, (x + 14, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.7, colors[i], 2, cv2.LINE_AA)
+        cv2.putText(
+            vis, label, (x + 14, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.7, colors[i], 2, cv2.LINE_AA
+        )
     # Draw quadrilateral
     pts = corners.astype(np.int32).reshape((-1, 1, 2))
     cv2.polylines(vis, [pts], isClosed=True, color=(0, 220, 220), thickness=2)
@@ -104,19 +111,20 @@ def _draw_corners(img: np.ndarray, corners: np.ndarray) -> np.ndarray:
 
 # ── Status bar ────────────────────────────────────────────────────────────────
 
+
 def _stage_badge(label: str, ok: bool) -> str:
     icon = "✅" if ok else "❌"
     return f"{icon} {label}"
 
 
 stages = [
-    ("Load",          result.preprocessed is not None),
-    ("Preprocess",    result.preprocessed is not None),
-    ("Grid detect",   result.corners is not None),
-    ("Warp",          result.warped is not None),
-    ("Binarize",      result.warped_clean is not None),
-    ("Predict",       result.predictions is not None),
-    ("Solve",         result.solved is not None),
+    ("Load", result.preprocessed is not None),
+    ("Preprocess", result.preprocessed is not None),
+    ("Grid detect", result.corners is not None),
+    ("Warp", result.warped is not None),
+    ("Binarize", result.warped_clean is not None),
+    ("Predict", result.predictions is not None),
+    ("Solve", result.solved is not None),
 ]
 
 cols = st.columns(len(stages))
@@ -129,9 +137,16 @@ if result.error:
 
 # ── Tabs ─────────────────────────────────────────────────────────────────────
 
-tab_input, tab_detect, tab_warp, tab_cells, tab_board, tab_solution = st.tabs([
-    "Input", "Grid Detection", "Warp & Binarize", "Cell Crops", "Board", "Solution",
-])
+tab_input, tab_detect, tab_warp, tab_cells, tab_board, tab_solution = st.tabs(
+    [
+        "Input",
+        "Grid Detection",
+        "Warp & Binarize",
+        "Cell Crops",
+        "Board",
+        "Solution",
+    ]
+)
 
 
 # ── Tab 1: Input ─────────────────────────────────────────────────────────────
@@ -159,9 +174,7 @@ with tab_detect:
             corner_vis = _draw_corners(result.original, result.corners)
             _show(corner_vis, use_container_width=True)
             st.caption("Corner pixel coordinates (original image space):")
-            df_corners = pd.DataFrame(
-                result.corners, columns=["x", "y"], index=CORNER_LABELS
-            )
+            df_corners = pd.DataFrame(result.corners, columns=["x", "y"], index=CORNER_LABELS)
             st.dataframe(df_corners.style.format("{:.1f}"))
         else:
             st.info("No grid detected.")
@@ -207,7 +220,11 @@ with tab_cells:
                 for c in range(9):
                     cell = result.cells[r, c]  # (CELL_SIZE, CELL_SIZE) uint8
                     pred = int(result.predictions[r, c]) if result.predictions is not None else -1
-                    conf = float(result.confidences[r, c, pred]) if result.confidences is not None else 0.0
+                    conf = (
+                        float(result.confidences[r, c, pred])
+                        if result.confidences is not None
+                        else 0.0
+                    )
                     caption = f"{'_' if pred == 0 else pred} ({conf:.0%})"
                     with cols_ui[c]:
                         st.image(cell, clamp=True, use_container_width=True, caption=caption)
@@ -249,12 +266,16 @@ with tab_board:
                 ]  # (9, 9) confidence of winning class
                 df_conf = pd.DataFrame(conf_matrix, columns=list(range(9)))
                 st.dataframe(
-                    df_conf.style.background_gradient(cmap="RdYlGn", vmin=0, vmax=1).format("{:.1%}"),
+                    df_conf.style.background_gradient(cmap="RdYlGn", vmin=0, vmax=1).format(
+                        "{:.1%}"
+                    ),
                     use_container_width=True,
                 )
                 low_conf = (conf_matrix < 0.5).sum()
                 if low_conf:
-                    st.warning(f"{low_conf} cell(s) have confidence < 50% — predictions may be wrong.")
+                    st.warning(
+                        f"{low_conf} cell(s) have confidence < 50% — predictions may be wrong."
+                    )
 
         st.subheader("Per-class probability table")
         if result.confidences is not None:
@@ -265,12 +286,14 @@ with tab_board:
                 r, c = divmod(idx, 9)
                 pred = flat_preds[idx]
                 conf = flat_conf[idx, pred]
-                rows_display.append({
-                    "cell": f"r{r}c{c}",
-                    "pred": int(pred),
-                    "conf": f"{conf:.1%}",
-                    **{str(k): f"{flat_conf[idx, k]:.2f}" for k in range(flat_conf.shape[1])},
-                })
+                rows_display.append(
+                    {
+                        "cell": f"r{r}c{c}",
+                        "pred": int(pred),
+                        "conf": f"{conf:.1%}",
+                        **{str(k): f"{flat_conf[idx, k]:.2f}" for k in range(flat_conf.shape[1])},
+                    }
+                )
             with st.expander("Show full probability table (81 cells × NUM_CLASSES)"):
                 st.dataframe(pd.DataFrame(rows_display), use_container_width=True)
 
@@ -299,6 +322,8 @@ with tab_solution:
         if result.overlay_original is not None:
             _show(result.overlay_original, use_container_width=True)
             if result.exif_orientation not in (None, 1):
-                st.caption(f"EXIF orientation {result.exif_orientation} un-applied before inverse warp.")
+                st.caption(
+                    f"EXIF orientation {result.exif_orientation} un-applied before inverse warp."
+                )
         else:
             st.info("Not available.")

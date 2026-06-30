@@ -6,7 +6,9 @@ from pathlib import Path
 
 CURATED_TRAIN = Path("data/curated/phase1/sudoku/train")
 REFERENCE_IMAGE = CURATED_TRAIN / "source_3/images/sudoku_0001.jpg"
-OUTPUT_DIR = Path("data/derived/phase1/debug_steps/cannyWithThresh100-170_histMatchedToSource3Single")
+OUTPUT_DIR = Path(
+    "data/derived/phase1/debug_steps/cannyWithThresh100-170_histMatchedToSource3Single"
+)
 LOW_THRESH = 100
 HIGH_THRESH = 170
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif"}

@@ -8,12 +8,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
-DATASET_PATH = (
-    BASE_DIR /
-    "data" /
-    "raw" /
-    "sudoku"
-)
+DATASET_PATH = BASE_DIR / "data" / "raw" / "sudoku"
 
 OUTPUT_PATH = Path("phase1_outputs")
 OUTPUT_PATH.mkdir(exist_ok=True)
@@ -22,6 +17,7 @@ OUTPUT_PATH.mkdir(exist_ok=True)
 # ==========================
 # IMAGE READER (FIXED)
 # ==========================
+
 
 def read_image(path):
     """
@@ -39,6 +35,7 @@ def read_image(path):
 # HELPER FUNCTIONS
 # ==========================
 
+
 def order_points(pts):
     pts = pts.reshape(4, 2)
 
@@ -50,18 +47,11 @@ def order_points(pts):
     top_right = pts[np.argmin(diff)]
     bottom_left = pts[np.argmax(diff)]
 
-    return np.array(
-        [top_left, top_right, bottom_right, bottom_left],
-        dtype="float32"
-    )
+    return np.array([top_left, top_right, bottom_right, bottom_left], dtype="float32")
 
 
 def find_sudoku_contour(binary):
-    contours, _ = cv2.findContours(
-        binary,
-        cv2.RETR_EXTERNAL,
-        cv2.CHAIN_APPROX_SIMPLE
-    )
+    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
     max_area = 0
     best = None
@@ -86,12 +76,7 @@ def warp_board(image, contour):
 
     size = 450
 
-    dst = np.array([
-        [0, 0],
-        [size - 1, 0],
-        [size - 1, size - 1],
-        [0, size - 1]
-    ], dtype="float32")
+    dst = np.array([[0, 0], [size - 1, 0], [size - 1, size - 1], [0, size - 1]], dtype="float32")
 
     matrix = cv2.getPerspectiveTransform(pts, dst)
 
@@ -106,7 +91,6 @@ def split_cells(board):
 
     for row in range(9):
         for col in range(9):
-
             y1 = row * cell_size
             y2 = (row + 1) * cell_size
             x1 = col * cell_size
@@ -135,7 +119,6 @@ print(f"Found {len(image_paths)} images")
 # ==========================
 
 for img_path in image_paths:
-
     print("\nProcessing:", img_path.name)
 
     image = read_image(str(img_path))
@@ -149,12 +132,7 @@ for img_path in image_paths:
     blur = cv2.GaussianBlur(gray, (5, 5), 0)
 
     thresh = cv2.adaptiveThreshold(
-        blur,
-        255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY_INV,
-        11,
-        2
+        blur, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 11, 2
     )
 
     contour = find_sudoku_contour(thresh)
@@ -166,12 +144,7 @@ for img_path in image_paths:
     warped = warp_board(gray, contour)
 
     warped_binary = cv2.adaptiveThreshold(
-        warped,
-        255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY_INV,
-        11,
-        2
+        warped, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 11, 2
     )
 
     cells = split_cells(warped_binary)
@@ -182,9 +155,6 @@ for img_path in image_paths:
     cv2.imwrite(str(image_folder / "warped.png"), warped_binary)
 
     for idx, cell in enumerate(cells):
-        cv2.imwrite(
-            str(image_folder / f"cell_{idx:02d}.png"),
-            cell
-        )
+        cv2.imwrite(str(image_folder / f"cell_{idx:02d}.png"), cell)
 
 print("\nDONE")

@@ -1,0 +1,104 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, fit, calc, decorations.pathreplacing}
+
+\definecolor{branchA}{RGB}{66,133,244}
+\definecolor{branchB}{RGB}{234,67,53}
+\definecolor{concat}{RGB}{251,188,4}
+\definecolor{classif}{RGB}{52,168,83}
+
+\tikzset{
+    block/.style={draw, rounded corners=3pt, minimum width=3.2cm,
+                  minimum height=0.7cm, font=\small, align=center,
+                  thick},
+    branch/.style={block, fill=#1!15, draw=#1!70},
+    arrow/.style={-{Stealth[length=5pt]}, thick},
+    label/.style={font=\scriptsize\sffamily, text=#1!80!black},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=0.4cm]
+
+% Input
+\node[block, fill=gray!15, draw=gray!60] (input) {Input $28\times28\times1$};
+
+% Branch labels
+\node[below=0.6cm of input] (split) {};
+\node[branch=branchA, left=0.8cm of split] (fa1) {Conv2d $1\!\to\!16$, BN, ReLU};
+\node[branch=branchB, right=0.8cm of split] (fb1) {Conv2d $1\!\to\!16$, BN, ReLU};
+
+\node[branch=branchA, below=0.3cm of fa1] (fa2) {MaxPool $2\!\times\!2$};
+\node[branch=branchB, below=0.3cm of fb1] (fb2) {MaxPool $2\!\times\!2$};
+
+\node[branch=branchA, below=0.3cm of fa2] (fa3) {Conv2d $16\!\to\!16$, BN, ReLU};
+\node[branch=branchB, below=0.3cm of fb2] (fb3) {Conv2d $16\!\to\!16$, BN, ReLU};
+
+\node[branch=branchA, below=0.3cm of fa3] (fa4) {MaxPool $2\!\times\!2$};
+\node[branch=branchB, below=0.3cm of fb3] (fb4) {MaxPool $2\!\times\!2$};
+
+\node[branch=branchA, below=0.3cm of fa4] (fa5) {Conv2d $16\!\to\!32$, BN, ReLU};
+\node[branch=branchB, below=0.3cm of fb4] (fb5) {Conv2d $16\!\to\!32$, BN, ReLU};
+
+% Branch labels
+\node[label=branchA, above=0.05cm of fa1] {\textbf{Branch A}};
+\node[label=branchB, above=0.05cm of fb1] {\textbf{Branch B}};
+
+% Concat
+\node[block, fill=concat!20, draw=concat!70,
+      below=0.7cm of split, yshift=-5.5cm, minimum width=5cm]
+      (cat) {Concatenate ($64$ channels)};
+
+% Conv block
+\node[block, fill=concat!12, draw=concat!60, below=0.35cm of cat, minimum width=5cm]
+      (c1) {Conv2d $64\!\to\!128$, BN, ReLU};
+\node[block, fill=concat!12, draw=concat!60, below=0.3cm of c1, minimum width=5cm]
+      (c2) {Conv2d $128\!\to\!128$, BN, ReLU};
+\node[block, fill=concat!12, draw=concat!60, below=0.3cm of c2, minimum width=5cm]
+      (pool) {AdaptiveAvgPool2d $(1\!\times\!1)$};
+
+% Classifier
+\node[block, fill=classif!15, draw=classif!60, below=0.35cm of pool, minimum width=5cm]
+      (fc1) {Linear $128\!\to\!128$, ReLU};
+\node[block, fill=classif!15, draw=classif!60, below=0.3cm of fc1, minimum width=5cm]
+      (drop) {Dropout ($p=0.4$)};
+\node[block, fill=classif!15, draw=classif!60, below=0.3cm of drop, minimum width=5cm]
+      (fc2) {Linear $128\!\to\!10$};
+
+% Output
+\node[block, fill=gray!15, draw=gray!60, below=0.4cm of fc2, minimum width=5cm]
+      (out) {Output: 10 classes (empty + digits 1--9)};
+
+% Arrows
+\draw[arrow] (input.south) -- ++(0,-0.25) -| (fa1.north);
+\draw[arrow] (input.south) -- ++(0,-0.25) -| (fb1.north);
+\draw[arrow] (fa1) -- (fa2);
+\draw[arrow] (fb1) -- (fb2);
+\draw[arrow] (fa2) -- (fa3);
+\draw[arrow] (fb2) -- (fb3);
+\draw[arrow] (fa3) -- (fa4);
+\draw[arrow] (fb3) -- (fb4);
+\draw[arrow] (fa4) -- (fa5);
+\draw[arrow] (fb4) -- (fb5);
+\draw[arrow] (fa5.south) |- (cat.west);
+\draw[arrow] (fb5.south) |- (cat.east);
+\draw[arrow] (cat) -- (c1);
+\draw[arrow] (c1) -- (c2);
+\draw[arrow] (c2) -- (pool);
+\draw[arrow] (pool) -- (fc1);
+\draw[arrow] (fc1) -- (drop);
+\draw[arrow] (drop) -- (fc2);
+\draw[arrow] (fc2) -- (out);
+
+% Brace labels
+\draw[decorate, decoration={brace, amplitude=6pt, mirror}, thick, branchA!70]
+    (fa1.north west) +(-0.15,0.05) -- +(-0.15,-5.15)
+    node[midway, left=8pt, rotate=90, anchor=south, font=\small\sffamily, branchA!80!black]
+    {Feature Extractor A};
+
+\draw[decorate, decoration={brace, amplitude=6pt}, thick, branchB!70]
+    (fb1.north east) +(0.15,0.05) -- +(0.15,-5.15)
+    node[midway, right=8pt, rotate=270, anchor=south, font=\small\sffamily, branchB!80!black]
+    {Feature Extractor B};
+
+\end{tikzpicture}
+\end{document}

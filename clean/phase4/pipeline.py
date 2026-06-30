@@ -24,34 +24,37 @@ from clean.phase2.model_builder import CombinedSudokuModel, FeatureExtractor
 from clean.phase3.solver_utils import solve_sudoku
 
 # Fixed warp destination corners — matches straighten() exactly.
-OVERLAY_COLOR = (0, 100, 0)   # BGR — dark green; change here to restyle both overlays
+OVERLAY_COLOR = (0, 100, 0)  # BGR — dark green; change here to restyle both overlays
 
-_WARP_DST = np.array([
-    [0,             0            ],
-    [GRID_SIZE - 1, 0            ],
-    [GRID_SIZE - 1, GRID_SIZE - 1],
-    [0,             GRID_SIZE - 1],
-], dtype=np.float32)
+_WARP_DST = np.array(
+    [
+        [0, 0],
+        [GRID_SIZE - 1, 0],
+        [GRID_SIZE - 1, GRID_SIZE - 1],
+        [0, GRID_SIZE - 1],
+    ],
+    dtype=np.float32,
+)
 
 
 @dataclass
 class PipelineResult:
-    original:        np.ndarray
-    preprocessed:    np.ndarray | None
-    warped:          np.ndarray | None
-    warped_thresh:   np.ndarray | None
-    warped_clean:    np.ndarray | None
-    corners:         np.ndarray | None  # detected corners in original image space
-    cells:           np.ndarray | None  # (9, 9, CELL_SIZE, CELL_SIZE) uint8
-    batch:           np.ndarray | None  # (81, 1, CELL_SIZE, CELL_SIZE) float32
-    predictions:     np.ndarray | None  # (9, 9) int
-    confidences:     np.ndarray | None  # (9, 9, NUM_CLASSES) float32
-    board:           np.ndarray | None
-    solved:          np.ndarray | None
-    overlay:         np.ndarray | None  # solution on warped grid
+    original: np.ndarray
+    preprocessed: np.ndarray | None
+    warped: np.ndarray | None
+    warped_thresh: np.ndarray | None
+    warped_clean: np.ndarray | None
+    corners: np.ndarray | None  # detected corners in original image space
+    cells: np.ndarray | None  # (9, 9, CELL_SIZE, CELL_SIZE) uint8
+    batch: np.ndarray | None  # (81, 1, CELL_SIZE, CELL_SIZE) float32
+    predictions: np.ndarray | None  # (9, 9) int
+    confidences: np.ndarray | None  # (9, 9, NUM_CLASSES) float32
+    board: np.ndarray | None
+    solved: np.ndarray | None
+    overlay: np.ndarray | None  # solution on warped grid
     overlay_original: np.ndarray | None  # solution projected back to original image
     exif_orientation: int | None
-    error:           str | None = None
+    error: str | None = None
 
 
 def load_digit_model(
@@ -79,7 +82,7 @@ def split_cells(img: np.ndarray) -> list[list[np.ndarray]]:
     for r in range(9):
         row: list[np.ndarray] = []
         for c in range(9):
-            cell = img[r * CELL_SIZE:(r + 1) * CELL_SIZE, c * CELL_SIZE:(c + 1) * CELL_SIZE]
+            cell = img[r * CELL_SIZE : (r + 1) * CELL_SIZE, c * CELL_SIZE : (c + 1) * CELL_SIZE]
             if cell.shape[:2] != (CELL_SIZE, CELL_SIZE):
                 cell = cv2.resize(cell, (CELL_SIZE, CELL_SIZE))
             row.append(cell)
@@ -112,9 +115,7 @@ def predict_board(
         confidences: (9, 9, NUM_CLASSES) float32 softmax probabilities
     """
     device = device or next(model.parameters()).device
-    batch = torch.cat(
-        [_cell_to_tensor(c) for row in cells for c in row], dim=0
-    ).to(device)
+    batch = torch.cat([_cell_to_tensor(c) for row in cells for c in row], dim=0).to(device)
 
     with torch.no_grad():
         logits = model(batch)
@@ -225,7 +226,7 @@ def _overlay_solution_on_original(
     result = original.copy()
     if result.ndim == 2:
         result = cv2.cvtColor(result, cv2.COLOR_GRAY2BGR)
-    mask = text_in_orig.max(axis=2) > 40   # skip near-black warp interpolation artifacts
+    mask = text_in_orig.max(axis=2) > 40  # skip near-black warp interpolation artifacts
     result[mask] = text_in_orig[mask]
     return result
 
@@ -242,13 +243,25 @@ def run_pipeline(
     All intermediate results stored in PipelineResult for debug display.
     Each step fails gracefully with a descriptive error; later steps are skipped.
     """
+
     def _partial(**kw) -> PipelineResult:
         defaults = dict(
             original=np.zeros((1, 1, 3), dtype=np.uint8),
-            preprocessed=None, warped=None, warped_thresh=None, warped_clean=None,
-            corners=None, cells=None, batch=None, predictions=None, confidences=None,
-            board=None, solved=None, overlay=None, overlay_original=None,
-            exif_orientation=None, error=None,
+            preprocessed=None,
+            warped=None,
+            warped_thresh=None,
+            warped_clean=None,
+            corners=None,
+            cells=None,
+            batch=None,
+            predictions=None,
+            confidences=None,
+            board=None,
+            solved=None,
+            overlay=None,
+            overlay_original=None,
+            exif_orientation=None,
+            error=None,
         )
         defaults.update(kw)
         return PipelineResult(**defaults)
@@ -269,7 +282,8 @@ def run_pipeline(
     grid_contour = detect_grid(preprocessed)
     if grid_contour is None:
         return _partial(
-            original=original, preprocessed=preprocessed,
+            original=original,
+            preprocessed=preprocessed,
             error=(
                 "No Sudoku grid detected. Check that the grid is clearly visible, "
                 "occupies more than 25% of the image, and lighting is reasonably even."
@@ -281,7 +295,8 @@ def run_pipeline(
         warped, corners = straighten(original, grid_contour)
     except Exception as exc:
         return _partial(
-            original=original, preprocessed=preprocessed,
+            original=original,
+            preprocessed=preprocessed,
             error=f"Perspective correction failed: {exc}",
         )
 
@@ -293,16 +308,17 @@ def run_pipeline(
         warped_thresh, warped_clean = binarize_warped(warped, mode=THRESH_MODE)
     except Exception as exc:
         return _partial(
-            original=original, preprocessed=preprocessed, warped=warped,
-            corners=corners, exif_orientation=exif_orientation,
+            original=original,
+            preprocessed=preprocessed,
+            warped=warped,
+            corners=corners,
+            exif_orientation=exif_orientation,
             error=f"Binarization failed: {exc}",
         )
 
     # ── Step 7: Cell extraction ───────────────────────────────────────────────
     cells_list = split_cells(warped_clean)
-    cells_arr = np.array(
-        [[cell for cell in row] for row in cells_list], dtype=np.uint8
-    )
+    cells_arr = np.array([[cell for cell in row] for row in cells_list], dtype=np.uint8)
     batch = cells_to_batch(cells_list)
 
     # ── Step 8: Model ─────────────────────────────────────────────────────────
@@ -311,9 +327,14 @@ def run_pipeline(
             model = load_digit_model(model_path)
     except Exception as exc:
         return _partial(
-            original=original, preprocessed=preprocessed, warped=warped,
-            warped_thresh=warped_thresh, warped_clean=warped_clean,
-            corners=corners, cells=cells_arr, batch=batch,
+            original=original,
+            preprocessed=preprocessed,
+            warped=warped,
+            warped_thresh=warped_thresh,
+            warped_clean=warped_clean,
+            corners=corners,
+            cells=cells_arr,
+            batch=batch,
             exif_orientation=exif_orientation,
             error=f"Model loading failed: {exc}",
         )
@@ -323,9 +344,14 @@ def run_pipeline(
         board, confidences = predict_board(cells_list, model)
     except Exception as exc:
         return _partial(
-            original=original, preprocessed=preprocessed, warped=warped,
-            warped_thresh=warped_thresh, warped_clean=warped_clean,
-            corners=corners, cells=cells_arr, batch=batch,
+            original=original,
+            preprocessed=preprocessed,
+            warped=warped,
+            warped_thresh=warped_thresh,
+            warped_clean=warped_clean,
+            corners=corners,
+            cells=cells_arr,
+            batch=batch,
             exif_orientation=exif_orientation,
             error=f"Digit recognition failed: {exc}",
         )
@@ -334,8 +360,8 @@ def run_pipeline(
     solved = overlay = overlay_original = None
     error = None
     try:
-        solved          = solve_sudoku(board)
-        overlay         = _overlay_solution(warped, board, solved)
+        solved = solve_sudoku(board)
+        overlay = _overlay_solution(warped, board, solved)
         overlay_original = _overlay_solution_on_original(
             original, corners, board, solved, exif_orientation
         )

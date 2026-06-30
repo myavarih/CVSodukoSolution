@@ -15,6 +15,7 @@ from .image_ops import (
 
 # ── Low-level helpers (no dependency on image_ops) ───────────────────────────
 
+
 def random_projective_transform(img):
     h, w = img.shape
     margin = np.random.uniform(1, 4)
@@ -46,11 +47,12 @@ def cutout(img):
     y0 = np.random.randint(0, 28 - size)
     x0 = np.random.randint(0, 28 - size)
     fill = np.random.randint(200, 240)
-    img[y0:y0 + size, x0:x0 + size] = fill
+    img[y0 : y0 + size, x0 : x0 + size] = fill
     return img
 
 
 # ── Main augmentation function ────────────────────────────────────────────────
+
 
 def augment_numpy(img: np.ndarray) -> np.ndarray:
     """
@@ -60,7 +62,7 @@ def augment_numpy(img: np.ndarray) -> np.ndarray:
     Called via tf.py_function, so img may arrive as a numpy array directly
     (after .numpy() is called on the EagerTensor by the caller).
     """
-    img = img.squeeze()                           # → (28, 28)
+    img = img.squeeze()  # → (28, 28)
     img_u8 = (img * 255).astype(np.uint8)
 
     # ── geometric ──────────────────────────────────────────
@@ -73,8 +75,7 @@ def augment_numpy(img: np.ndarray) -> np.ndarray:
     if np.random.rand() < 0.30:
         angle = np.random.uniform(-15, 15)
         M = cv2.getRotationMatrix2D((14, 14), angle, 1.0)
-        img_u8 = cv2.warpAffine(img_u8, M, (28, 28),
-                                 borderMode=cv2.BORDER_REPLICATE)
+        img_u8 = cv2.warpAffine(img_u8, M, (28, 28), borderMode=cv2.BORDER_REPLICATE)
 
     # ── stroke / texture ───────────────────────────────────
     if np.random.rand() < 0.30:
@@ -112,4 +113,4 @@ def augment_numpy(img: np.ndarray) -> np.ndarray:
         img_u8 = np.clip(img_u8.astype(np.int16) + delta, 0, 255).astype(np.uint8)
 
     img_out = img_u8.astype(np.float32) / 255.0
-    return img_out[..., np.newaxis]               # → (28, 28, 1)
+    return img_out[..., np.newaxis]  # → (28, 28, 1)

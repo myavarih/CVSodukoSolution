@@ -22,6 +22,7 @@ def load_chars74k(path: str = CHARS74K_PATH):
         print(f"Chars74K not found at '{path}', downloading via kagglehub …")
         try:
             import kagglehub
+
             path = kagglehub.dataset_download("rasethi/chars74k-sudoku")
             print(f"Downloaded to: {path}")
         except ImportError:
@@ -40,7 +41,7 @@ def load_chars74k(path: str = CHARS74K_PATH):
             print(f"  Warning: split folder not found: {split_path}")
             continue
 
-        for digit in range(1, 10):          # exclude 0
+        for digit in range(1, 10):  # exclude 0
             digit_path = os.path.join(split_path, str(digit))
 
             if not os.path.exists(digit_path):

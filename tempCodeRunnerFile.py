@@ -8,26 +8,18 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
-DATASET_PATH = (
-    BASE_DIR /
-    "data" /
-    "curated" /
-    "phase1" /
-    "sudoku" /
-    "train"
-)
+DATASET_PATH = BASE_DIR / "data" / "curated" / "phase1" / "sudoku" / "train"
 
 print(DATASET_PATH)
 
-OUTPUT_PATH = Path(
-    "phase1_outputs"
-)
+OUTPUT_PATH = Path("phase1_outputs")
 
 OUTPUT_PATH.mkdir(exist_ok=True)
 
 # ==========================
 # HELPER FUNCTIONS
 # ==========================
+
 
 def order_points(pts):
     pts = pts.reshape(4, 2)
@@ -41,25 +33,17 @@ def order_points(pts):
     top_right = pts[np.argmin(diff)]
     bottom_left = pts[np.argmax(diff)]
 
-    return np.array(
-        [top_left, top_right, bottom_right, bottom_left],
-        dtype="float32"
-    )
+    return np.array([top_left, top_right, bottom_right, bottom_left], dtype="float32")
 
 
 def find_sudoku_contour(binary):
 
-    contours, _ = cv2.findContours(
-        binary,
-        cv2.RETR_EXTERNAL,
-        cv2.CHAIN_APPROX_SIMPLE
-    )
+    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
     max_area = 0
     best = None
 
     for cnt in contours:
-
         area = cv2.contourArea(cnt)
 
         if area < 1000:
@@ -67,11 +51,7 @@ def find_sudoku_contour(binary):
 
         peri = cv2.arcLength(cnt, True)
 
-        approx = cv2.approxPolyDP(
-            cnt,
-            0.02 * peri,
-            True
-        )
+        approx = cv2.approxPolyDP(cnt, 0.02 * peri, True)
 
         if len(approx) == 4 and area > max_area:
             best = approx
@@ -86,23 +66,11 @@ def warp_board(gray, contour):
 
     size = 450
 
-    dst = np.array([
-        [0, 0],
-        [size - 1, 0],
-        [size - 1, size - 1],
-        [0, size - 1]
-    ], dtype="float32")
+    dst = np.array([[0, 0], [size - 1, 0], [size - 1, size - 1], [0, size - 1]], dtype="float32")
 
-    matrix = cv2.getPerspectiveTransform(
-        pts,
-        dst
-    )
+    matrix = cv2.getPerspectiveTransform(pts, dst)
 
-    warped = cv2.warpPerspective(
-        gray,
-        matrix,
-        (size, size)
-    )
+    warped = cv2.warpPerspective(gray, matrix, (size, size))
 
     return warped
 
@@ -114,9 +82,7 @@ def split_cells(board):
     cell_size = board.shape[0] // 9
 
     for row in range(9):
-
         for col in range(9):
-
             y1 = row * cell_size
             y2 = (row + 1) * cell_size
 
@@ -137,10 +103,7 @@ def split_cells(board):
 image_paths = []
 
 for ext in ["*.jpg", "*.jpeg", "*.png"]:
-
-    image_paths.extend(
-        DATASET_PATH.rglob(ext)
-    )
+    image_paths.extend(DATASET_PATH.rglob(ext))
 
 print(f"Found {len(image_paths)} images")
 
@@ -150,7 +113,6 @@ print(f"Found {len(image_paths)} images")
 # ==========================
 
 for img_path in image_paths:
-
     print("Processing:", img_path.name)
 
     print("Full path:", img_path)
@@ -161,24 +123,12 @@ for img_path in image_paths:
         print("Cannot read image:", img_path)
         continue
 
-    gray = cv2.cvtColor(
-        image,
-        cv2.COLOR_BGR2GRAY
-    )
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
-    blur = cv2.GaussianBlur(
-        gray,
-        (5, 5),
-        0
-    )
+    blur = cv2.GaussianBlur(gray, (5, 5), 0)
 
     thresh = cv2.adaptiveThreshold(
-        blur,
-        255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY_INV,
-        11,
-        2
+        blur, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 11, 2
     )
 
     contour = find_sudoku_contour(thresh)
@@ -190,35 +140,17 @@ for img_path in image_paths:
     warped = warp_board(gray, contour)
 
     warped_binary = cv2.adaptiveThreshold(
-        warped,
-        255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY_INV,
-        11,
-        2
+        warped, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 11, 2
     )
 
     cells = split_cells(warped_binary)
 
     image_folder = OUTPUT_PATH / img_path.stem
-    image_folder.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    image_folder.mkdir(parents=True, exist_ok=True)
 
-    cv2.imwrite(
-        str(image_folder / "warped.png"),
-        warped_binary
-    )
+    cv2.imwrite(str(image_folder / "warped.png"), warped_binary)
 
     for idx, cell in enumerate(cells):
-
-        cv2.imwrite(
-            str(
-                image_folder /
-                f"cell_{idx:02d}.png"
-            ),
-            cell
-        )
+        cv2.imwrite(str(image_folder / f"cell_{idx:02d}.png"), cell)
 
 print("DONE")

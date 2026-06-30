@@ -46,8 +46,12 @@ def find_empty_cell(board: Board) -> Optional[Tuple[int, int]]:
 def candidate_values(board: Board, row: int, col: int) -> List[int]:
     if board[row, col] != 0:
         return []
-    used = set(board[row, :]) | set(board[:, col]) | set(
-        board[(row // 3) * 3 : (row // 3) * 3 + 3, (col // 3) * 3 : (col // 3) * 3 + 3].ravel()
+    used = (
+        set(board[row, :])
+        | set(board[:, col])
+        | set(
+            board[(row // 3) * 3 : (row // 3) * 3 + 3, (col // 3) * 3 : (col // 3) * 3 + 3].ravel()
+        )
     )
     return [value for value in range(1, 10) if value not in used]
 
@@ -100,4 +104,3 @@ def solve_sudoku(board: Sequence[Sequence[int]] | np.ndarray) -> np.ndarray:
 
 def solve_multiple(boards: Iterable[Sequence[Sequence[int]] | np.ndarray]) -> List[np.ndarray]:
     return [solve_sudoku(board) for board in boards]
-

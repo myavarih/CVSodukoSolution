@@ -89,11 +89,13 @@ def train_dual_branch_model(model, train_ds, val_ds, run_dir, checkpoint_dir, de
         history["val_accuracy"].append(val_acc)
         history["loss"].append(train_loss)
         history["val_loss"].append(val_loss)
-        torch.save(model.state_dict(), os.path.join(checkpoint_dir, f"epoch_{epoch+1:03d}.pt"))
+        torch.save(model.state_dict(), os.path.join(checkpoint_dir, f"epoch_{epoch + 1:03d}.pt"))
         if val_acc >= best_val:
             best_val = val_acc
             torch.save(model.state_dict(), os.path.join(run_dir, "best_model.pt"))
-        print(f"epoch {epoch+1}/{EPOCHS} loss={train_loss:.4f} acc={train_acc:.4f} val_loss={val_loss:.4f} val_acc={val_acc:.4f}")
+        print(
+            f"epoch {epoch + 1}/{EPOCHS} loss={train_loss:.4f} acc={train_acc:.4f} val_loss={val_loss:.4f} val_acc={val_acc:.4f}"
+        )
 
     class History:
         def __init__(self, history):

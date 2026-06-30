@@ -55,7 +55,7 @@ def export_onnx(
         input_names=["cell"],
         output_names=["logits"],
         export_params=True,
-        opset_version=17,   # legacy exporter; 18 triggers dynamo path in torch ≥ 2.x
+        opset_version=17,  # legacy exporter; 18 triggers dynamo path in torch ≥ 2.x
         dynamic_axes={"cell": {0: "batch"}, "logits": {0: "batch"}},
         dynamo=False,
     )
