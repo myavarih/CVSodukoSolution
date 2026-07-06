@@ -9,7 +9,7 @@ from PIL import Image, ImageOps
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 
-BASE = Path("./data")
+BASE = Path("./clean/data")
 CELLS_OUT = Path("./phase1/cropped_cells")
 DEBUG_OUT = Path("./phase1/debug")
 

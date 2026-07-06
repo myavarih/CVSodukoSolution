@@ -95,7 +95,7 @@ def _main(run_dir, ft_run_dir, plots_root, device):
     classes = sorted(np.unique(y_train))
     n_per_class = 5
     fig, axes = plt.subplots(len(classes), n_per_class, figsize=(14, 16))
-    fig.suptitle("Dataset samples (5 Kaggle datasets + empty cells)", fontsize=14)
+    fig.suptitle("Dataset samples (5 Kaggle datasets + Hoda + empty cells)", fontsize=14)
     for row, cls in enumerate(classes):
         idx = np.where(y_train == cls)[0]
         chosen = np.random.choice(idx, size=n_per_class, replace=False)

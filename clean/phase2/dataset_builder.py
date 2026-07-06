@@ -7,10 +7,11 @@ from sklearn.model_selection import train_test_split
 
 from .config import KAGGLE_DATASET_PATH, SEED, PLOTS_ROOT
 from .kaggle_datasets_loader import load_all_kaggle_datasets
+from .hoda_loader import load_hoda
 from .image_ops import enhance_digit, generate_empty_cell
 
 
-def build_dataset(save_path: str = KAGGLE_DATASET_PATH):
+def build_dataset(save_path: str = KAGGLE_DATASET_PATH, include_hoda: bool = True):
     """
     Builds the full digit + empty-cell dataset and saves it as a .npz file.
 
@@ -24,7 +25,19 @@ def build_dataset(save_path: str = KAGGLE_DATASET_PATH):
     """
 
     # ── 1. Load source datasets ───────────────────────────────────────────────
-    digit_images, digit_labels = load_all_kaggle_datasets()
+    kaggle_images, kaggle_labels = load_all_kaggle_datasets()
+    print(f"Kaggle digits: {len(kaggle_images):,} samples")
+
+    if include_hoda:
+        try:
+            hoda_images, hoda_labels = load_hoda()
+            digit_images = np.concatenate([kaggle_images, hoda_images], axis=0)
+            digit_labels = np.concatenate([kaggle_labels, hoda_labels], axis=0)
+        except Exception as e:
+            print(f"WARNING: could not load Hoda dataset, continuing without it: {e}")
+            digit_images, digit_labels = kaggle_images, kaggle_labels
+    else:
+        digit_images, digit_labels = kaggle_images, kaggle_labels
 
     print(f"Combined digits: {len(digit_images):,} samples")
 
@@ -95,7 +108,7 @@ if __name__ == "__main__":
     classes = sorted(np.unique(y_train))
     samples_per_class = 5
     fig, axes = plt.subplots(len(classes), samples_per_class, figsize=(14, 16))
-    fig.suptitle("Dataset samples (5 Kaggle datasets + empty cells)", fontsize=14)
+    fig.suptitle("Dataset samples (5 Kaggle datasets + Hoda + empty cells)", fontsize=14)
 
     for row, cls in enumerate(classes):
         idx = np.where(y_train == cls)[0]
