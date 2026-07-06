@@ -1,10 +1,12 @@
 # clean/phase2/kaggle_datasets_loader.py
 # Loads all 5 Kaggle datasets for Phase 2 / Stage 1 training.
-# Replaces the original MNIST + Chars74K sources.
+# Supports loading from a cached .npz file to avoid re-downloading.
 
 import cv2
 import os
 import numpy as np
+
+from .config import KAGGLE_RAW_NPZ_PATH
 
 KAGGLE_DATASETS = [
     "kshitijdhama/printed-digits-dataset",
@@ -54,14 +56,8 @@ def _load_images_from_dir(root_path):
     return np.array(images, dtype=np.float32), np.array(labels, dtype=np.uint8)
 
 
-def load_all_kaggle_datasets():
-    """
-    Downloads and loads all 5 Kaggle datasets, combines into one array.
-
-    Returns:
-        images : float32 ndarray, shape (N, 28, 28), values in [0, 1]
-        labels : uint8  ndarray, shape (N,),         values in 1..9
-    """
+def _download_and_save_kaggle(npz_path: str):
+    """Download all Kaggle datasets and save raw images/labels to npz."""
     import kagglehub
 
     all_images = []
@@ -91,7 +87,38 @@ def load_all_kaggle_datasets():
     combined_images = np.concatenate(all_images, axis=0)
     combined_labels = np.concatenate(all_labels, axis=0)
 
-    print(f"\nTotal from all Kaggle datasets: {len(combined_images):,} samples")
+    os.makedirs(os.path.dirname(npz_path), exist_ok=True)
+    np.savez_compressed(npz_path, images=combined_images, labels=combined_labels)
+    print(f"Kaggle raw data saved to: {npz_path}")
+
+    return combined_images, combined_labels
+
+
+def load_all_kaggle_datasets(npz_path: str = KAGGLE_RAW_NPZ_PATH):
+    """
+    Load all 5 Kaggle datasets. Uses cached npz if available,
+    otherwise downloads via kagglehub and saves to npz for next time.
+
+    Returns:
+        images : float32 ndarray, shape (N, 28, 28), values in [0, 1]
+        labels : uint8  ndarray, shape (N,),         values in 1..9
+    """
+    if os.path.exists(npz_path):
+        print(f"Loading Kaggle data from npz: {npz_path}")
+        data = np.load(npz_path)
+        if "images" in data:
+            combined_images = data["images"]
+            combined_labels = data["labels"]
+        else:
+            combined_images = np.concatenate([data["X_train"], data["X_val"], data["X_test"]], axis=0)
+            combined_labels = np.concatenate([data["y_train"], data["y_val"], data["y_test"]], axis=0)
+            if combined_images.ndim == 4:
+                combined_images = combined_images.squeeze(-1)
+    else:
+        print(f"No cached npz found at {npz_path}, downloading from Kaggle …")
+        combined_images, combined_labels = _download_and_save_kaggle(npz_path)
+
+    print(f"\nTotal from Kaggle datasets: {len(combined_images):,} samples")
     unique, counts = np.unique(combined_labels, return_counts=True)
     for cls, cnt in zip(unique, counts):
         print(f"  class {cls}: {cnt:,}")
