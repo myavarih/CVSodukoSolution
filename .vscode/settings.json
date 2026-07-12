@@ -3,12 +3,17 @@
     "binarize",
     "ddepth",
     "getexif",
+    "HODA",
     "imread",
     "imwrite",
     "ious",
+    "kaggle",
+    "kagglehub",
     "linalg",
     "MINMAX",
+    "newaxis",
     "Otsu",
+    "rasethi",
     "thresholding"
   ]
 }
