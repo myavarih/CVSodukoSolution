@@ -140,7 +140,6 @@ def _main(run_dir, ft_run_dir, plots_root, device):
         stage1_model,
         build_ft_val_dataset(X_test, y_test),
         y_test,
-        X_test,
         device=device,
     )
 
@@ -203,7 +202,6 @@ def _main(run_dir, ft_run_dir, plots_root, device):
         combined_model,
         build_ft_val_dataset(X_ft_test, y_ft_test),
         y_ft_test,
-        X_ft_test,
         device=device,
     )
     show_wrong_predictions(X_ft_test, y_ft_test, y_pred)
