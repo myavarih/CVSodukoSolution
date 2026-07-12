@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 
+
 from .image_ops import (
     add_grid_edges,
     add_crop_shift,
@@ -8,26 +9,28 @@ from .image_ops import (
     add_smudge,
 )
 
+rng = np.random.default_rng()
+
 
 def random_projective_transform(img):
     h, w = img.shape
-    margin = np.random.uniform(1, 4)
+    margin = rng.uniform(1, 4)
     src = np.float32([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]])
-    dst = src + np.random.uniform(-margin, margin, src.shape).astype(np.float32)
+    dst = src + rng.uniform(-margin, margin, src.shape).astype(np.float32)
     M = cv2.getPerspectiveTransform(src, dst)
     return cv2.warpPerspective(img, M, (w, h), borderMode=cv2.BORDER_REPLICATE)
 
 
 def random_morphology(img):
     kernel = np.ones((2, 2), np.uint8)
-    if np.random.rand() < 0.5:
+    if rng.random() < 0.5:
         return cv2.dilate(img, kernel, iterations=1)
     else:
         return cv2.erode(img, kernel, iterations=1)
 
 
 def salt_and_pepper(img):
-    mask = np.random.rand(28, 28)
+    mask = rng.random((28, 28))
     img = img.copy()
     img[mask < 0.02] = 0
     img[mask > 0.98] = 255
@@ -36,10 +39,10 @@ def salt_and_pepper(img):
 
 def cutout(img):
     img = img.copy()
-    size = np.random.randint(4, 9)
-    y0 = np.random.randint(0, 28 - size)
-    x0 = np.random.randint(0, 28 - size)
-    fill = np.random.randint(200, 240)
+    size = rng.integers(4, 9)
+    y0 = rng.integers(0, 28 - size)
+    x0 = rng.integers(0, 28 - size)
+    fill = rng.integers(200, 240)
     img[y0 : y0 + size, x0 : x0 + size] = fill
     return img
 
@@ -55,45 +58,45 @@ def augment_numpy(img: np.ndarray) -> np.ndarray:
     img = img.squeeze()
     img_u8 = (img * 255).astype(np.uint8)
 
-    if np.random.rand() < 0.40:
+    if rng.random() < 0.40:
         img_u8 = add_crop_shift(img_u8)
 
-    if np.random.rand() < 0.35:
+    if rng.random() < 0.35:
         img_u8 = random_projective_transform(img_u8)
 
-    if np.random.rand() < 0.30:
-        angle = np.random.uniform(-15, 15)
+    if rng.random() < 0.30:
+        angle = rng.uniform(-15, 15)
         M = cv2.getRotationMatrix2D((14, 14), angle, 1.0)
         img_u8 = cv2.warpAffine(img_u8, M, (28, 28), borderMode=cv2.BORDER_REPLICATE)
 
-    if np.random.rand() < 0.30:
+    if rng.random() < 0.30:
         img_u8 = random_morphology(img_u8)
 
-    if np.random.rand() < 0.40:
+    if rng.random() < 0.40:
         img_u8 = add_grid_edges(img_u8)
 
-    if np.random.rand() < 0.25:
+    if rng.random() < 0.25:
         img_u8 = add_dust(img_u8)
 
-    if np.random.rand() < 0.25:
+    if rng.random() < 0.25:
         img_u8 = add_smudge(img_u8)
 
-    if np.random.rand() < 0.20:
+    if rng.random() < 0.20:
         img_u8 = salt_and_pepper(img_u8)
 
-    if np.random.rand() < 0.30:
-        gaussian = np.random.normal(0, np.random.uniform(2, 8), (28, 28))
+    if rng.random() < 0.30:
+        gaussian = rng.normal(0, rng.uniform(2, 8), (28, 28))
         img_u8 = np.clip(img_u8.astype(np.float32) + gaussian, 0, 255).astype(np.uint8)
 
-    if np.random.rand() < 0.25:
+    if rng.random() < 0.25:
         img_u8 = cutout(img_u8)
 
-    if np.random.rand() < 0.30:
-        k = np.random.choice([3, 5])
+    if rng.random() < 0.30:
+        k = rng.choice([3, 5])
         img_u8 = cv2.GaussianBlur(img_u8, (k, k), 0)
 
-    if np.random.rand() < 0.40:
-        delta = np.random.randint(-30, 31)
+    if rng.random() < 0.40:
+        delta = rng.integers(-30, 31)
         img_u8 = np.clip(img_u8.astype(np.int16) + delta, 0, 255).astype(np.uint8)
 
     img_out = img_u8.astype(np.float32) / 255.0

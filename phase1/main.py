@@ -5,7 +5,7 @@ from pathlib import Path
 import cv2
 import time
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image
 
 BASE = Path("./data")
 CELLS_OUT = Path("./phase1/cropped_cells")

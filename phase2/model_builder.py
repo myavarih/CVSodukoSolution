@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 
-from .config import INPUT_SHAPE, NUM_CLASSES
+from .config import NUM_CLASSES
 
 
 class FeatureExtractor(nn.Module):

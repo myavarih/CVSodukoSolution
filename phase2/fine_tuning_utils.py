@@ -7,7 +7,7 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 from .augment_pipeline import augment_numpy
-from .config import BATCH_SIZE, FT_DATASET_PATH, FT_RUN_DIR, SEED
+from .config import BATCH_SIZE, FT_DATASET_PATH, FT_RUN_DIR
 
 
 class SingleBranchDataset(Dataset):

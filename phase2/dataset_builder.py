@@ -1,11 +1,13 @@
 import os
 import numpy as np
+
 from sklearn.model_selection import train_test_split
 
 from .config import KAGGLE_DATASET_PATH, SEED, PLOTS_ROOT
 from .kaggle_datasets_loader import load_all_kaggle_datasets
 from .hoda_loader import load_hoda
 from .image_ops import enhance_digit, generate_empty_cell
+rng = np.random.default_rng()
 
 
 def build_dataset(save_path: str = KAGGLE_DATASET_PATH, include_hoda: bool = True):
@@ -106,7 +108,7 @@ if __name__ == "__main__":
 
     for row, cls in enumerate(classes):
         idx = np.where(y_train == cls)[0]
-        chosen = np.random.choice(idx, size=samples_per_class, replace=False)
+        chosen = rng.choice(idx, size=samples_per_class, replace=False)
         for col, i in enumerate(chosen):
             ax = axes[row, col]
             ax.imshow(X_train[i].squeeze(), cmap="gray", vmin=0, vmax=1)

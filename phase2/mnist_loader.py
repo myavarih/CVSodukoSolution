@@ -1,7 +1,9 @@
 """Load MNIST, remove digit 0, and normalize to [0, 1]."""
 
 import numpy as np
+
 from torchvision.datasets import MNIST
+rng = np.random.default_rng()
 
 
 def load_mnist():
@@ -38,7 +40,7 @@ if __name__ == "__main__":
 
     fig, axes = plt.subplots(3, 5, figsize=(10, 6))
     for ax in axes.flatten():
-        idx = np.random.randint(len(imgs))
+        idx = rng.integers(len(imgs))
         ax.imshow(imgs[idx], cmap="gray")
         ax.set_title(f"Label: {lbls[idx]}")
         ax.axis("off")

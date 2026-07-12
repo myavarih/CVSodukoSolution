@@ -5,7 +5,9 @@ import sys
 import cv2
 import numpy as np
 
+
 from .config import HODA_CACHE_DIR
+rng = np.random.default_rng()
 
 HODA_REPO_URL = "https://github.com/amir-saniyan/HodaDatasetReader.git"
 
@@ -103,7 +105,7 @@ if __name__ == "__main__":
 
     fig, axes = plt.subplots(3, 5, figsize=(10, 6))
     for ax in axes.flatten():
-        idx = np.random.randint(len(imgs))
+        idx = rng.integers(len(imgs))
         ax.imshow(imgs[idx], cmap="gray")
         ax.set_title(f"Label: {lbls[idx]}")
         ax.axis("off")

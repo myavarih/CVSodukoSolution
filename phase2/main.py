@@ -4,6 +4,7 @@ from pathlib import Path
 from contextlib import redirect_stdout, redirect_stderr
 
 import numpy as np
+
 import torch
 
 if __package__ in (None, ""):
@@ -39,6 +40,7 @@ from phase2.fine_tuning_utils import (
     compile_and_train,
 )
 from phase2.model_builder import CombinedSudokuModel
+rng = np.random.default_rng()
 
 
 def main():
@@ -101,7 +103,7 @@ def _main(run_dir, ft_run_dir, plots_root, device):
     )
     for row, cls in enumerate(classes):
         idx = np.where(y_train == cls)[0]
-        chosen = np.random.choice(idx, size=n_per_class, replace=False)
+        chosen = rng.choice(idx, size=n_per_class, replace=False)
         for col, i in enumerate(chosen):
             ax = axes[row, col]
             ax.imshow(X_train[i].squeeze(), cmap="gray", vmin=0, vmax=1)

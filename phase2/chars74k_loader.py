@@ -2,7 +2,9 @@ import cv2
 import os
 import numpy as np
 
+
 from .config import CHARS74K_PATH
+rng = np.random.default_rng()
 
 
 def load_chars74k(path: str = CHARS74K_PATH):
@@ -70,7 +72,7 @@ if __name__ == "__main__":
 
     fig, axes = plt.subplots(3, 5, figsize=(10, 6))
     for ax in axes.flatten():
-        idx = np.random.randint(len(imgs))
+        idx = rng.integers(len(imgs))
         ax.imshow(imgs[idx], cmap="gray")
         ax.set_title(str(lbls[idx]))
         ax.axis("off")

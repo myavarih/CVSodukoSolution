@@ -15,6 +15,8 @@ from typing import Iterable
 
 import cv2
 import numpy as np
+rng = np.random.default_rng()
+
 
 DERIVED_CELLS = Path("./phase1/cropped_cells")
 LABELS_ROOT = Path("./data")

@@ -2,7 +2,9 @@ import cv2
 import os
 import numpy as np
 
+
 from .config import KAGGLE_RAW_NPZ_PATH
+rng = np.random.default_rng()
 
 KAGGLE_DATASETS = [
     "kshitijdhama/printed-digits-dataset",
@@ -141,7 +143,7 @@ if __name__ == "__main__":
 
     fig, axes = plt.subplots(3, 5, figsize=(10, 6))
     for ax in axes.flatten():
-        idx = np.random.randint(len(imgs))
+        idx = rng.integers(len(imgs))
         ax.imshow(imgs[idx], cmap="gray")
         ax.set_title(f"Label: {lbls[idx]}")
         ax.axis("off")

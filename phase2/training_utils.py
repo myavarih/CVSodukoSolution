@@ -1,12 +1,11 @@
 import os
 
-import numpy as np
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 from .augment_pipeline import augment_numpy
-from .config import BATCH_SIZE, EPOCHS, SEED
+from .config import BATCH_SIZE, EPOCHS
 
 
 class DualBranchDataset(Dataset):

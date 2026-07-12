@@ -430,7 +430,7 @@ if __name__ == "__main__":
 
         solution = Sudoku(grid=solution).unsolve()
 
-        available_langs = [l for l in fonts_by_lang if fonts_by_lang[l]]
+        available_langs = [lang_key for lang_key in fonts_by_lang if fonts_by_lang[lang_key]]
 
         if not available_langs:
             print(

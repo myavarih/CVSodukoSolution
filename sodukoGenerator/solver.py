@@ -1,4 +1,6 @@
 import numpy as np
+rng = np.random.default_rng()
+
 
 
 class Sudoku:
@@ -95,7 +97,7 @@ class Sudoku:
 
                     if shuffle:
                         keys = np.argwhere(noptions == noptions[key])
-                        key = tuple(keys[np.random.randint(len(keys))])
+                        key = tuple(keys[rng.integers(len(keys))])
 
                     guesses.append((key, self.options(key)))
             else:
@@ -121,7 +123,7 @@ class Sudoku:
         noptions = self.counter[..., 0]
 
         if shuffle:
-            order = np.random.permutation(noptions.size)
+            order = rng.permutation(noptions.size)
             keys = order[np.argsort(-noptions.ravel()[order])]
         else:
             keys = np.argsort(-noptions.ravel())
