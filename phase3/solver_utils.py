@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Iterable, List, Optional, Sequence, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -34,11 +34,6 @@ def is_valid_placement(board: Board, row: int, col: int, value: int) -> bool:
     return True
 
 
-def find_empty_cell(board: Board) -> Optional[Tuple[int, int]]:
-    empty = np.argwhere(board == 0)
-    if empty.size == 0:
-        return None
-    return tuple(empty[0])
 
 
 def candidate_values(board: Board, row: int, col: int) -> List[int]:
@@ -102,7 +97,3 @@ def solve_sudoku(board: Sequence[Sequence[int]] | np.ndarray) -> np.ndarray:
     return grid.copy()
 
 
-def solve_multiple(
-    boards: Iterable[Sequence[Sequence[int]] | np.ndarray],
-) -> List[np.ndarray]:
-    return [solve_sudoku(board) for board in boards]

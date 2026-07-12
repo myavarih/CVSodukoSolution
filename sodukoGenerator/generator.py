@@ -135,56 +135,6 @@ def base64FromPIL(x):
     return base64.b64encode(f.getvalue()).decode()
 
 
-def buildPrintedDigits(filename, size=28, langs=("en", "fa")):
-    """Render every digit 0-9 in every available font, for one or more
-    languages/scripts, into a CSV of (font, digit, base64 PNG) rows.
-
-    `langs` controls which scripts are rendered: "en" for Latin digits,
-    "fa" for Persian digits, or both (default). The digit label is always
-    the integer value 0-9 regardless of which script drew it, so a
-    downstream classifier trained on this CSV learns to recognise a digit's
-    *value*, not its script.
-    """
-    import csv
-
-    font_finders = {
-        "en": findEnglishFonts,
-        "fa": findPersianFonts,
-    }
-
-    with open(filename, "w", newline="") as f:
-        writer = csv.writer(f)
-
-        with cairo.ImageSurface(cairo.Format.RGB24, size, size) as surface:
-            ctx = cairo.Context(surface)
-            ctx.scale(size, size)
-
-            for lang in langs:
-                for font in font_finders[lang]():
-
-                    ctx.select_font_face(
-                        font, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL
-                    )
-                    ctx.set_font_size(0.9)
-
-                    for digit in range(10):
-
-                        ctx.rectangle(0, 0, 1, 1)
-                        ctx.set_source_rgb(0, 0, 0)
-                        ctx.fill()
-                        ctx.set_source_rgb(1, 1, 1)
-
-                        char = digitToChar(digit, lang)
-                        _, _, width, height, _, _ = ctx.text_extents(char)
-                        ctx.move_to(0.5 - width / 2, 0.5 + height / 2)
-                        ctx.show_text(char)
-
-                        g = io.BytesIO()
-                        surface.write_to_png(g)
-                        img = Image.open(g).convert("L")
-
-                        writer.writerow([font, digit, base64FromPIL(img)])
-
 
 def apply_lighting(arr, rng=random):
     """Randomly rescale brightness/contrast, simulating different ambient light."""
@@ -212,19 +162,13 @@ def apply_shadow(arr, rng=random):
     return arr * darken[..., None]
 
 
-def apply_noise(arr, rng=random):
-    """Disabled Gaussian noise (removed for cleaner dataset)."""
-    return arr
-
-
 def apply_photo_effects(
     img,
     rng=random,
     p_lighting=0.85,
     p_shadow=0.5,
-    p_noise=0.7,
 ):
-    """Apply a random subset of lighting/shadow/noise effects to a rendered
+    """Apply a random subset of lighting/shadow effects to a rendered
     PIL image, returning a new PIL image. Each effect is independently
     randomised and independently toggled, so not every photo gets every
     effect (mirrors how real photos vary)."""
