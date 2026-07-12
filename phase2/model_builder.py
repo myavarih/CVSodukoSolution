@@ -25,21 +25,6 @@ class FeatureExtractor(nn.Module):
         return self.net(x)
 
 
-class DualBranchModel(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.feature_a = FeatureExtractor()
-        self.feature_b = FeatureExtractor()
-        self.pool = nn.AdaptiveAvgPool2d((1, 1))
-        self.head_a = nn.Linear(32, NUM_CLASSES)
-        self.head_b = nn.Linear(32, NUM_CLASSES)
-
-    def forward(self, x1, x2):
-        fa = self.pool(self.feature_a(x1)).flatten(1)
-        fb = self.pool(self.feature_b(x2)).flatten(1)
-        return self.head_a(fa), self.head_b(fb)
-
-
 class CombinedSudokuModel(nn.Module):
     def __init__(self, feature_a=None, feature_b=None):
         super().__init__()
@@ -70,14 +55,5 @@ class CombinedSudokuModel(nn.Module):
         return self.classifier(x)
 
 
-def build_dual_branch_model():
-    model = DualBranchModel()
-    return model, model.feature_a, model.feature_b
-
-
 def build_finetune_model(feature_a, feature_b):
     return CombinedSudokuModel(feature_a=feature_a, feature_b=feature_b)
-
-
-def build_combined_model(feature_a, feature_b):
-    return build_finetune_model(feature_a, feature_b)

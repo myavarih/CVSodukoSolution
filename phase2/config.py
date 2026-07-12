@@ -4,9 +4,7 @@ from datetime import datetime
 
 SEED = 42
 BATCH_SIZE = 256
-EPOCHS = 20
 NUM_CLASSES = 10
-INPUT_SHAPE = (28, 28, 1)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -18,7 +16,6 @@ LOGS_ROOT = LOCAL_RUNTIME_ROOT / "sudoku_runs" / "logs"
 BASE_DIR = str(LOCAL_RUNTIME_ROOT / "sudoku_runs")
 RUN_NAME = "stage1_dual_branch"
 RUN_DIR = os.path.join(BASE_DIR, RUN_NAME)
-CHECKPOINT_DIR = os.path.join(RUN_DIR, "checkpoints")
 FT_RUN_DIR = os.path.join(BASE_DIR, "stage2_finetune")
 
 HODA_CACHE_DIR = LOCAL_RUNTIME_ROOT / "hoda_dataset"

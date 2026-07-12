@@ -45,57 +45,6 @@ def plot_history(history, title):
     )
 
 
-def evaluate_dual_branch_model(model, test_ds, y_test, device=None):
-    device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model.to(device)
-    model.eval()
-    probs1, probs2 = [], []
-    with torch.no_grad():
-        for img, aug, _ in test_ds:
-            img, aug = img.to(device), aug.to(device)
-            out1, out2 = model(img, aug)
-            probs1.append(out1.softmax(dim=1).cpu().numpy())
-            probs2.append(out2.softmax(dim=1).cpu().numpy())
-    prob1, prob2 = np.concatenate(probs1), np.concatenate(probs2)
-    pred1 = np.argmax(prob1, axis=1)
-    pred2 = np.argmax(prob2, axis=1)
-    pred_ens = np.argmax((prob1 + prob2) / 2, axis=1)
-
-    for label, preds in [
-        ("Model 1 Head", pred1),
-        ("Model 2 Head", pred2),
-        ("Ensemble (avg)", pred_ens),
-    ]:
-        print(f"\n{'=' * 50}")
-        print(f"  {label}")
-        print("=" * 50)
-        print(classification_report(y_test, preds))
-
-    _, axes = plt.subplots(1, 3, figsize=(20, 6))
-    for ax, preds, title in zip(
-        axes,
-        [pred1, pred2, pred_ens],
-        ["Model 1 Head", "Model 2 Head", "Ensemble (avg)"],
-    ):
-        cm = confusion_matrix(y_test, preds)
-        sns.heatmap(
-            cm,
-            annot=True,
-            fmt="d",
-            cmap="Blues",
-            xticklabels=range(NUM_CLASSES),
-            yticklabels=range(NUM_CLASSES),
-            ax=ax,
-        )
-        ax.set_title(f"CM - {title}")
-        ax.set_xlabel("Predicted")
-        ax.set_ylabel("True")
-    plt.suptitle("Confusion Matrices - Test Set", fontsize=14, y=1.02)
-    plt.tight_layout()
-    _savefig("stage1_confusion_matrices.png")
-    return pred1, pred2, pred_ens
-
-
 def evaluate_finetuned_model(model, ft_test_ds, y_ft_test, device=None):
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)

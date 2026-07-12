@@ -86,16 +86,6 @@ def add_smudge(img):
     return img
 
 
-def add_digit_fragment(blank, digit):
-    h, w = digit.shape
-    crop = digit[rng.integers(0, h - 5) :, rng.integers(0, w - 5) :]
-    crop = cv2.resize(crop, (6, 6))
-    y = rng.choice([0, 22])
-    x = rng.choice([0, 22])
-    blank[y : y + 6, x : x + 6] = np.minimum(blank[y : y + 6, x : x + 6], crop)
-    return blank
-
-
 def add_blur(img):
     k = rng.choice([3, 5])
     return cv2.GaussianBlur(img, (k, k), 0)
