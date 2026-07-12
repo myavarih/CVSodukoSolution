@@ -183,14 +183,14 @@ def add_grid_edges(img):
     return img
 
 
-def zoom_out_digit(img, scale_range=(0.65, 0.95)):
+def zoom_out_digit(img, scale_range=(0.43, 0.63)):
     scale = np.random.uniform(*scale_range)
 
     new_size = int(28 * scale)
 
     small = cv2.resize(img, (new_size, new_size))
 
-    canvas = np.full((28, 28), np.random.uniform(0.85, 1.0), dtype=img.dtype)
+    canvas = np.full((28, 28), np.random.uniform(0.0, 0.15), dtype=img.dtype)
 
     y = (28 - new_size) // 2
     x = (28 - new_size) // 2

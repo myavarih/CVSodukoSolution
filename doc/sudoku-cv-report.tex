@@ -1,58 +1,39 @@
-\documentclass{amznotes}
+\documentclass[10pt, a4paper, twocolumn]{article}
 
-\usepackage{graphicx}
-\usepackage{hyperref}
-\usepackage{booktabs}
+\input{structure.tex}
+
+
 \usepackage{multirow}
-\usepackage{caption}
 \usepackage{subcaption}
-\usepackage{amsmath}
 \usepackage{listings}
-\usepackage{xcolor}
 \usepackage{url}
 
-
 \title{Computer Vision-based Automatic Sudoku Recognition and Solving System}
-\author{Your Name}
+
+\author{
+	\authorstyle{Your Name}
+	\newline\newline
+	\institution{University}
+}
+
 \date{\today}
 
 \begin{document}
 
 % Title page
-\begin{titlepage}
-    \centering
-    \vspace*{2cm}
-    {\Huge\bfseries Computer Vision-based Automatic Sudoku Recognition and Solving System\par}
-    \vspace{1.5cm}
-    {\Large\bfseries Project Report\par}
-    \vspace{2cm}
-    {\Large Your Name\par}
-    \vspace{1cm}
-    {\large Student ID: XXXXXXX\par}
-    \vspace{1cm}
-    {\large Course: Computer Vision \& Machine Learning\par}
-    \vspace{1cm}
-    {\large Institution: University\par}
-    \vspace{2cm}
-    {\large \today\par}
-    \vfill
-\end{titlepage}
+\maketitle
+\thispagestyle{firstpage}
 
 % Abstract
-\chapter*{Abstract}
-\addcontentsline{toc}{chapter}{Abstract}
-
-This project presents a complete computer vision pipeline for automatic Sudoku puzzle recognition and solving from real-world images. The proposed system combines classical image processing techniques, deep learning-based digit recognition, and a constraint-based Sudoku solver into a unified end-to-end application. The image processing stage detects Sudoku boards under varying imaging conditions, including perspective distortion, blur, and uneven illumination, before extracting and rectifying individual grid cells through perspective transformation. Digit recognition is performed using a convolutional neural network trained through a two-stage transfer learning strategy, where the model first learns generic printed digit representations from public datasets before being adapted to Sudoku-specific cell images generated from the developed extraction pipeline. Finally, the recognized puzzle is solved using a backtracking algorithm with heuristic optimization, and the solution is projected back onto the original image. The project also includes visualization, benchmarking, and model export utilities to facilitate evaluation and deployment. Experimental results demonstrate that the proposed methodology achieves high recognition accuracy while maintaining robustness across multiple real and synthetic Sudoku datasets.
+\lettrineabstract{This project presents a complete computer vision pipeline for automatic Sudoku puzzle recognition and solving from real-world images. The proposed system combines classical image processing techniques, deep learning-based digit recognition, and a constraint-based Sudoku solver into a unified end-to-end application. The image processing stage detects Sudoku boards under varying imaging conditions, including perspective distortion, blur, and uneven illumination, before extracting and rectifying individual grid cells through perspective transformation. Digit recognition is performed using a convolutional neural network trained through a two-stage transfer learning strategy, where the model first learns generic printed digit representations from public datasets before being adapted to Sudoku-specific cell images generated from the developed extraction pipeline. Finally, the recognized puzzle is solved using a backtracking algorithm with heuristic optimization, and the solution is projected back onto the original image. The project also includes visualization, benchmarking, and model export utilities to facilitate evaluation and deployment. Experimental results demonstrate that the proposed methodology achieves high recognition accuracy while maintaining robustness across multiple real and synthetic Sudoku datasets.}
 
 \vspace{1cm}
 \textbf{Keywords:} Computer Vision, Sudoku, Convolutional Neural Network, Image Processing, Backtracking Algorithm, Transfer Learning
 
-\tableofcontents
-
 % Chapter 1: Introduction
-\chapter{Introduction}
+\section{Introduction}
 
-\section{Background and Motivation}
+\subsection{Background and Motivation}
 
 Sudoku is one of the most popular logic-based puzzles, consisting of a
 9$\times$9 grid divided into nine 3$\times$3 sub-grids. While solving a
@@ -72,7 +53,7 @@ reliably extract and recognize the puzzle from imperfect images.
 Consequently, the solution combines classical computer vision methods with
 deep learning to build a robust end-to-end pipeline.
 
-\section{Project Objectives}
+\subsection{Project Objectives}
 
 The primary goal of this project is to design and implement an automated
 Sudoku recognition system that accepts a photograph of a Sudoku puzzle and
@@ -93,7 +74,7 @@ variations in Sudoku board appearance. Multiple computer vision approaches
 were investigated during development before selecting the final processing
 pipeline based on its performance across several datasets.
 
-\section{System Overview}
+\subsection{System Overview}
 
 The proposed system combines classical image processing, deep learning, and
 combinatorial search into a unified processing pipeline. First, the input
@@ -114,9 +95,9 @@ an annotated image showing the completed puzzle.
 Figure~\ref{fig:pipeline} illustrates the overall architecture of the
 proposed system.
 
-\begin{figure}[htbp]
+\begin{figure*}[tbp]
     \centering
-    \includegraphics[width=0.65\textwidth]{pipeline-figure.png}
+    \includegraphics[width=0.9\textwidth, height=0.6\textheight, keepaspectratio]{pipeline-figure.png}
     \caption{Overall processing pipeline of the proposed Sudoku recognition
              and solving system. The pipeline consists of image
              preprocessing, Sudoku grid detection, perspective correction,
@@ -124,7 +105,7 @@ proposed system.
              network, Sudoku solving, and projection of the solution back
              onto the original image.}
     \label{fig:pipeline}
-\end{figure}
+\end{figure*}
 
 The remainder of this report is organized as follows. Chapter~2 describes
 the datasets used throughout the project. Chapter~3 presents the
@@ -133,7 +114,7 @@ the system through experimental results. Finally, Chapter~5 discusses
 limitations and possible future improvements before concluding the report.
 
 % Chapter 2: Datasets
-\chapter{Datasets}
+\section{Datasets}
 
 The performance of both the computer vision pipeline and the digit
 recognition model depends heavily on the diversity and quality of the
@@ -144,12 +125,12 @@ project phase, with some being used for Sudoku grid detection and
 evaluation, while others were dedicated to training the digit recognition
 model.
 
-\section{Sudoku Image Datasets}
+\subsection{Sudoku Image Datasets}
 
 Three primary Sudoku image datasets were used during the development and
 evaluation of the computer vision pipeline.
 
-\subsection{Source~1}
+\subsubsection{Source~1}
 
 The first dataset consists of approximately 150 real photographs of Sudoku
 puzzles obtained from a publicly available GitHub
@@ -161,7 +142,7 @@ was used extensively for developing and evaluating the Sudoku grid detection
 algorithm. Furthermore, since the dataset provides board annotations, it was
 also used to generate labeled cell images for the digit recognition stage.
 
-\subsection{Source~2}
+\subsubsection{Source~2}
 
 The second dataset contains approximately 900 real Sudoku images collected
 from Roboflow~\cite{source2roboflow}. Compared to Source~1, these images
@@ -174,7 +155,7 @@ evaluated using the Intersection over Union (IoU) metric instead of corner
 localization error. This dataset was used exclusively for evaluating and
 improving the robustness of the grid detection stage.
 
-\subsection{Source~3}
+\subsubsection{Source~3}
 
 The third dataset was generated synthetically using a publicly available
 Sudoku image generation script~\cite{source3gen} that was modified for this
@@ -188,23 +169,23 @@ evaluation and labeled cell extraction.
 Figure~\ref{fig:dataset-samples} shows representative samples from all
 three Sudoku image datasets.
 
-\begin{figure}[htbp]
+\begin{figure*}[tbp]
     \centering
     \begin{subfigure}[b]{0.30\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{figures/source1_a.jpg}
+        \includegraphics[width=\textwidth, height=0.4\textheight, keepaspectratio]{figures/source1_a.jpg}
         \caption{Source~1}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.30\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{figures/source1_b.jpg}
+        \includegraphics[width=\textwidth, height=0.4\textheight, keepaspectratio]{figures/source1_b.jpg}
         \caption{Source~1}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.30\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{figures/source2_a.jpg}
+        \includegraphics[width=\textwidth, height=0.4\textheight, keepaspectratio]{figures/source2_a.jpg}
         \caption{Source~2}
     \end{subfigure}
 
@@ -212,19 +193,19 @@ three Sudoku image datasets.
 
     \begin{subfigure}[b]{0.30\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{figures/source2_b.jpg}
+        \includegraphics[width=\textwidth, height=0.4\textheight, keepaspectratio]{figures/source2_b.jpg}
         \caption{Source~2}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.30\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{figures/source3_a.jpg}
+        \includegraphics[width=\textwidth, height=0.4\textheight, keepaspectratio]{figures/source3_a.jpg}
         \caption{Source~3}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.30\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{figures/source3_b.jpg}
+        \includegraphics[width=\textwidth, height=0.4\textheight, keepaspectratio]{figures/source3_b.jpg}
         \caption{Source~3}
     \end{subfigure}
     \caption{Representative samples from the Sudoku image datasets used
@@ -235,14 +216,14 @@ three Sudoku image datasets.
              backgrounds. Source~3 images~(e,\,f) are clean synthetic
              examples with controlled distortion.}
     \label{fig:dataset-samples}
-\end{figure}
+\end{figure*}
 
-\section{Digit Recognition Datasets}
+\subsection{Digit Recognition Datasets}
 
 The digit recognition model was trained in two stages using two different
 groups of datasets.
 
-\subsection{Dataset~A -- Generic Printed Digits}
+\subsubsection{Dataset~A -- Generic Printed Digits}
 
 The first training stage uses a collection of five publicly available
 datasets containing printed and font-based English digits collected from
@@ -262,7 +243,7 @@ photographs. The number of synthetic empty cells was set to match the
 average per-class count of the digit samples, resulting in a balanced
 ten-class dataset.
 
-\subsection{Dataset~B -- Sudoku Cell Dataset}
+\subsubsection{Dataset~B -- Sudoku Cell Dataset}
 
 The second training stage uses a custom dataset generated directly from the
 successful outputs of the Phase~1 extraction pipeline. Sudoku boards from
@@ -277,12 +258,12 @@ training partition was intentionally chosen to maximize the number of
 available training examples while preserving separate validation and
 testing sets for performance evaluation.
 
-\section{Dataset Summary}
+\subsection{Dataset Summary}
 
 Table~\ref{tab:dataset-summary} summarizes the datasets used throughout
 the project and their respective purposes.
 
-\begin{table}[htbp]
+\begin{table*}[tbp]
     \centering
     \caption{Summary of datasets used throughout the project.}
     \label{tab:dataset-summary}
@@ -297,10 +278,10 @@ the project and their respective purposes.
         Dataset~B & 24{,}057        & Cell labels    & 80/10/10       & Fine-tuning and evaluation \\
         \bottomrule
     \end{tabular}
-\end{table}
+\end{table*}
 
 % Chapter 3: Methodology
-\chapter{Methodology}
+\section{Methodology}
 
 This section describes the methodology adopted to construct the proposed
 Sudoku recognition and solving system. The complete pipeline consists of
@@ -310,7 +291,7 @@ operate independently while providing the necessary input for the following
 stage, resulting in a modular and extensible architecture.
 
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{Phase~1 -- Sudoku Grid Detection and Cell Extraction}
+\subsection{Phase~1 -- Sudoku Grid Detection and Cell Extraction}
 
 The first phase is responsible for locating the Sudoku board within the
 input image, correcting its perspective, and extracting the 81 individual
@@ -327,7 +308,7 @@ satisfactory results under certain conditions, none consistently
 generalized across all datasets. Consequently, the final pipeline was
 selected based on its robustness rather than its complexity.
 
-\subsection{Illumination Normalization}
+\subsubsection{Illumination Normalization}
 
 The first preprocessing step aims to compensate for non-uniform lighting. A
 grayscale version of the input image is processed using a morphological
@@ -341,7 +322,7 @@ variations while preserving the Sudoku grid and printed digits, allowing
 subsequent thresholding operations to operate more consistently under
 varying lighting conditions.
 
-\subsection{Sudoku Grid Detection}
+\subsubsection{Sudoku Grid Detection}
 
 Following illumination normalization, Otsu's automatic thresholding
 algorithm is applied to obtain a binary image separating the Sudoku board
@@ -362,7 +343,7 @@ using OpenCV's \texttt{minAreaRect} function, providing a reliable fallback
 for cases where contour approximation fails to recover exactly four corner
 points.
 
-\subsection{Perspective Correction}
+\subsubsection{Perspective Correction}
 
 Once the four board corners have been identified, a perspective
 transformation is computed to map the detected Sudoku board into a fixed
@@ -373,7 +354,7 @@ differences. This normalization removes perspective distortion and ensures
 that every Sudoku board is represented in a consistent coordinate system
 regardless of the original camera viewpoint.
 
-\subsection{Cell Extraction}
+\subsubsection{Cell Extraction}
 
 Before extracting individual cells, the warped grayscale image is inverted
 so that digit strokes appear bright on a dark background (matching the
@@ -396,18 +377,18 @@ datasets.
 Figure~\ref{fig:phase1-pipeline} shows the intermediate processing results
 of Phase~1 for a representative input image.
 
-\begin{figure}[htbp]
+\begin{figure*}[tbp]
     \centering
-    \includegraphics[width=\textwidth]{figures/phase1_debug_strip.jpg}
+    \includegraphics[width=\textwidth, height=0.4\textheight, keepaspectratio]{figures/phase1_debug_strip.jpg}
     \caption{Phase~1 processing pipeline applied to a sample image from
              Source~1. From left to right: original photograph, illumination-
              normalized image, detected contour overlay, corner localization
              with ground-truth comparison, and the inverted and sharpened
              warped board used for cell extraction.}
     \label{fig:phase1-pipeline}
-\end{figure}
+\end{figure*}
 
-\subsection{Evaluation}
+\subsubsection{Evaluation}
 
 The grid detection algorithm was evaluated using different metrics depending
 on the available annotations. For Sources~1 and~3, predicted corner
@@ -420,14 +401,14 @@ Cell extraction was performed only for successfully detected Sudoku boards
 to ensure the quality of the generated training data.
 
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{Phase~2 -- Digit Recognition}
+\subsection{Phase~2 -- Digit Recognition}
 
 The second phase recognizes the contents of each extracted Sudoku cell.
 Since the custom Sudoku dataset is relatively small and contains a large
 number of empty cells compared to digit samples, a staged transfer learning
 strategy was adopted.
 
-\subsection{Network Architecture}
+\subsubsection{Network Architecture}
 
 Digit recognition is performed using a convolutional neural network with a
 dual-branch feature extraction design. The network consists of two parallel
@@ -442,7 +423,7 @@ Table~\ref{tab:cnn-arch} summarizes the layer configuration of the final
 \texttt{CombinedSudokuModel}. Figure~\ref{fig:cnn-arch} provides a visual
 overview of the architecture.
 
-\begin{table}[htbp]
+\begin{table*}[tbp]
     \centering
     \caption{Layer configuration of the CombinedSudokuModel. Each Feature
              Extractor branch shares the same architecture.}
@@ -471,19 +452,19 @@ overview of the architecture.
             & Linear         & 10  & \\
         \bottomrule
     \end{tabular}
-\end{table}
+\end{table*}
 
-\begin{figure}[htbp]
+\begin{figure*}[tbp]
     \centering
-    \includegraphics[width=0.55\textwidth]{figures/cnn_architecture.pdf}
+    \includegraphics[width=0.55\textwidth, height=0.4\textheight, keepaspectratio]{figures/cnn_architecture.pdf}
     \caption{Architecture of the CombinedSudokuModel. Two parallel feature
              extraction branches process the same input independently.
              Their outputs are concatenated and refined by a convolutional
              merge block before classification.}
     \label{fig:cnn-arch}
-\end{figure}
+\end{figure*}
 
-\subsection{Data Augmentation}
+\subsubsection{Data Augmentation}
 
 To improve generalization, extensive data augmentation was employed during
 training. Rather than relying solely on conventional augmentation
@@ -493,7 +474,7 @@ imperfections introduced by the Sudoku extraction pipeline.
 Table~\ref{tab:augmentations} lists all augmentations and their
 corresponding probabilities and parameter ranges.
 
-\begin{table}[htbp]
+\begin{table*}[tbp]
     \centering
     \caption{Data augmentation pipeline applied during training. Each
              transformation is applied independently with the listed
@@ -525,13 +506,13 @@ corresponding probabilities and parameter ranges.
         Intensity & Brightness shift    & 0.40 & $\pm 30$ levels \\
         \bottomrule
     \end{tabular}
-\end{table}
+\end{table*}
 
 Empty-cell samples were generated synthetically by simulating realistic
 Sudoku cell backgrounds with random grid lines, dust, smudges, blur, crop
 shifts, and other artifacts rather than using uniformly blank images.
 
-\subsection{Training Strategy}
+\subsubsection{Training Strategy}
 \label{sec:training-strategy}
 
 Training was performed in three consecutive stages, as illustrated in
@@ -569,7 +550,7 @@ without significantly degrading the previously learned knowledge.
 Table~\ref{tab:training-params} summarizes the hyperparameters used in each
 training stage.
 
-\begin{table}[htbp]
+\begin{table*}[tbp]
     \centering
     \caption{Training hyperparameters for each stage.}
     \label{tab:training-params}
@@ -589,20 +570,20 @@ training stage.
         Data split      & 70/15/15    & 80/10/10    & 80/10/10 \\
         \bottomrule
     \end{tabular}
-\end{table}
+\end{table*}
 
-\begin{figure}[htbp]
+\begin{figure*}[tbp]
     \centering
-    \includegraphics[width=0.52\textwidth]{figures/training_strategy.pdf}
+    \includegraphics[width=0.52\textwidth, height=0.4\textheight, keepaspectratio]{figures/training_strategy.pdf}
     \caption{Three-stage transfer learning strategy. General digit features
              are first learned from a large public dataset, then
              progressively adapted to Sudoku-specific cell images through
              frozen-backbone training followed by full fine-tuning.}
     \label{fig:training-strategy}
-\end{figure}
+\end{figure*}
 
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{Phase~3 -- Sudoku Solver}
+\subsection{Phase~3 -- Sudoku Solver}
 
 The recognized digits are assembled into a $9 \times 9$ Sudoku board, with
 empty cells represented by zeros. Prior to solving, the board is validated
@@ -623,7 +604,7 @@ solution exists after exhausting all possibilities, the puzzle is reported
 as unsolvable.
 
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{Phase~4 -- System Integration}
+\subsection{Phase~4 -- System Integration}
 
 The final phase integrates all previously developed components into a
 complete end-to-end application. An input photograph is processed by the
@@ -653,7 +634,7 @@ enabling evaluation of both accuracy and computational performance across
 different deployment formats.
 
 % Chapter 4: Experimental Results
-\chapter{Experimental Results}
+\section{Experimental Results}
 
 This section evaluates the performance of the proposed Sudoku recognition
 and solving system. The experiments assess individual components of the
@@ -661,7 +642,7 @@ pipeline as well as the complete end-to-end system. Performance is reported
 separately for Sudoku grid detection, digit recognition, Sudoku solving,
 and overall system integration.
 
-\section{Experimental Setup}
+\subsection{Experimental Setup}
 
 All experiments were conducted using the datasets described in
 Section~\ref{sec:training-strategy}. The computer vision pipeline was
@@ -670,7 +651,7 @@ images. Digit recognition performance was evaluated after each stage of the
 proposed transfer learning strategy. Unless otherwise stated, the reported
 results correspond to the best-performing model obtained during training.
 
-\section{Sudoku Grid Detection Results}
+\subsection{Sudoku Grid Detection Results}
 
 The performance of the grid detection algorithm was evaluated independently
 on all three Sudoku datasets. For Sources~1 and~3, detection accuracy was
@@ -683,7 +664,7 @@ a threshold of $0.96$.
 Table~\ref{tab:grid-detection} summarizes the quantitative detection
 results.
 
-\begin{table}[htbp]
+\begin{table*}[tbp]
     \centering
     \caption{Grid detection performance across all Sudoku image datasets.}
     \label{tab:grid-detection}
@@ -696,15 +677,15 @@ results.
         Source~3 & 100       & --- & --- & ---\% & Corner dist. \\
         \bottomrule
     \end{tabular}
-\end{table}
+\end{table*}
 
 % ACTION REQUIRED: Run `python -m clean.phase1.main` from the project root
 % (inside clean/data/) and copy the ACCURACY SUMMARY table output here.
 % The columns map directly to OK/Correct/%Corr from the terminal output.
 
-\section{Digit Recognition Results}
+\subsection{Digit Recognition Results}
 
-\subsection{Stage~1 -- Pretraining on Generic Digits}
+\subsubsection{Stage~1 -- Pretraining on Generic Digits}
 
 The \texttt{CombinedSudokuModel} was trained on Dataset~A (43{,}726
 images: 39{,}354 digit samples from five Kaggle datasets plus 4{,}372
@@ -716,17 +697,17 @@ data augmentation and dropout are applied only during training.
 Figure~\ref{fig:stage1-history} shows the training and validation curves
 for Stage~1.
 
-\begin{figure}[htbp]
+\begin{figure*}[tbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/stage1_history.png}
+    \includegraphics[width=0.85\textwidth, height=0.4\textheight, keepaspectratio]{figures/stage1_history.png}
     \caption{Stage~1 training curves (pretraining on Dataset~A).
              Validation accuracy consistently exceeds training accuracy
              due to data augmentation and dropout applied only during
              training.}
     \label{fig:stage1-history}
-\end{figure}
+\end{figure*}
 
-\subsection{Stage~2a -- Frozen Backbone}
+\subsubsection{Stage~2a -- Frozen Backbone}
 
 The pretrained feature extractors were frozen within the
 \texttt{CombinedSudokuModel}. Only the classifier head was
@@ -738,16 +719,16 @@ After 40 epochs, the classifier-only stage reached a training accuracy of
 approximately 93\% and a validation accuracy of 99.4\%.
 Figure~\ref{fig:stage2a-history} shows the corresponding training curves.
 
-\begin{figure}[htbp]
+\begin{figure*}[tbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/stage2a_history.png}
+    \includegraphics[width=0.85\textwidth, height=0.4\textheight, keepaspectratio]{figures/stage2a_history.png}
     \caption{Stage~2a training curves (frozen backbone, classifier only, on
              Dataset~B). The frozen feature representations transfer
              effectively, with validation accuracy reaching 99.4\%.}
     \label{fig:stage2a-history}
-\end{figure}
+\end{figure*}
 
-\subsection{Stage~2b -- Full Fine-Tuning}
+\subsubsection{Stage~2b -- Full Fine-Tuning}
 
 All layers were unfrozen and the entire network was fine-tuned with a
 reduced learning rate of $10^{-5}$ for 40 additional epochs. The final
@@ -755,22 +736,22 @@ model achieved a training accuracy of 97.5\% and a validation accuracy of
 99.6\%. Figure~\ref{fig:stage2b-history} shows the training curves for
 this stage.
 
-\begin{figure}[htbp]
+\begin{figure*}[tbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/stage2b_history.png}
+    \includegraphics[width=0.85\textwidth, height=0.4\textheight, keepaspectratio]{figures/stage2b_history.png}
     \caption{Stage~2b training curves (full fine-tuning on Dataset~B). The
              validation accuracy remains stable at approximately 99.6\%
              throughout fine-tuning, indicating effective adaptation without
              overfitting.}
     \label{fig:stage2b-history}
-\end{figure}
+\end{figure*}
 
-\subsection{Final Classification Performance}
+\subsubsection{Final Classification Performance}
 
 Table~\ref{tab:digit-accuracy} summarizes the classification accuracy
 obtained at each training stage.
 
-\begin{table}[htbp]
+\begin{table*}[tbp]
     \centering
     \caption{Digit recognition accuracy at each training stage.}
     \label{tab:digit-accuracy}
@@ -783,22 +764,22 @@ obtained at each training stage.
         Stage~2b (fine-tune)     & B & 97.5\% & 99.6\% & 99.6\% \\
         \bottomrule
     \end{tabular}
-\end{table}
+\end{table*}
 
 The final model achieved a test accuracy of 99.6\% on Dataset~B, with only
 9 misclassifications out of 2{,}405 test samples (0.4\% error rate). The
 macro-averaged F1 score was 0.998. Figure~\ref{fig:confusion-matrix} shows
 the confusion matrix and per-class F1 scores on the test set.
 
-\begin{figure}[htbp]
+\begin{figure*}[tbp]
     \centering
-    \includegraphics[width=\textwidth]{figures/confusion_matrix.png}
+    \includegraphics[width=\textwidth, height=0.4\textheight, keepaspectratio]{figures/confusion_matrix.png}
     \caption{Confusion matrix and per-class F1 scores on the Dataset~B test
              set. The model achieves near-perfect classification with a
              macro F1 of 0.998. The most common errors involve digits 6, 8,
              and 9, which share similar visual features.}
     \label{fig:confusion-matrix}
-\end{figure}
+\end{figure*}
 
 The error breakdown reveals that the most frequent misclassifications occur
 between visually similar digits: $8 \to 6$ (3 cases), $8 \to 3$ (1 case),
@@ -806,16 +787,16 @@ $8 \to 9$ (1 case), $6 \to 8$ (1 case), $5 \to 6$ (1 case), $5 \to 3$
 (1 case), and $2 \to 3$ (1 case). Figure~\ref{fig:wrong-preds} shows the
 misclassified test samples.
 
-\begin{figure}[htbp]
+\begin{figure*}[tbp]
     \centering
-    \includegraphics[width=0.4\textwidth]{figures/wrong_predictions.png}
+    \includegraphics[width=0.4\textwidth, height=0.4\textheight, keepaspectratio]{figures/wrong_predictions.png}
     \caption{Misclassified test samples from Dataset~B. Labels indicate
              true class (T) and predicted class (P). The errors involve
              visually ambiguous digit images.}
     \label{fig:wrong-preds}
-\end{figure}
+\end{figure*}
 
-\section{End-to-End Pipeline Results}
+\subsection{End-to-End Pipeline Results}
 
 The complete pipeline was evaluated by processing Sudoku photographs from
 the evaluation datasets without manual intervention. For each image, the
@@ -828,14 +809,14 @@ onto the original photograph.
 % successes, and add 2-3 overlay images (original → detected → solved)
 % as a figure here.
 
-\subsection{Model Export and Inference Benchmarks}
+\subsubsection{Model Export and Inference Benchmarks}
 
 To evaluate deployment readiness, the trained model was exported to both
 TorchScript and ONNX formats and benchmarked on CPU. Table~\ref{tab:benchmark}
 summarizes the model size and inference latency for a batch of 81 cells
 (one complete Sudoku grid).
 
-\begin{table}[htbp]
+\begin{table*}[tbp]
     \centering
     \caption{Model export size and CPU inference latency (batch of 81 cells).
              Timings are averaged over 200 runs after 10 warmup iterations.}
@@ -849,14 +830,14 @@ summarizes the model size and inference latency for a batch of 81 cells
         ONNX Runtime     & 0.972 &  5.43 & $3.8\times$ \\
         \bottomrule
     \end{tabular}
-\end{table}
+\end{table*}
 
 The ONNX export achieves a $3.8\times$ speedup over the PyTorch baseline
 while maintaining identical prediction accuracy. The sub-$1\,$MB model size
 and $5.4\,$ms inference latency demonstrate that the model is suitable for
 real-time and mobile deployment scenarios.
 
-\begin{table}[htbp]
+\begin{table*}[tbp]
     \centering
     \caption{Average processing time per pipeline stage (to be measured).}
     \label{tab:runtime}
@@ -875,19 +856,19 @@ real-time and mobile deployment scenarios.
         \textbf{Total}        & --- \\
         \bottomrule
     \end{tabular}
-\end{table}
+\end{table*}
 
 % ACTION REQUIRED: Instrument the pipeline with timing and fill in the
 % per-stage breakdown. The CNN inference row is filled from benchmarks.
 
-\section{Comparison of Preprocessing Methods}
+\subsection{Comparison of Preprocessing Methods}
 
 During development, several alternative preprocessing approaches were
 investigated before selecting the final illumination normalization pipeline.
 Table~\ref{tab:preprocess-comparison} summarizes the qualitative
 performance of each method.
 
-\begin{table}[htbp]
+\begin{table*}[tbp]
     \centering
     \caption{Comparison of preprocessing methods investigated during
              development. The final pipeline based on morphological
@@ -906,9 +887,9 @@ performance of each method.
         \textbf{Final pipeline} & \textbf{Best} & Extreme shadows \\
         \bottomrule
     \end{tabular}
-\end{table}
+\end{table*}
 
-\section{Failure Analysis}
+\subsection{Failure Analysis}
 
 Although the proposed system performs reliably on most evaluation images,
 several challenging scenarios remain difficult. The most significant failure
@@ -926,17 +907,17 @@ greater robustness than the alternative approaches investigated during
 development, as summarized in Table~\ref{tab:preprocess-comparison}.
 
 % Chapter 5: Discussion
-\chapter{Discussion}
+\section{Discussion}
 
 The experimental results demonstrate that the proposed pipeline successfully integrates classical computer vision techniques, deep learning, and algorithmic search into a complete Sudoku recognition and solving system. Rather than relying on a single technique, the final solution combines multiple complementary approaches, each addressing a different aspect of the problem.
 
-\section{Design Decisions}
+\subsection{Design Decisions}
 
 One of the primary challenges encountered during development was achieving reliable Sudoku board detection under varying real-world conditions. Multiple preprocessing and detection techniques were investigated, including CLAHE-based enhancement, histogram matching, Sobel filtering, Hough transform, adaptive thresholding, and several contour extraction strategies. While many of these methods performed well on selected images, their performance varied considerably across the different datasets.
 
 Table~\ref{tab:phase1_methods} summarizes the investigated approaches and justifies the final selection.
 
-\begin{table}[htbp]
+\begin{table*}[tbp]
 \centering
 \caption{Comparison of Phase~1 detection methods investigated during development.}
 \label{tab:phase1_methods}
@@ -952,7 +933,7 @@ Hough transform        & Detects straight lines    & Unstable under perspective 
 \textbf{Final pipeline}& \textbf{Most robust}      & Sensitive to extreme shadows           & \textbf{Yes} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 The final preprocessing pipeline based on illumination normalization followed by Otsu thresholding and contour analysis was selected because it consistently provided the most reliable results across both real and synthetic Sudoku images. Although this approach remains sensitive to extreme shadows, it proved significantly more robust than the alternative methods evaluated during development.
 
@@ -960,7 +941,7 @@ For the digit recognition stage, a staged transfer learning strategy was adopted
 
 Another important design decision involved the augmentation strategy. Rather than applying only generic image transformations, many augmentations were specifically designed to simulate artifacts produced by the board extraction pipeline, including crop shifts, residual grid lines, blur, dust, smudges, and perspective distortions. This allowed the classifier to become more robust to imperfections introduced during the earlier stages of the system.
 
-\section{Strengths}
+\subsection{Strengths}
 
 The proposed system demonstrates several notable strengths.
 
@@ -970,7 +951,7 @@ The staged training methodology enabled the convolutional neural network to achi
 
 Finally, the complete integration of all components into an end-to-end application, together with benchmarking and model export utilities (TorchScript and ONNX), demonstrates that the proposed solution extends beyond a proof of concept and provides a practical, deployable system. The ONNX-exported model achieves a $3.8\times$ inference speedup over the PyTorch baseline at under 1\,MB, making real-time and mobile deployment feasible.
 
-\section{Limitations}
+\subsection{Limitations}
 
 Despite the encouraging results, several limitations remain.
 
@@ -978,7 +959,7 @@ The illumination normalization approach assumes slowly varying lighting conditio
 
 Since all subsequent stages depend on successful Sudoku detection, failures during the first phase propagate through the remainder of the pipeline. Although the staged training strategy partially compensates for the relatively small Sudoku-specific dataset, increasing the diversity and quantity of real training images would likely improve the system's robustness further.
 
-\section{Future Work}
+\subsection{Future Work}
 
 Several directions could further improve the proposed system.
 
@@ -987,7 +968,7 @@ Future work may investigate learning-based Sudoku board detection methods, such 
 Additional improvements could include more advanced illumination correction techniques, support for handwritten Sudoku puzzles, model optimization for real-time mobile deployment, and automatic refinement of detected board corners. These enhancements would increase both the robustness and practical applicability of the system.
 
 % Chapter 6: Conclusion
-\chapter{Conclusion}
+\section{Conclusion}
 
 This project presented the design and implementation of a complete end-to-end Sudoku recognition and solving system capable of processing real-world photographs. The proposed solution successfully integrates classical computer vision techniques, deep learning-based digit recognition, and algorithmic search into a unified processing pipeline.
 
@@ -1000,53 +981,13 @@ Although the system performs reliably in most practical scenarios, challenging c
 Overall, the project successfully satisfies the objectives of developing a complete automated Sudoku recognition and solving system while demonstrating the effective combination of image processing, deep learning, and algorithmic techniques within a practical computer vision application.
 
 % References
-\begin{thebibliography}{99}
-\addcontentsline{toc}{chapter}{References}
-
-\bibitem{minst} LeCun, Y., Cortes, C., \& Burges, C. J. C. (1998). The MNIST database of handwritten digits. \url{http://yann.lecun.com/exdb/mnist/}
-
-\bibitem{opencv} Bradski, G. (2000). The OpenCV Library. \textit{Dr. Dobb's Journal of Software Tools}.
-
-\bibitem{sudoku1} Norvig, P. (2012). Solving Every Sudoku Puzzle. \url{https://norvig.com/sudoku.html}
-
-\bibitem{cnn1} Krizhevsky, A., Sutskever, I., \& Hinton, G. E. (2012). ImageNet classification with deep convolutional neural networks. \textit{Advances in neural information processing systems}, 25.
-
-\bibitem{transfer} Pan, S. J., \& Yang, Q. (2010). A Survey on Transfer Learning. \textit{IEEE Transactions on Knowledge and Data Engineering}, 22(10), 1345-1359.
-
-\bibitem{sudoku2} Simonis, H. (2005). Sudoku as a Constraint Problem. \textit{CP Workshop on Modeling and Reformulating Constraint Satisfaction Problems}, 13-27.
-
-\bibitem{source1repo} wichtounet. Sudoku Dataset. \url{https://github.com/wichtounet/sudoku_dataset}
-% ACTION REQUIRED: Confirm this is the correct Source 1 repository.
-
-\bibitem{source2roboflow} IA Topics. Segmentation Sudokus Dataset. Roboflow Universe. \url{https://universe.roboflow.com/iatopics/segmentation_sudokus}
-% ACTION REQUIRED: Confirm this is the correct Source 2 dataset.
-
-\bibitem{source3gen} Rozet, F. Sudoku Image Generator. \url{https://github.com/francois-rozet/sudoku}
-% ACTION REQUIRED: Confirm this is the correct Source 3 generator.
-
-\bibitem{adam_optim} Kingma, D. P., \& Ba, J. (2015). Adam: A Method for Stochastic Optimization. \textit{Proceedings of the 3rd International Conference on Learning Representations (ICLR)}.
-
-\bibitem{kaggle_printed1} Dhama, K. Printed Digits Dataset. Kaggle. \url{https://www.kaggle.com/datasets/kshitijdhama/printed-digits-dataset}
-
-\bibitem{kaggle_printed2} Dhruvmomoman. Printed Digits. Kaggle. \url{https://www.kaggle.com/datasets/dhruvmomoman/printed-digits}
-
-\bibitem{kaggle_stdfonts} Preatcher. Standard Fonts Digit Dataset 0--9. Kaggle. \url{https://www.kaggle.com/datasets/preatcher/standard-fonts-digit-dataset-09}
-
-\bibitem{kaggle_synth} Subbu, S. Synthetic Character Set. Kaggle. \url{https://www.kaggle.com/datasets/shreyasubbu/synthetic-character-set}
-
-\bibitem{kaggle_digits} Kapoor, K. Digits. Kaggle. \url{https://www.kaggle.com/datasets/karnikakapoor/digits}
-
-\bibitem{pytorch} Paszke, A., Gross, S., Massa, F., et al. (2019). PyTorch: An Imperative Style, High-Performance Deep Learning Library. \textit{Advances in Neural Information Processing Systems}, 32.
-
-\bibitem{streamlit} Streamlit Inc. (2019). Streamlit: The fastest way to build data apps. \url{https://streamlit.io/}
-
-\end{thebibliography}
+\printbibliography[title={References}]
 
 % Appendix
 \appendix
-\chapter{Appendix}
+\section*{Appendix}
 
-\section{Project Structure}
+\subsection{Project Structure}
 
 The project is organized into four phases within the \texttt{clean/}
 directory:
@@ -1066,7 +1007,7 @@ directory:
           \texttt{benchmark.py})
 \end{itemize}
 
-\section{CNN Architecture Details}
+\subsection{CNN Architecture Details}
 
 The \texttt{CombinedSudokuModel} consists of approximately 255{,}000
 trainable parameters distributed as follows:
@@ -1087,7 +1028,7 @@ trainable parameters distributed as follows:
 See Figure~\ref{fig:cnn-arch} and Table~\ref{tab:cnn-arch} for the
 complete architecture diagram and layer-by-layer specification.
 
-\section{Data Augmentation Examples}
+\subsection{Data Augmentation Examples}
 
 Table~\ref{tab:augmentations} lists all augmentation transforms. The
 augmentation pipeline is implemented in
@@ -1105,7 +1046,7 @@ operations. Notable domain-specific augmentations include:
           extraction.
 \end{itemize}
 
-\section{Benchmark Report}
+\subsection{Benchmark Report}
 
 The full benchmark report (exported to
 \texttt{phase4\_exports/benchmark\_report.json}) contains:
@@ -1126,13 +1067,13 @@ Benchmarks were collected using 200 timed runs after 10 warmup iterations,
 on a batch of 81 cells (one complete Sudoku grid). ONNX inference used
 the \texttt{CPUExecutionProvider} from \texttt{onnxruntime}.
 
-\section{Running the Project}
+\subsection{Running the Project}
 
-\begin{verbatim}
+\begin{lstlisting}[breaklines=true, basicstyle=\ttfamily\footnotesize, language=bash]
 # Phase 1: Grid detection and cell extraction
 cd clean && python -m phase1.main
 
-# Phase 1 → NPZ: Build labeled cell dataset
+# Phase 1 -> NPZ: Build labeled cell dataset
 cd clean && python -m phase1.make_npz
 
 # Phase 2: Train digit recognition model
@@ -1141,7 +1082,7 @@ python -m clean.phase2.main
 # Phase 3: Solve a board file
 python -m clean.phase3.main path/to/board.txt
 
-# Phase 4: Full pipeline (image → solved overlay)
+# Phase 4: Full pipeline (image -> solved overlay)
 python -m clean.phase4.main path/to/sudoku.jpg -o solved.png
 
 # Streamlit UI
@@ -1149,6 +1090,6 @@ streamlit run clean/phase4/streamlit_app.py
 
 # Export and benchmark
 python -m clean.phase4.benchmark --out-dir phase4_exports
-\end{verbatim}
+\end{lstlisting}
 
 \end{document}

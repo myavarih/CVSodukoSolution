@@ -123,6 +123,7 @@ def load_all_kaggle_datasets(npz_path: str = KAGGLE_RAW_NPZ_PATH):
     for cls, cnt in zip(unique, counts):
         print(f"  class {cls}: {cnt:,}")
 
+    combined_images = 1.0 - combined_images
     return combined_images, combined_labels
 
 

@@ -1,141 +1,170 @@
 \relax 
-\providecommand\hyper@newdestlabel[2]{}
-\providecommand*\HyPL@Entry[1]{}
-\HyPL@Entry{0<</S/D>>}
-\HyPL@Entry{1<</S/D>>}
-\tcolorbox@label{1}{1}
-\@writefile{toc}{\contentsline {chapter}{Abstract}{1}{chapter*.1}\protected@file@percent }
-\tcolorbox@label{2}{2}
-\@writefile{toc}{\contentsline {chapter}{\numberline {1}Introduction}{4}{chapter.1}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\tcolorbox@label{3}{4}
-\@writefile{toc}{\contentsline {section}{\numberline {1.1}Background and Motivation}{4}{section.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.2}Project Objectives}{4}{section.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.3}System Overview}{5}{section.1.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1.1}{\ignorespaces Overall processing pipeline of the proposed Sudoku recognition and solving system. The pipeline consists of image preprocessing, Sudoku grid detection, perspective correction, cell extraction, digit recognition using a convolutional neural network, Sudoku solving, and projection of the solution back onto the original image.}}{6}{figure.caption.3}\protected@file@percent }
-\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:pipeline}{{1.1}{6}{Overall processing pipeline of the proposed Sudoku recognition and solving system. The pipeline consists of image preprocessing, Sudoku grid detection, perspective correction, cell extraction, digit recognition using a convolutional neural network, Sudoku solving, and projection of the solution back onto the original image}{figure.caption.3}{}}
+\providecommand \babel@aux [2]{\global \let \babel@toc \@gobbletwo }
+\@nameuse{bbl@beforestart}
+\bibstyle{biblatex}
+\bibdata{sudoku-cv-report-blx,report}
+\citation{biblatex-control}
+\abx@aux@refcontext{nyt/global//global/global/global}
+\babel@aux{english}{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Background and Motivation}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Project Objectives}{1}{}\protected@file@percent }
 \citation{source1repo}
+\abx@aux@cite{0}{source1repo}
+\abx@aux@segm{0}{0}{source1repo}
 \citation{source2roboflow}
+\abx@aux@cite{0}{source2roboflow}
+\abx@aux@segm{0}{0}{source2roboflow}
 \citation{source3gen}
-\@writefile{toc}{\contentsline {chapter}{\numberline {2}Datasets}{7}{chapter.2}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\tcolorbox@label{5}{7}
-\@writefile{toc}{\contentsline {section}{\numberline {2.1}Sudoku Image Datasets}{7}{section.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.1}Source~1}{7}{subsection.2.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.2}Source~2}{7}{subsection.2.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1.3}Source~3}{8}{subsection.2.1.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.1}{\ignorespaces Representative samples from the Sudoku image datasets used throughout the project, illustrating the diversity of imaging conditions and board styles. Source~1 images~(a,\,b) show real photographs with blur and uneven lighting. Source~2 images~(c,\,d) exhibit challenging perspectives and complex backgrounds. Source~3 images~(e,\,f) are clean synthetic examples with controlled distortion.}}{8}{figure.caption.4}\protected@file@percent }
-\newlabel{fig:dataset-samples}{{2.1}{8}{Representative samples from the Sudoku image datasets used throughout the project, illustrating the diversity of imaging conditions and board styles. Source~1 images~(a,\,b) show real photographs with blur and uneven lighting. Source~2 images~(c,\,d) exhibit challenging perspectives and complex backgrounds. Source~3 images~(e,\,f) are clean synthetic examples with controlled distortion}{figure.caption.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {2.2}Digit Recognition Datasets}{9}{section.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.1}Dataset~A -- Generic Printed Digits}{9}{subsection.2.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.2}Dataset~B -- Sudoku Cell Dataset}{9}{subsection.2.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2.3}Dataset Summary}{9}{section.2.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2.1}{\ignorespaces Summary of datasets used throughout the project.}}{10}{table.caption.5}\protected@file@percent }
-\newlabel{tab:dataset-summary}{{2.1}{10}{Summary of datasets used throughout the project}{table.caption.5}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {3}Methodology}{11}{chapter.3}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\tcolorbox@label{7}{11}
-\@writefile{toc}{\contentsline {section}{\numberline {3.1}Phase~1 -- Sudoku Grid Detection and Cell Extraction}{11}{section.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.1}Illumination Normalization}{11}{subsection.3.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.2}Sudoku Grid Detection}{12}{subsection.3.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.3}Perspective Correction}{12}{subsection.3.1.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.4}Cell Extraction}{12}{subsection.3.1.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Phase~1 processing pipeline applied to a sample image from Source~1. From left to right: original photograph, illumination- normalized image, detected contour overlay, corner localization with ground-truth comparison, inverted and sharpened warped board, and morphologically cleaned result.}}{13}{figure.caption.6}\protected@file@percent }
-\newlabel{fig:phase1-pipeline}{{3.1}{13}{Phase~1 processing pipeline applied to a sample image from Source~1. From left to right: original photograph, illumination- normalized image, detected contour overlay, corner localization with ground-truth comparison, inverted and sharpened warped board, and morphologically cleaned result}{figure.caption.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.5}Evaluation}{13}{subsection.3.1.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.2}Phase~2 -- Digit Recognition}{13}{section.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}Network Architecture}{13}{subsection.3.2.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Architecture of the CombinedSudokuModel. Two parallel feature extraction branches process the same input independently. Their outputs are concatenated and refined by a convolutional merge block before classification.}}{14}{figure.caption.8}\protected@file@percent }
-\newlabel{fig:cnn-arch}{{3.2}{14}{Architecture of the CombinedSudokuModel. Two parallel feature extraction branches process the same input independently. Their outputs are concatenated and refined by a convolutional merge block before classification}{figure.caption.8}{}}
+\abx@aux@cite{0}{source3gen}
+\abx@aux@segm{0}{0}{source3gen}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}System Overview}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Datasets}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Sudoku Image Datasets}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.1}Source~1}{2}{}\protected@file@percent }
+\abx@aux@page{1}{2}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.2}Source~2}{2}{}\protected@file@percent }
+\abx@aux@page{2}{2}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.3}Source~3}{2}{}\protected@file@percent }
+\abx@aux@page{3}{2}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Overall processing pipeline of the proposed Sudoku recognition and solving system. The pipeline consists of image preprocessing, Sudoku grid detection, perspective correction, cell extraction, digit recognition using a convolutional neural network, Sudoku solving, and projection of the solution back onto the original image.}}{3}{}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:pipeline}{{1}{3}{}{figure.1}{}}
+\citation{kaggle_printed1}
+\abx@aux@cite{0}{kaggle_printed1}
+\abx@aux@segm{0}{0}{kaggle_printed1}
+\citation{kaggle_printed2}
+\abx@aux@cite{0}{kaggle_printed2}
+\abx@aux@segm{0}{0}{kaggle_printed2}
+\citation{kaggle_stdfonts}
+\abx@aux@cite{0}{kaggle_stdfonts}
+\abx@aux@segm{0}{0}{kaggle_stdfonts}
+\citation{kaggle_synth}
+\abx@aux@cite{0}{kaggle_synth}
+\abx@aux@segm{0}{0}{kaggle_synth}
+\citation{kaggle_digits}
+\abx@aux@cite{0}{kaggle_digits}
+\abx@aux@segm{0}{0}{kaggle_digits}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Digit Recognition Datasets}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.1}Dataset~A -- Generic Printed Digits}{4}{}\protected@file@percent }
+\abx@aux@page{4}{4}
+\abx@aux@page{5}{4}
+\abx@aux@page{6}{4}
+\abx@aux@page{7}{4}
+\abx@aux@page{8}{4}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.2}Dataset~B -- Sudoku Cell Dataset}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Dataset Summary}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Phase~1 -- Sudoku Grid Detection and Cell Extraction}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.1}Illumination Normalization}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.2}Sudoku Grid Detection}{4}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Representative samples from the Sudoku image datasets used throughout the project, illustrating the diversity of imaging conditions and board styles. Source~1 images~(a,\,b) show real photographs with blur and uneven lighting. Source~2 images~(c,\,d) exhibit challenging perspectives and complex backgrounds. Source~3 images~(e,\,f) are clean synthetic examples with controlled distortion.}}{5}{}\protected@file@percent }
+\newlabel{fig:dataset-samples}{{2}{5}{}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Summary of datasets used throughout the project.}}{5}{}\protected@file@percent }
+\newlabel{tab:dataset-summary}{{1}{5}{}{table.1}{}}
 \citation{adam_optim}
-\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces Layer configuration of the CombinedSudokuModel. Each Feature Extractor branch shares the same architecture.}}{15}{table.caption.7}\protected@file@percent }
-\newlabel{tab:cnn-arch}{{3.1}{15}{Layer configuration of the CombinedSudokuModel. Each Feature Extractor branch shares the same architecture}{table.caption.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}Data Augmentation}{15}{subsection.3.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.3}Training Strategy}{15}{subsection.3.2.3}\protected@file@percent }
-\newlabel{sec:training-strategy}{{3.2.3}{15}{Training Strategy}{subsection.3.2.3}{}}
-\@writefile{toc}{\contentsline {paragraph}{Stage~1 -- Dual-Branch Pretraining.}{15}{subsection.3.2.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces Data augmentation pipeline applied during training. Each transformation is applied independently with the listed probability.}}{16}{table.caption.9}\protected@file@percent }
-\newlabel{tab:augmentations}{{3.2}{16}{Data augmentation pipeline applied during training. Each transformation is applied independently with the listed probability}{table.caption.9}{}}
-\@writefile{toc}{\contentsline {paragraph}{Stage~2a -- Frozen Backbone.}{16}{subsection.3.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Stage~2b -- Full Fine-Tuning.}{16}{subsection.3.2.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.3}{\ignorespaces Training hyperparameters for each stage.}}{17}{table.caption.10}\protected@file@percent }
-\newlabel{tab:training-params}{{3.3}{17}{Training hyperparameters for each stage}{table.caption.10}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Three-stage transfer learning strategy. Generic digit features are first learned from a large public dataset, then progressively adapted to Sudoku-specific cell images through frozen-backbone training followed by full fine-tuning.}}{17}{figure.caption.11}\protected@file@percent }
-\newlabel{fig:training-strategy}{{3.3}{17}{Three-stage transfer learning strategy. Generic digit features are first learned from a large public dataset, then progressively adapted to Sudoku-specific cell images through frozen-backbone training followed by full fine-tuning}{figure.caption.11}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.3}Phase~3 -- Sudoku Solver}{18}{section.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.4}Phase~4 -- System Integration}{18}{section.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {4}Experimental Results}{19}{chapter.4}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\tcolorbox@label{9}{19}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}Experimental Setup}{19}{section.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Sudoku Grid Detection Results}{19}{section.4.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Grid detection performance across all Sudoku image datasets.}}{19}{table.caption.12}\protected@file@percent }
-\newlabel{tab:grid-detection}{{4.1}{19}{Grid detection performance across all Sudoku image datasets}{table.caption.12}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.3}Digit Recognition Results}{20}{section.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Stage~1 -- Dual-Branch Pretraining}{20}{subsection.4.3.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Stage~1 training curves (dual-branch pretraining on Dataset~A). Validation accuracy consistently exceeds training accuracy due to data augmentation and dropout applied only during training.}}{20}{figure.caption.13}\protected@file@percent }
-\newlabel{fig:stage1-history}{{4.1}{20}{Stage~1 training curves (dual-branch pretraining on Dataset~A). Validation accuracy consistently exceeds training accuracy due to data augmentation and dropout applied only during training}{figure.caption.13}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Stage~2a -- Frozen Backbone}{20}{subsection.4.3.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Stage~2a training curves (frozen backbone, classifier only, on Dataset~B). The frozen feature representations transfer effectively, with validation accuracy reaching 99.4\%.}}{21}{figure.caption.14}\protected@file@percent }
-\newlabel{fig:stage2a-history}{{4.2}{21}{Stage~2a training curves (frozen backbone, classifier only, on Dataset~B). The frozen feature representations transfer effectively, with validation accuracy reaching 99.4\%}{figure.caption.14}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}Stage~2b -- Full Fine-Tuning}{21}{subsection.4.3.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Stage~2b training curves (full fine-tuning on Dataset~B). The validation accuracy remains stable at approximately 99.6\% throughout fine-tuning, indicating effective adaptation without overfitting.}}{21}{figure.caption.15}\protected@file@percent }
-\newlabel{fig:stage2b-history}{{4.3}{21}{Stage~2b training curves (full fine-tuning on Dataset~B). The validation accuracy remains stable at approximately 99.6\% throughout fine-tuning, indicating effective adaptation without overfitting}{figure.caption.15}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.4}Final Classification Performance}{21}{subsection.4.3.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Digit recognition accuracy at each training stage.}}{22}{table.caption.16}\protected@file@percent }
-\newlabel{tab:digit-accuracy}{{4.2}{22}{Digit recognition accuracy at each training stage}{table.caption.16}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces Confusion matrix and per-class F1 scores on the Dataset~B test set. The model achieves near-perfect classification with a macro F1 of 0.998. The most common errors involve digits 6, 8, and 9, which share similar visual features.}}{22}{figure.caption.17}\protected@file@percent }
-\newlabel{fig:confusion-matrix}{{4.4}{22}{Confusion matrix and per-class F1 scores on the Dataset~B test set. The model achieves near-perfect classification with a macro F1 of 0.998. The most common errors involve digits 6, 8, and 9, which share similar visual features}{figure.caption.17}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.5}{\ignorespaces Misclassified test samples from Dataset~B. Labels indicate true class (T) and predicted class (P). The errors involve visually ambiguous digit images.}}{22}{figure.caption.18}\protected@file@percent }
-\newlabel{fig:wrong-preds}{{4.5}{22}{Misclassified test samples from Dataset~B. Labels indicate true class (T) and predicted class (P). The errors involve visually ambiguous digit images}{figure.caption.18}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.4}End-to-End Pipeline Results}{22}{section.4.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.3}{\ignorespaces Average processing time per pipeline stage (to be measured).}}{23}{table.caption.19}\protected@file@percent }
-\newlabel{tab:runtime}{{4.3}{23}{Average processing time per pipeline stage (to be measured)}{table.caption.19}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.5}Comparison of Preprocessing Methods}{23}{section.4.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.4}{\ignorespaces Comparison of preprocessing methods investigated during development. The final pipeline based on morphological illumination normalization demonstrated the best overall robustness.}}{23}{table.caption.20}\protected@file@percent }
-\newlabel{tab:preprocess-comparison}{{4.4}{23}{Comparison of preprocessing methods investigated during development. The final pipeline based on morphological illumination normalization demonstrated the best overall robustness}{table.caption.20}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.6}Failure Analysis}{23}{section.4.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {5}Discussion}{25}{chapter.5}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\tcolorbox@label{11}{25}
-\@writefile{toc}{\contentsline {section}{\numberline {5.1}Design Decisions}{25}{section.5.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Comparison of Phase~1 detection methods investigated during development.}}{25}{table.caption.21}\protected@file@percent }
-\newlabel{tab:phase1_methods}{{5.1}{25}{Comparison of Phase~1 detection methods investigated during development}{table.caption.21}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.2}Strengths}{26}{section.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.3}Limitations}{26}{section.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.4}Future Work}{27}{section.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {6}Conclusion}{28}{chapter.6}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\tcolorbox@label{13}{28}
-\bibcite{minst}{1}
-\bibcite{opencv}{2}
-\bibcite{sudoku1}{3}
-\bibcite{cnn1}{4}
-\bibcite{transfer}{5}
-\bibcite{sudoku2}{6}
-\bibcite{source1repo}{7}
-\bibcite{source2roboflow}{8}
-\bibcite{source3gen}{9}
-\bibcite{adam_optim}{10}
-\tcolorbox@label{15}{29}
-\@writefile{toc}{\contentsline {chapter}{References}{29}{chapter*.22}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {A}Appendix}{30}{appendix.A}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\tcolorbox@label{16}{30}
-\@writefile{toc}{\contentsline {section}{\numberline {A.1}Additional Figures}{30}{section.A.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.2}CNN Architecture}{30}{section.A.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.3}Augmentation Examples}{30}{section.A.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.4}Benchmark Report}{30}{section.A.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A.5}Additional Qualitative Results}{30}{section.A.5}\protected@file@percent }
-\newlabel{LastPage}{{A.5}{30}{Additional Qualitative Results}{page.30}{}}
-\gdef\lastpage@lastpage{30}
-\gdef\lastpage@lastpageHy{30}
-\gdef \@abspage@last{31}
+\abx@aux@cite{0}{adam_optim}
+\abx@aux@segm{0}{0}{adam_optim}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.3}Perspective Correction}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.4}Cell Extraction}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.5}Evaluation}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Phase~2 -- Digit Recognition}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.1}Network Architecture}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.2}Data Augmentation}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.3}Training Strategy}{6}{}\protected@file@percent }
+\newlabel{sec:training-strategy}{{3.2.3}{6}{}{subsubsection.3.2.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Stage~1 -- Pretraining on Generic Digits.}{6}{}\protected@file@percent }
+\abx@aux@page{9}{6}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Phase~1 processing pipeline applied to a sample image from Source~1. From left to right: original photograph, illumination- normalized image, detected contour overlay, corner localization with ground-truth comparison, and the inverted and sharpened warped board used for cell extraction.}}{7}{}\protected@file@percent }
+\newlabel{fig:phase1-pipeline}{{3}{7}{}{figure.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Layer configuration of the CombinedSudokuModel. Each Feature Extractor branch shares the same architecture.}}{7}{}\protected@file@percent }
+\newlabel{tab:cnn-arch}{{2}{7}{}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Architecture of the CombinedSudokuModel. Two parallel feature extraction branches process the same input independently. Their outputs are concatenated and refined by a convolutional merge block before classification.}}{7}{}\protected@file@percent }
+\newlabel{fig:cnn-arch}{{4}{7}{}{figure.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Data augmentation pipeline applied during training. Each transformation is applied independently with the listed probability.}}{8}{}\protected@file@percent }
+\newlabel{tab:augmentations}{{3}{8}{}{table.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Stage~2a -- Frozen Backbone.}{8}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Stage~2b -- Full Fine-Tuning.}{8}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Phase~3 -- Sudoku Solver}{8}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Phase~4 -- System Integration}{8}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Training hyperparameters for each stage.}}{9}{}\protected@file@percent }
+\newlabel{tab:training-params}{{4}{9}{}{table.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Three-stage transfer learning strategy. General digit features are first learned from a large public dataset, then progressively adapted to Sudoku-specific cell images through frozen-backbone training followed by full fine-tuning.}}{9}{}\protected@file@percent }
+\newlabel{fig:training-strategy}{{5}{9}{}{figure.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Experimental Results}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Experimental Setup}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Sudoku Grid Detection Results}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Digit Recognition Results}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.1}Stage~1 -- Pretraining on Generic Digits}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.2}Stage~2a -- Frozen Backbone}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.3}Stage~2b -- Full Fine-Tuning}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.4}Final Classification Performance}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}End-to-End Pipeline Results}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.1}Model Export and Inference Benchmarks}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Comparison of Preprocessing Methods}{10}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Grid detection performance across all Sudoku image datasets.}}{11}{}\protected@file@percent }
+\newlabel{tab:grid-detection}{{5}{11}{}{table.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Stage~1 training curves (pretraining on Dataset~A). Validation accuracy consistently exceeds training accuracy due to data augmentation and dropout applied only during training.}}{11}{}\protected@file@percent }
+\newlabel{fig:stage1-history}{{6}{11}{}{figure.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Stage~2a training curves (frozen backbone, classifier only, on Dataset~B). The frozen feature representations transfer effectively, with validation accuracy reaching 99.4\%.}}{11}{}\protected@file@percent }
+\newlabel{fig:stage2a-history}{{7}{11}{}{figure.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Digit recognition accuracy at each training stage.}}{11}{}\protected@file@percent }
+\newlabel{tab:digit-accuracy}{{6}{11}{}{table.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Model export size and CPU inference latency (batch of 81 cells). Timings are averaged over 200 runs after 10 warmup iterations.}}{11}{}\protected@file@percent }
+\newlabel{tab:benchmark}{{7}{11}{}{table.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Stage~2b training curves (full fine-tuning on Dataset~B). The validation accuracy remains stable at approximately 99.6\% throughout fine-tuning, indicating effective adaptation without overfitting.}}{12}{}\protected@file@percent }
+\newlabel{fig:stage2b-history}{{8}{12}{}{figure.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Confusion matrix and per-class F1 scores on the Dataset~B test set. The model achieves near-perfect classification with a macro F1 of 0.998. The most common errors involve digits 6, 8, and 9, which share similar visual features.}}{12}{}\protected@file@percent }
+\newlabel{fig:confusion-matrix}{{9}{12}{}{figure.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Misclassified test samples from Dataset~B. Labels indicate true class (T) and predicted class (P). The errors involve visually ambiguous digit images.}}{12}{}\protected@file@percent }
+\newlabel{fig:wrong-preds}{{10}{12}{}{figure.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Average processing time per pipeline stage (to be measured).}}{12}{}\protected@file@percent }
+\newlabel{tab:runtime}{{8}{12}{}{table.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Comparison of preprocessing methods investigated during development. The final pipeline based on morphological illumination normalization demonstrated the best overall robustness.}}{13}{}\protected@file@percent }
+\newlabel{tab:preprocess-comparison}{{9}{13}{}{table.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Failure Analysis}{13}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{13}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Design Decisions}{13}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Strengths}{13}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Comparison of Phase~1 detection methods investigated during development.}}{14}{}\protected@file@percent }
+\newlabel{tab:phase1_methods}{{10}{14}{}{table.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Limitations}{14}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Future Work}{14}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{14}{}\protected@file@percent }
+\abx@aux@page{10}{15}
+\abx@aux@page{11}{15}
+\abx@aux@page{12}{15}
+\abx@aux@page{13}{15}
+\abx@aux@page{14}{15}
+\abx@aux@page{15}{15}
+\abx@aux@page{16}{15}
+\abx@aux@page{17}{15}
+\abx@aux@page{18}{15}
+\@writefile{toc}{\contentsline {subsection}{\numberline {.1}Project Structure}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {.2}CNN Architecture Details}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {.3}Data Augmentation Examples}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {.4}Benchmark Report}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {.5}Running the Project}{15}{}\protected@file@percent }
+\newlabel{LastPage}{{.5}{16}{}{lstnumber.-1.20}{}}
+\gdef\lastpage@lastpage{16}
+\gdef\lastpage@lastpageHy{}
+\abx@aux@read@bbl@mdfivesum{C3ED2DF0D050D66B755E61779D27558C}
+\abx@aux@defaultrefcontext{0}{kaggle_printed1}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{kaggle_printed2}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{source2roboflow}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{kaggle_digits}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{adam_optim}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{kaggle_stdfonts}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{source3gen}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{kaggle_synth}{nyt/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{source1repo}{nyt/global//global/global/global}
+\abx@aux@defaultlabelprefix{0}{kaggle_printed1}{}
+\abx@aux@defaultlabelprefix{0}{kaggle_printed2}{}
+\abx@aux@defaultlabelprefix{0}{source2roboflow}{}
+\abx@aux@defaultlabelprefix{0}{kaggle_digits}{}
+\abx@aux@defaultlabelprefix{0}{adam_optim}{}
+\abx@aux@defaultlabelprefix{0}{kaggle_stdfonts}{}
+\abx@aux@defaultlabelprefix{0}{source3gen}{}
+\abx@aux@defaultlabelprefix{0}{kaggle_synth}{}
+\abx@aux@defaultlabelprefix{0}{source1repo}{}
+\gdef \@abspage@last{16}
