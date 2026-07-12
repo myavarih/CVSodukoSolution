@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import cv2
+import time
 import numpy as np
 from PIL import Image, ImageOps
 
@@ -20,7 +21,6 @@ IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif"}
 GRID_SIZE = 252
 CELL_SIZE = GRID_SIZE // 9
 IOU_THRESHOLD = 0.96
-THRESH_MODE = "simple_invert"
 
 
 PANEL_SIZE = 300
@@ -161,64 +161,18 @@ def straighten(img: np.ndarray, grid: np.ndarray) -> tuple[np.ndarray, np.ndarra
     return warped, src
 
 
-def binarize_warped(
-    warped: np.ndarray,
-    mode: str = "adaptive",
-) -> tuple[np.ndarray, np.ndarray]:
+def binarize_warped(warped: np.ndarray) -> np.ndarray:
     """
-    Convert the straightened board to binary form and clean it up.
-
-    Returns:
-      - raw threshold output
-      - cleaned binary image after morphology
-
-    Uses adaptive thresholding or a simple grayscale inversion on the warped
-    image, then removes small noise and suppresses horizontal/vertical line
-    segments longer than 23 pixels so cell crops are less contaminated by
-    grid artifacts.
+    Convert the straightened board to binary form.
+    Uses a simple grayscale inversion on the warped image, followed by a sharpening filter.
     """
     gray = (
         cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY) if warped.ndim == 3 else warped.copy()
     )
-
-    if mode == "adaptive":
-        thresh = cv2.adaptiveThreshold(
-            gray,
-            255,
-            cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-            cv2.THRESH_BINARY_INV,
-            21,
-            8,
-        )
-    elif mode == "simple_invert":
-        thresh = cv2.bitwise_not(gray)
-
-        kernel = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], dtype=np.float32)
-
-        thresh = cv2.filter2D(thresh, ddepth=-1, kernel=kernel)
-
-        return thresh, thresh
-    else:
-        raise ValueError(f"Unknown threshold mode: {mode}")
-
-    open_3_circle_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
-    cleaned = cv2.morphologyEx(
-        thresh, cv2.MORPH_OPEN, open_3_circle_kernel, iterations=1
-    )
-
-    open_1x16_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (16, 1))
-    open_16x1_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 16))
-
-    feature_1x16 = cv2.morphologyEx(cleaned, cv2.MORPH_OPEN, open_1x16_kernel)
-    feature_16x1 = cv2.morphologyEx(cleaned, cv2.MORPH_OPEN, open_16x1_kernel)
-
-    cleaned = cv2.subtract(cleaned, feature_1x16)
-    cleaned = cv2.subtract(cleaned, feature_16x1)
-
-    cleaned = cv2.morphologyEx(
-        cleaned, cv2.MORPH_OPEN, open_3_circle_kernel, iterations=1
-    )
-    return thresh, cleaned
+    thresh = cv2.bitwise_not(gray)
+    kernel = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], dtype=np.float32)
+    thresh = cv2.filter2D(thresh, ddepth=-1, kernel=kernel)
+    return thresh
 
 
 def save_cells(grid_img: np.ndarray, out_dir: Path) -> None:
@@ -536,6 +490,7 @@ if __name__ == "__main__":
             "corner_err": [],
             "max_err": [],
             "ious": [],
+            "total_time": 0.0,
         }
         for src in SOURCES
     }
@@ -555,6 +510,7 @@ if __name__ == "__main__":
             img = load(str(f))
             orig_h, orig_w = img.shape[:2]
 
+            t0 = time.perf_counter()
             proc = preprocess(img)
             grid = detect_grid(proc)
 
@@ -575,7 +531,9 @@ if __name__ == "__main__":
                 elif orientation == 3:
                     warped = cv2.rotate(warped, cv2.ROTATE_180)
 
-                warped_thresh, warped_clean = binarize_warped(warped, mode=THRESH_MODE)
+                warped_thresh = binarize_warped(warped)
+                t1 = time.perf_counter()
+                stats[src]["total_time"] += (t1 - t0)
 
                 gt_corners = gt_entry if src in ("source_1", "source_3") else None
 
@@ -595,10 +553,10 @@ if __name__ == "__main__":
                         stats[src]["max_err"].append(max_err)
                     if correct:
                         stats[src]["correct"] += 1
-                        save_cells(warped_clean, CELLS_OUT / src / f.stem)
+                        save_cells(warped_thresh, CELLS_OUT / src / f.stem)
                 else:
                     stats[src]["no_gt"] += 1
-                    save_cells(warped_clean, CELLS_OUT / src / f.stem)
+                    save_cells(warped_thresh, CELLS_OUT / src / f.stem)
 
                 save_debug_image(
                     src,
@@ -618,14 +576,15 @@ if __name__ == "__main__":
                 stats[src]["failed"] += 1
                 print(f"  FAILED: {src}/{f.name}  ({e})")
 
-    W = 110
+    W = 135
     print(f"\n{'=' * W}")
     print("ACCURACY SUMMARY")
     print(f"{'=' * W}")
 
     header = (
         f"{'Source':<12} {'Total':>6} {'OK':>6} {'NoGrid':>7} {'Fail':>5} {'NoGT':>5}  "
-        f"{'Correct':>7} {'%Corr':>7}  {'MeanCornerErr':>14} {'MaxCornerErr':>13} {'MeanIoU':>8}"
+        f"{'Correct':>7} {'%Corr':>7}  {'MeanCornerErr':>14} {'MaxCornerErr':>13} {'MeanIoU':>8} "
+        f"{'Time/Board':>12} {'Time/Cell':>11}"
     )
     print(header)
     print(f"{'-' * W}")
@@ -641,10 +600,16 @@ if __name__ == "__main__":
         max_ce = f"{np.mean(s['max_err']):>8.2f}px" if n_ce else "         —"
         mean_iou = f"{np.mean(s['ious']):>7.4f}" if s["ious"] else "       —"
 
+        avg_time_board = (s["total_time"] / s["successful"]) * 1000 if s["successful"] > 0 else 0
+        avg_time_cell = avg_time_board / 81 if avg_time_board > 0 else 0
+        t_board_str = f"{avg_time_board:.1f}ms" if avg_time_board else "—"
+        t_cell_str = f"{avg_time_cell:.2f}ms" if avg_time_cell else "—"
+
         print(
             f"{src:<12} {s['total']:>6} {s['successful']:>6} {s['no_grid']:>7} "
             f"{s['failed']:>5} {s['no_gt']:>5}  {correct:>7} {pct:>7}  "
-            f"{mean_ce:>14} {max_ce:>13} {mean_iou:>8}"
+            f"{mean_ce:>14} {max_ce:>13} {mean_iou:>8} "
+            f"{t_board_str:>12} {t_cell_str:>11}"
         )
 
     print(f"{'=' * W}")

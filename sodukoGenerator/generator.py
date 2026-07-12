@@ -239,7 +239,7 @@ def apply_photo_effects(
     return Image.fromarray(arr)
 
 
-def draw(grid, font, size=1024, lang="en"):
+def draw(grid, font, size=730, lang="en"):
     with cairo.ImageSurface(cairo.Format.RGB24, size, size) as surface:
         ctx = cairo.Context(surface)
         ctx.scale(size, size)
@@ -386,16 +386,14 @@ if __name__ == "__main__":
 
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-    gen_dir = os.path.join(project_root, "data", "raw", "sudoku", "source_3")
+    gen_dir = os.path.join(project_root, "data", "source_3")
     images_dir = os.path.join(gen_dir, "images")
-    manifests_dir = os.path.join(gen_dir, "manifests")
     labels_dir = os.path.join(gen_dir, "labels")
     os.makedirs(images_dir, exist_ok=True)
-    os.makedirs(manifests_dir, exist_ok=True)
     os.makedirs(labels_dir, exist_ok=True)
 
     jpg_path = os.path.join(images_dir, args.output) + "_{:04}.jpg"
-    dat_path = os.path.join(manifests_dir, args.output) + "_{:04}.dat"
+    dat_path = os.path.join(labels_dir, args.output) + "_{:04}.dat"
     json_path = os.path.join(labels_dir, args.output) + "_{:04}.json"
 
     fonts_by_lang = {}
@@ -479,6 +477,5 @@ if __name__ == "__main__":
     else:
         print(f"  Language: {args.lang}")
     print(f"Images saved to: {images_dir}")
-    print(f"Manifests saved to: {manifests_dir}")
-    print(f"Labels saved to: {labels_dir}")
+    print(f"Labels and dat files saved to: {labels_dir}")
     print("=" * 70)

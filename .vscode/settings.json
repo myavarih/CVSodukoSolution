@@ -1,0 +1,14 @@
+{
+  "cSpell.words": [
+    "binarize",
+    "ddepth",
+    "getexif",
+    "imread",
+    "imwrite",
+    "ious",
+    "linalg",
+    "MINMAX",
+    "Otsu",
+    "thresholding"
+  ]
+}
