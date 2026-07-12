@@ -679,7 +679,7 @@ results.
     \end{tabular}
 \end{table*}
 
-% ACTION REQUIRED: Run `python -m clean.phase1.main` from the project root
+% ACTION REQUIRED: Run `python -m phase1.main` from the project root
 % (inside clean/data/) and copy the ACCURACY SUMMARY table output here.
 % The columns map directly to OK/Correct/%Corr from the terminal output.
 
@@ -1077,19 +1077,19 @@ cd clean && python -m phase1.main
 cd clean && python -m phase1.make_npz
 
 # Phase 2: Train digit recognition model
-python -m clean.phase2.main
+python -m phase2.main
 
 # Phase 3: Solve a board file
-python -m clean.phase3.main path/to/board.txt
+python -m phase3.main path/to/board.txt
 
 # Phase 4: Full pipeline (image -> solved overlay)
-python -m clean.phase4.main path/to/sudoku.jpg -o solved.png
+python -m phase4.main path/to/sudoku.jpg -o solved.png
 
 # Streamlit UI
 streamlit run clean/phase4/streamlit_app.py
 
 # Export and benchmark
-python -m clean.phase4.benchmark --out-dir phase4_exports
+python -m phase4.benchmark --out-dir phase4_exports
 \end{lstlisting}
 
 \end{document}

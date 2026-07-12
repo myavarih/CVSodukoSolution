@@ -15,9 +15,9 @@ if __package__ in (None, ""):
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
 
-from clean.phase1.main import CORNER_LABELS, THRESH_MODE
-from clean.phase2.config import STAGE2_MODEL_PATH
-from clean.phase4.pipeline import PipelineResult, load_digit_model, run_pipeline
+from phase1.main import CORNER_LABELS, THRESH_MODE
+from phase2.config import STAGE2_MODEL_PATH
+from phase4.pipeline import PipelineResult, load_digit_model, run_pipeline
 
 # ── Page config ───────────────────────────────────────────────────────────────
 

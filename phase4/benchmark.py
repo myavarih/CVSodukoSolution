@@ -7,8 +7,8 @@ from pathlib import Path
 
 import torch
 
-from clean.phase2.config import STAGE2_MODEL_PATH
-from clean.phase4.export_utils import export_onnx, export_torchscript, load_combined_model
+from phase2.config import STAGE2_MODEL_PATH
+from phase4.export_utils import export_onnx, export_torchscript, load_combined_model
 
 WARMUP = 10
 ROUNDS = 200

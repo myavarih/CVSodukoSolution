@@ -11,7 +11,7 @@ if __package__ in (None, ""):
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
 
-from clean.phase2.config import (
+from phase2.config import (
     FT_DATASET_PATH,
     FT_RUN_DIR,
     KAGGLE_DATASET_PATH,
@@ -23,22 +23,22 @@ from clean.phase2.config import (
     STAGE2_MODEL_PATH,
     make_run_stamp,
 )
-from clean.phase2.data_utils import load_npz_dataset
-from clean.phase2.dataset_builder import build_dataset
-from clean.phase2.evaluation_utils import (
+from phase2.data_utils import load_npz_dataset
+from phase2.dataset_builder import build_dataset
+from phase2.evaluation_utils import (
     evaluate_finetuned_model,
     plot_history,
     set_plot_dir,
     show_wrong_predictions,
 )
-from clean.phase2.fine_tuning_utils import (
+from phase2.fine_tuning_utils import (
     build_ft_train_dataset,
     build_ft_val_dataset,
     compute_class_weights,
     load_finetune_dataset,
     compile_and_train,
 )
-from clean.phase2.model_builder import CombinedSudokuModel
+from phase2.model_builder import CombinedSudokuModel
 
 
 def main():

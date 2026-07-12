@@ -7,13 +7,13 @@ Phase 2 trains the digit model and saves the final weights to `.runtime/sudoku_r
 Phase 3 solves a 9x9 Sudoku board file:
 
 ```bash
-python -m clean.phase3.main path/to/board.txt
+python -m phase3.main path/to/board.txt
 ```
 
 Phase 4 runs the full pipeline and writes the solved overlay:
 
 ```bash
-python -m clean.phase4.main path/to/sudoku_image.jpg -o solved.png
+python -m phase4.main path/to/sudoku_image.jpg -o solved.png
 ```
 
 Streamlit UI:
@@ -25,7 +25,7 @@ streamlit run clean/phase4/streamlit_app.py
 TorchScript / ONNX export and benchmark:
 
 ```bash
-python -m clean.phase4.benchmark --out-dir phase4_exports
+python -m phase4.benchmark --out-dir phase4_exports
 ```
 
 Notes:

@@ -6,8 +6,8 @@ import onnx
 import torch
 from onnx.external_data_helper import load_external_data_for_model
 
-from clean.phase2.config import STAGE2_MODEL_PATH
-from clean.phase2.model_builder import CombinedSudokuModel, FeatureExtractor
+from phase2.config import STAGE2_MODEL_PATH
+from phase2.model_builder import CombinedSudokuModel, FeatureExtractor
 
 
 def load_combined_model(

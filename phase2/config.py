@@ -13,7 +13,7 @@ INPUT_SHAPE = (28, 28, 1)
 # Paths
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 LOCAL_RUNTIME_ROOT = PROJECT_ROOT / ".runtime"
-LOCAL_DATASET_ROOT = PROJECT_ROOT / "clean" / "phase1" / "npz"
+LOCAL_DATASET_ROOT = PROJECT_ROOT / "phase1" / "npz"
 PLOTS_ROOT = LOCAL_RUNTIME_ROOT / "sudoku_runs" / "plots"
 LOGS_ROOT = LOCAL_RUNTIME_ROOT / "sudoku_runs" / "logs"
 

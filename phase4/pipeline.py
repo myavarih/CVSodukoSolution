@@ -9,7 +9,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from clean.phase1.main import (
+from phase1.main import (
     CELL_SIZE,
     GRID_SIZE,
     THRESH_MODE,
@@ -19,9 +19,9 @@ from clean.phase1.main import (
     preprocess,
     straighten,
 )
-from clean.phase2.config import STAGE2_MODEL_PATH
-from clean.phase2.model_builder import CombinedSudokuModel, FeatureExtractor
-from clean.phase3.solver_utils import solve_sudoku
+from phase2.config import STAGE2_MODEL_PATH
+from phase2.model_builder import CombinedSudokuModel, FeatureExtractor
+from phase3.solver_utils import solve_sudoku
 
 # Fixed warp destination corners — matches straighten() exactly.
 OVERLAY_COLOR = (0, 100, 0)  # BGR — dark green; change here to restyle both overlays
