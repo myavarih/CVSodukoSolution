@@ -1,10 +1,3 @@
-#!/usr/bin/env python
-
-
-###########
-# Imports #
-###########
-
 import csv
 import os
 import torch
@@ -15,11 +8,6 @@ from torch.utils import data
 from torchvision import datasets
 
 from generator import base64ToPIL
-
-
-#############
-# Functions #
-#############
 
 
 def DoubleConvolution(in_channels, out_channels, kernel_size=3, padding=1):
@@ -37,11 +25,6 @@ def DoubleConvolution(in_channels, out_channels, kernel_size=3, padding=1):
 def FullConnection(in_channels, out_channels):
     """Generic full connection layer"""
     return nn.Sequential(nn.Linear(in_channels, out_channels), nn.ReLU(inplace=True))
-
-
-###########
-# Classes #
-###########
 
 
 class RozNet(nn.Module):
@@ -69,7 +52,7 @@ class RozNet(nn.Module):
         return x if self.training else self.soft(x)
 
     def forward(self, x):
-        # Features extraction
+
         x = self.C1(x)
         x = self.S1(x)
 
@@ -79,7 +62,6 @@ class RozNet(nn.Module):
         x = self.C3(x)
         x = self.S3(x)
 
-        # Classification
         x = torch.flatten(x, 1)
 
         x = self.F1(x)
@@ -98,7 +80,9 @@ class GaussianNoise(nn.Module):
         self.mean = mean
 
     def forward(self, x):
-        return torch.clamp(x + torch.randn(x.size()) * self.std + self.mean, min=0.0, max=1.0)
+        return torch.clamp(
+            x + torch.randn(x.size()) * self.std + self.mean, min=0.0, max=1.0
+        )
 
 
 class AQMNIST(data.Dataset):
@@ -120,7 +104,9 @@ class AQMNIST(data.Dataset):
         super().__init__()
 
         self.transform = transform
-        self.qmnist = datasets.QMNIST(root="resources/qmnist/", what=what, download=True)
+        self.qmnist = datasets.QMNIST(
+            root="resources/qmnist/", what=what, download=True
+        )
 
         self.printed = []
 
@@ -131,7 +117,9 @@ class AQMNIST(data.Dataset):
                 for row in reader:
                     self.printed.append((base64ToPIL(row[2]).convert("L"), int(row[1])))
 
-        self.printed = [x for i, x in enumerate(self.printed) if (i % 5 == 0) == (what == "test")]
+        self.printed = [
+            x for i, x in enumerate(self.printed) if (i % 5 == 0) == (what == "test")
+        ]
 
     def __len__(self):
         return len(self.qmnist) + len(self.printed) + len(self.qmnist) // 10
@@ -147,12 +135,8 @@ class AQMNIST(data.Dataset):
         return self.transform(inpt), targt
 
 
-########
-# Main #
-########
-
 if __name__ == "__main__":
-    # Imports
+
     import argparse
     import numpy as np
     import time
@@ -160,10 +144,12 @@ if __name__ == "__main__":
     from torch.optim import Adam, lr_scheduler
     from torchvision import transforms
 
-    # Arguments
     parser = argparse.ArgumentParser(description="Train model")
     parser.add_argument(
-        "-o", "--output", default="products/weights/roznet.pth", help="output weights file"
+        "-o",
+        "--output",
+        default="products/weights/roznet.pth",
+        help="output weights file",
     )
     parser.add_argument("-bsize", type=int, default=64, help="batch size")
     parser.add_argument("-epochs", type=int, default=15, help="number of epochs")
@@ -173,7 +159,6 @@ if __name__ == "__main__":
     parser.add_argument("-wdecay", type=float, default=0.0, help="weight decay")
     args = parser.parse_args()
 
-    # Model
     model = RozNet()
 
     criterion = nn.CrossEntropyLoss()
@@ -184,7 +169,6 @@ if __name__ == "__main__":
         model = model.cuda()
         criterion = criterion.cuda()
 
-    # Training set
     norm = transforms.ToTensor()
 
     transform = transforms.Compose(
@@ -202,7 +186,6 @@ if __name__ == "__main__":
     validset = AQMNIST(transform=norm, what="test")
     validloader = data.DataLoader(validset, batch_size=args.bsize, shuffle=True)
 
-    # Training
     for epoch in range(args.epochs):
         print("-" * 10)
         print("Epoch {}, lr = {}".format(epoch, scheduler.get_last_lr()[0]))
@@ -255,6 +238,5 @@ if __name__ == "__main__":
 
         scheduler.step()
 
-    # Save
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
     torch.save(model.state_dict(), args.output)

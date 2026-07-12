@@ -1,16 +1,4 @@
-#!/usr/bin/env python
-
-
-###########
-# Imports #
-###########
-
 import numpy as np
-
-
-###########
-# Classes #
-###########
 
 
 class Sudoku:
@@ -50,7 +38,6 @@ class Sudoku:
             print(self.counter[key])
             raise ValueError("Invalid value {} for cell {}".format(value, key))
 
-        # Update rows counters
         for i in range(self.d):
             row = self.counter[key[:i] + (slice(self.N),) + key[i + 1 :]]
 
@@ -58,10 +45,8 @@ class Sudoku:
             if value != 0:
                 row[:, value] += 1
 
-            ## Number of options
             row[:, 0] = np.sum(row[:, :] == 0, axis=1)
 
-        # Update block counters
         temp = np.array(key)
         temp -= temp % self.n
         block = self.counter[tuple([slice(i, j) for i, j in zip(temp, temp + self.n)])]
@@ -70,15 +55,12 @@ class Sudoku:
         if value != 0:
             block[..., value] += 1
 
-        ## Number of options
         block[..., 0] = np.sum(block == 0, axis=self.d)
 
-        # Update cell
         self.counter[key][self[key]] = 0
         if value != 0:
             self.counter[key][value] = 0
 
-        ## Number of options
         self.counter[key][0] = np.sum(self.counter[key] == 0)
 
         self.grid[key] = value
@@ -102,14 +84,13 @@ class Sudoku:
 
         while True:
             if not backprop:
-                # If current grid is a solution
+
                 if np.all(self.grid != 0):
                     yield self.grid.copy()
-                # If current grid is not impossible
+
                 elif np.all(self.counter[..., 0] != 0):
                     noptions = self.counter[..., 0] + (self.grid != 0) * self.N
 
-                    ## Choose guessed cell
                     key = np.unravel_index(np.argmin(noptions), self.grid.shape)
 
                     if shuffle:
@@ -120,11 +101,9 @@ class Sudoku:
             else:
                 backprop = False
 
-            # If currently guessing
             if guesses:
                 key, options = guesses.pop()
 
-                ## If there is still value options
                 if options:
                     self[key] = options.pop()
                     guesses.append((key, options))
@@ -139,7 +118,6 @@ class Sudoku:
 
         subgrid = Sudoku(n=self.n, d=self.d)
 
-        # Order according to number of value options
         noptions = self.counter[..., 0]
 
         if shuffle:
@@ -148,7 +126,6 @@ class Sudoku:
         else:
             keys = np.argsort(-noptions.ravel())
 
-        # Empty cells
         for key in zip(*np.unravel_index(keys, self.grid.shape)):
             if self.empty(key):
                 continue
@@ -157,11 +134,9 @@ class Sudoku:
                 np.copyto(subgrid.grid, self.grid)
                 np.copyto(subgrid.counter, self.counter)
 
-                ## Empty cell & add value exception
                 subgrid[key] = 0
                 subgrid.counter[key][self[key]] = 1
 
-                ## If there exists other solutions
                 for _ in subgrid.solve():
                     break
                 else:
@@ -172,16 +147,11 @@ class Sudoku:
         return self.grid.copy()
 
 
-########
-# Main #
-########
-
 if __name__ == "__main__":
-    # Imports
+
     import argparse
     import sys
 
-    # Parser
     parser = argparse.ArgumentParser(description="Sudoku Solver")
     parser.add_argument("-f", "--file", default=None)
     parser.add_argument("-s", "--sep", default=" ")
@@ -193,13 +163,11 @@ if __name__ == "__main__":
     if args.output is not None:
         sys.stdout = open(args.output, "w")
 
-    # Load
     if args.file is None:
         sudoku = Sudoku(n=3, d=2)
     else:
         sudoku = Sudoku(grid=np.loadtxt(args.file, dtype=int, delimiter=args.sep))
 
-    # Solutions
     for solution in sudoku.solve():
         np.savetxt(
             sys.stdout,

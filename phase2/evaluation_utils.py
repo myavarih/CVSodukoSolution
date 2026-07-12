@@ -73,7 +73,9 @@ def evaluate_dual_branch_model(model, test_ds, y_test, device=None):
 
     fig, axes = plt.subplots(1, 3, figsize=(20, 6))
     for ax, preds, title in zip(
-        axes, [pred1, pred2, pred_ens], ["Model 1 Head", "Model 2 Head", "Ensemble (avg)"]
+        axes,
+        [pred1, pred2, pred_ens],
+        ["Model 1 Head", "Model 2 Head", "Ensemble (avg)"],
     ):
         cm = confusion_matrix(y_test, preds)
         sns.heatmap(
@@ -164,7 +166,9 @@ def show_wrong_predictions(x_ft_test, y_ft_test, y_pred):
     for ax in axes[n:]:
         ax.axis("off")
     plt.suptitle(
-        f"Wrong Predictions ({len(wrong_idx)} total) - True:T Predicted:P", fontsize=12, y=1.01
+        f"Wrong Predictions ({len(wrong_idx)} total) - True:T Predicted:P",
+        fontsize=12,
+        y=1.01,
     )
     plt.tight_layout()
     _savefig("stage2_wrong_predictions.png")

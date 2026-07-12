@@ -6,9 +6,6 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
-
-# ── Paths ─────────────────────────────────────────────────────────────────────
-
 BASE = Path("./clean/data")
 CELLS_OUT = Path("./phase1/cropped_cells")
 DEBUG_OUT = Path("./phase1/debug")
@@ -17,30 +14,25 @@ CELLS_OUT.mkdir(parents=True, exist_ok=True)
 DEBUG_OUT.mkdir(parents=True, exist_ok=True)
 
 
-# ── Constants ─────────────────────────────────────────────────────────────────
-
 SOURCES = ["source_1", "source_2", "source_3"]
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".tif"}
 
-GRID_SIZE = 252  # 28 * 9 — each cell comes out exactly 28×28px
-CELL_SIZE = GRID_SIZE // 9  # 28px per cell
-IOU_THRESHOLD = 0.96  # minimum IoU to count as correct detection (source_2)
-THRESH_MODE = "simple_invert"  # "adaptive" or "simple_invert"
+GRID_SIZE = 252
+CELL_SIZE = GRID_SIZE // 9
+IOU_THRESHOLD = 0.96
+THRESH_MODE = "simple_invert"
 
-# Visualization
-PANEL_SIZE = 300  # each debug panel is scaled to this width/height
+
+PANEL_SIZE = 300
 FONT = cv2.FONT_HERSHEY_SIMPLEX
-DOT_RADIUS = 10  # detected corner dot size
-DOT_RADIUS_GT = 8  # ground truth corner marker size
-LINE_WIDTH = 3  # corner outline thickness
-
-# Corner colors  (BGR)
-CLR_DETECTED = (255, 80, 80)  # blue  — detected corners
-CLR_GT = (0, 220, 220)  # yellow — ground truth corners
-CLR_ERROR = (0, 0, 255)  # red   — error line between detected and GT
+DOT_RADIUS = 10
+DOT_RADIUS_GT = 8
+LINE_WIDTH = 3
 
 
-# ── Image loading & preprocessing ─────────────────────────────────────────────
+CLR_DETECTED = (255, 80, 80)
+CLR_GT = (0, 220, 220)
+CLR_ERROR = (0, 0, 255)
 
 
 def load(path: str) -> np.ndarray:
@@ -63,14 +55,11 @@ def preprocess(img: np.ndarray, morph_size: int = 11) -> np.ndarray:
 
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (morph_size, morph_size))
     background = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, kernel)
-    background = np.where(background == 0, 1, background)  # avoid division by zero
+    background = np.where(background == 0, 1, background)
 
     normalized = (np.uint16(gray) * 256) / np.uint16(background)
-    result = cv2.normalize(normalized, None, 0, 255, cv2.NORM_MINMAX)  # type: ignore
-    return np.uint8(result)  # type: ignore
-
-
-# ── Grid detection ─────────────────────────────────────────────────────────────
+    result = cv2.normalize(normalized, None, 0, 255, cv2.NORM_MINMAX)
+    return np.uint8(result)
 
 
 def detect_grid(preprocessed: np.ndarray) -> np.ndarray | None:
@@ -97,7 +86,6 @@ def detect_grid(preprocessed: np.ndarray) -> np.ndarray | None:
 
     contours, _ = cv2.findContours(thresh, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
 
-    # Start threshold at 25% of image area — anything smaller isn't the grid
     min_area = preprocessed.size / 4
     grid = None
 
@@ -105,12 +93,9 @@ def detect_grid(preprocessed: np.ndarray) -> np.ndarray | None:
         area = cv2.contourArea(cnt)
         if area > min_area:
             grid = cnt
-            min_area = area  # keep updating so we always end up with the largest
+            min_area = area
 
     return grid
-
-
-# ── Grid straightening ─────────────────────────────────────────────────────────
 
 
 def order_corners(pts: np.ndarray) -> np.ndarray:
@@ -127,10 +112,10 @@ def order_corners(pts: np.ndarray) -> np.ndarray:
     d = np.diff(pts, axis=1).flatten()
     return np.array(
         [
-            pts[np.argmin(s)],  # top-left
-            pts[np.argmin(d)],  # top-right
-            pts[np.argmax(s)],  # bottom-right
-            pts[np.argmax(d)],  # bottom-left
+            pts[np.argmin(s)],
+            pts[np.argmin(d)],
+            pts[np.argmax(s)],
+            pts[np.argmax(d)],
         ],
         dtype=np.float32,
     )
@@ -155,7 +140,6 @@ def straighten(img: np.ndarray, grid: np.ndarray) -> tuple[np.ndarray, np.ndarra
     peri = cv2.arcLength(grid, True)
     approx = cv2.approxPolyDP(hull, 0.02 * peri, True)
 
-    # Fallback: if we didn't get exactly 4 corners, use the minimum bounding rectangle
     if len(approx) != 4:
         rect = cv2.minAreaRect(hull)
         approx = np.array([cv2.boxPoints(rect)], dtype=np.float32)
@@ -193,7 +177,9 @@ def binarize_warped(
     segments longer than 23 pixels so cell crops are less contaminated by
     grid artifacts.
     """
-    gray = cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY) if warped.ndim == 3 else warped.copy()
+    gray = (
+        cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY) if warped.ndim == 3 else warped.copy()
+    )
 
     if mode == "adaptive":
         thresh = cv2.adaptiveThreshold(
@@ -215,11 +201,11 @@ def binarize_warped(
     else:
         raise ValueError(f"Unknown threshold mode: {mode}")
 
-    # Remove isolated specks first.
     open_3_circle_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
-    cleaned = cv2.morphologyEx(thresh, cv2.MORPH_OPEN, open_3_circle_kernel, iterations=1)
+    cleaned = cv2.morphologyEx(
+        thresh, cv2.MORPH_OPEN, open_3_circle_kernel, iterations=1
+    )
 
-    # Extract larger connected horizontal/diagonal structures and remove them.
     open_1x16_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (16, 1))
     open_16x1_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (1, 16))
 
@@ -229,12 +215,10 @@ def binarize_warped(
     cleaned = cv2.subtract(cleaned, feature_1x16)
     cleaned = cv2.subtract(cleaned, feature_16x1)
 
-    # Reconnect slightly broken strokes after removing the large structures.
-    cleaned = cv2.morphologyEx(cleaned, cv2.MORPH_OPEN, open_3_circle_kernel, iterations=1)
+    cleaned = cv2.morphologyEx(
+        cleaned, cv2.MORPH_OPEN, open_3_circle_kernel, iterations=1
+    )
     return thresh, cleaned
-
-
-# ── Cell extraction ────────────────────────────────────────────────────────────
 
 
 def save_cells(grid_img: np.ndarray, out_dir: Path) -> None:
@@ -252,8 +236,6 @@ def save_cells(grid_img: np.ndarray, out_dir: Path) -> None:
             ]
             cv2.imwrite(str(out_dir / f"row{r}_col{c}.jpg"), cell)
 
-
-# ── Visualization ──────────────────────────────────────────────────────────────
 
 CORNER_LABELS = ["TL", "TR", "BR", "BL"]
 
@@ -274,8 +256,10 @@ def _draw_corner(canvas, pt, label, color, dot_r=DOT_RADIUS):
     """Draw a filled dot and label for a single corner point."""
     x, y = int(pt[0]), int(pt[1])
     cv2.circle(canvas, (x, y), dot_r, color, -1)
-    cv2.circle(canvas, (x, y), dot_r, (255, 255, 255), 1)  # white outline for contrast
-    cv2.putText(canvas, label, (x + dot_r + 3, y - dot_r), FONT, 0.55, color, 2, cv2.LINE_AA)
+    cv2.circle(canvas, (x, y), dot_r, (255, 255, 255), 1)
+    cv2.putText(
+        canvas, label, (x + dot_r + 3, y - dot_r), FONT, 0.55, color, 2, cv2.LINE_AA
+    )
 
 
 def draw_corners_panel(
@@ -295,21 +279,23 @@ def draw_corners_panel(
     """
     panel = _to_bgr(_scale_to_panel(img))
 
-    # Draw error lines and GT markers first so detected dots render on top
     if gt is not None:
         for i, (det, gt_pt) in enumerate(zip(corners, gt)):
             dx, dy = int(det[0] * scale), int(det[1] * scale)
             gx, gy = int(gt_pt[0] * scale), int(gt_pt[1] * scale)
             err_px = np.linalg.norm(det - gt_pt)
 
-            # Red line from detected → GT
             cv2.line(panel, (dx, dy), (gx, gy), CLR_ERROR, 2, cv2.LINE_AA)
 
-            # GT marker: hollow square
             half = DOT_RADIUS_GT
-            cv2.rectangle(panel, (gx - half, gy - half), (gx + half, gy + half), CLR_GT, LINE_WIDTH)
+            cv2.rectangle(
+                panel,
+                (gx - half, gy - half),
+                (gx + half, gy + half),
+                CLR_GT,
+                LINE_WIDTH,
+            )
 
-            # Error value next to GT marker
             cv2.putText(
                 panel,
                 f"{err_px:.1f}px",
@@ -321,9 +307,10 @@ def draw_corners_panel(
                 cv2.LINE_AA,
             )
 
-    # Detected corners on top
     for i, pt in enumerate(corners):
-        _draw_corner(panel, (pt[0] * scale, pt[1] * scale), CORNER_LABELS[i], CLR_DETECTED)
+        _draw_corner(
+            panel, (pt[0] * scale, pt[1] * scale), CORNER_LABELS[i], CLR_DETECTED
+        )
 
     return panel
 
@@ -347,7 +334,6 @@ def save_debug_image(
     h, w = img.shape[:2]
     scale = PANEL_SIZE / max(h, w)
 
-    # ── panels ────────────────────────────────────────────────────────────────
     contour_overlay = _to_bgr(img).copy()
     cv2.drawContours(contour_overlay, [grid], -1, (0, 255, 0), 2)
 
@@ -358,7 +344,14 @@ def save_debug_image(
     panel_thresh = _to_bgr(warped_thresh)
     panel_clean = _to_bgr(warped_clean)
 
-    panels = [panel_orig, panel_proc, panel_contours, panel_corner, panel_thresh, panel_clean]
+    panels = [
+        panel_orig,
+        panel_proc,
+        panel_contours,
+        panel_corner,
+        panel_thresh,
+        panel_clean,
+    ]
     titles = [
         "Original",
         "Preprocessed",
@@ -368,14 +361,12 @@ def save_debug_image(
         "Morph Cleaned",
     ]
 
-    # Pad all panels to the same height before stacking horizontally
     max_h = max(p.shape[0] for p in panels)
     padded = []
     for p in panels:
         diff = max_h - p.shape[0]
         padded.append(np.pad(p, ((0, diff), (0, 0), (0, 0)), constant_values=30))
 
-    # ── title bar ─────────────────────────────────────────────────────────────
     total_w = sum(p.shape[1] for p in padded)
     title_h = 28
     title_bar = np.full((title_h, total_w, 3), 30, dtype=np.uint8)
@@ -384,10 +375,11 @@ def save_debug_image(
     for title, panel in zip(titles, padded):
         (tw, _), _ = cv2.getTextSize(title, FONT, 0.5, 1)
         x = cx + (panel.shape[1] - tw) // 2
-        cv2.putText(title_bar, title, (x, 20), FONT, 0.5, (220, 220, 220), 1, cv2.LINE_AA)
+        cv2.putText(
+            title_bar, title, (x, 20), FONT, 0.5, (220, 220, 220), 1, cv2.LINE_AA
+        )
         cx += panel.shape[1]
 
-    # ── legend ────────────────────────────────────────────────────────────────
     legend_h = 22
     legend = np.full((legend_h, total_w, 3), 20, dtype=np.uint8)
     cv2.circle(legend, (12, 11), 6, CLR_DETECTED, -1)
@@ -401,9 +393,6 @@ def save_debug_image(
     cv2.imwrite(str(DEBUG_OUT / f"{src}_{stem}_debug.jpg"), strip)
 
 
-# ── Ground truth loading ───────────────────────────────────────────────────────
-
-
 def load_ground_truth(base: Path) -> dict:
     """
     Load corner/bounding-box annotations for all three sources into a single
@@ -415,7 +404,6 @@ def load_ground_truth(base: Path) -> dict:
     """
     gt = {}
 
-    # source_1: corner coordinates CSV
     csv_path = base / "source_1" / "labels" / "outlines_sorted.csv"
     if csv_path.exists():
         with open(csv_path) as f:
@@ -431,7 +419,6 @@ def load_ground_truth(base: Path) -> dict:
                     dtype=np.float32,
                 )
 
-    # source_2: bounding box CSV (multiple boxes per image possible)
     csv_path = base / "source_2" / "labels" / "annotations.csv"
     if csv_path.exists():
         with open(csv_path) as f:
@@ -447,7 +434,6 @@ def load_ground_truth(base: Path) -> dict:
                 )
                 gt.setdefault(("source_2", row["filename"]), []).append(bbox)
 
-    # source_3: per-image JSON files with named corner keys
     labels_dir = base / "source_3" / "labels"
     if labels_dir.exists():
         for jf in sorted(labels_dir.iterdir()):
@@ -466,9 +452,6 @@ def load_ground_truth(base: Path) -> dict:
             )
 
     return gt
-
-
-# ── Evaluation metrics ─────────────────────────────────────────────────────────
 
 
 def polygon_iou(poly1: np.ndarray, poly2: np.ndarray) -> float:
@@ -522,7 +505,7 @@ def evaluate(
         thresh_px = max(orig_h, orig_w) / 100
         return mean_err < thresh_px, mean_err, max_err, iou
 
-    else:  # source_2 — bounding box only
+    else:
         detected_bbox = np.array(
             [
                 corners[:, 0].min(),
@@ -535,8 +518,6 @@ def evaluate(
         best_iou = max(bbox_iou(detected_bbox, b) for b in gt_entry)
         return best_iou >= IOU_THRESHOLD, None, None, best_iou
 
-
-# ── Main loop ──────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     gt_lookup = load_ground_truth(BASE)
@@ -568,11 +549,9 @@ if __name__ == "__main__":
             stats[src]["total"] += 1
             gt_entry = gt_lookup.get((src, f.name))
 
-            # Load image and capture size
             img = load(str(f))
             orig_h, orig_w = img.shape[:2]
 
-            # Preprocess and detect grid contour
             proc = preprocess(img)
             grid = detect_grid(proc)
 
@@ -582,11 +561,9 @@ if __name__ == "__main__":
                 continue
 
             try:
-                # Warp detected grid to a flat GRID_SIZE × GRID_SIZE square
 
                 warped, corners = straighten(img, grid)
 
-                # Fix orientation after warp
                 orientation = Image.open(str(f)).getexif().get(274)
                 if orientation == 6:
                     warped = cv2.rotate(warped, cv2.ROTATE_90_COUNTERCLOCKWISE)
@@ -597,11 +574,18 @@ if __name__ == "__main__":
 
                 warped_thresh, warped_clean = binarize_warped(warped, mode=THRESH_MODE)
 
-                # GT corners for sources with polygon GT (source_2 uses bbox so skip corner panel GT)
                 gt_corners = gt_entry if src in ("source_1", "source_3") else None
 
                 save_debug_image(
-                    src, f.stem, img, proc, grid, corners, gt_corners, warped_thresh, warped_clean
+                    src,
+                    f.stem,
+                    img,
+                    proc,
+                    grid,
+                    corners,
+                    gt_corners,
+                    warped_thresh,
+                    warped_clean,
                 )
 
                 if gt_entry is not None:
@@ -620,7 +604,7 @@ if __name__ == "__main__":
                         stats[src]["correct"] += 1
                         save_cells(warped_clean, CELLS_OUT / src / f.stem)
                 else:
-                    # No ground truth — save cells anyway, skip accuracy tracking
+
                     stats[src]["no_gt"] += 1
                     save_cells(warped_clean, CELLS_OUT / src / f.stem)
 
@@ -629,8 +613,6 @@ if __name__ == "__main__":
             except Exception as e:
                 stats[src]["failed"] += 1
                 print(f"  FAILED: {src}/{f.name}  ({e})")
-
-    # ── Accuracy summary ───────────────────────────────────────────────────────
 
     W = 110
     print(f"\n{'=' * W}")

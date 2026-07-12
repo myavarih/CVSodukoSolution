@@ -5,7 +5,6 @@ from typing import Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-
 Board = np.ndarray
 
 
@@ -40,7 +39,7 @@ def find_empty_cell(board: Board) -> Optional[Tuple[int, int]]:
     empty = np.argwhere(board == 0)
     if empty.size == 0:
         return None
-    return tuple(empty[0])  # type: ignore[return-value]
+    return tuple(empty[0])
 
 
 def candidate_values(board: Board, row: int, col: int) -> List[int]:
@@ -50,7 +49,9 @@ def candidate_values(board: Board, row: int, col: int) -> List[int]:
         set(board[row, :])
         | set(board[:, col])
         | set(
-            board[(row // 3) * 3 : (row // 3) * 3 + 3, (col // 3) * 3 : (col // 3) * 3 + 3].ravel()
+            board[
+                (row // 3) * 3 : (row // 3) * 3 + 3, (col // 3) * 3 : (col // 3) * 3 + 3
+            ].ravel()
         )
     )
     return [value for value in range(1, 10) if value not in used]
@@ -102,5 +103,7 @@ def solve_sudoku(board: Sequence[Sequence[int]] | np.ndarray) -> np.ndarray:
     return grid.copy()
 
 
-def solve_multiple(boards: Iterable[Sequence[Sequence[int]] | np.ndarray]) -> List[np.ndarray]:
+def solve_multiple(
+    boards: Iterable[Sequence[Sequence[int]] | np.ndarray],
+) -> List[np.ndarray]:
     return [solve_sudoku(board) for board in boards]

@@ -1,7 +1,3 @@
-# data/chars74k_loader.py
-# Loads the Chars74K Sudoku dataset.
-# Downloads it automatically via kagglehub if the local path doesn't exist.
-
 import cv2
 import os
 import numpy as np
@@ -41,7 +37,7 @@ def load_chars74k(path: str = CHARS74K_PATH):
             print(f"  Warning: split folder not found: {split_path}")
             continue
 
-        for digit in range(1, 10):  # exclude 0
+        for digit in range(1, 10):
             digit_path = os.path.join(split_path, str(digit))
 
             if not os.path.exists(digit_path):
@@ -67,7 +63,6 @@ def load_chars74k(path: str = CHARS74K_PATH):
     return images, labels
 
 
-# ── Quick sanity-check plot (only when run directly) ─────────────────────────
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
 

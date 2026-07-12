@@ -1,7 +1,3 @@
-# clean/phase2/kaggle_datasets_loader.py
-# Loads all 5 Kaggle datasets for Phase 2 / Stage 1 training.
-# Supports loading from a cached .npz file to avoid re-downloading.
-
 import cv2
 import os
 import numpy as np
@@ -110,8 +106,12 @@ def load_all_kaggle_datasets(npz_path: str = KAGGLE_RAW_NPZ_PATH):
             combined_images = data["images"]
             combined_labels = data["labels"]
         else:
-            combined_images = np.concatenate([data["X_train"], data["X_val"], data["X_test"]], axis=0)
-            combined_labels = np.concatenate([data["y_train"], data["y_val"], data["y_test"]], axis=0)
+            combined_images = np.concatenate(
+                [data["X_train"], data["X_val"], data["X_test"]], axis=0
+            )
+            combined_labels = np.concatenate(
+                [data["y_train"], data["y_val"], data["y_test"]], axis=0
+            )
             if combined_images.ndim == 4:
                 combined_images = combined_images.squeeze(-1)
     else:
@@ -123,15 +123,17 @@ def load_all_kaggle_datasets(npz_path: str = KAGGLE_RAW_NPZ_PATH):
     for cls, cnt in zip(unique, counts):
         print(f"  class {cls}: {cnt:,}")
 
-    # Ensure all images are white-on-black by checking corner brightness
-    corners_mean = (combined_images[:, 0, 0] + combined_images[:, 0, -1] + 
-                    combined_images[:, -1, 0] + combined_images[:, -1, -1]) / 4.0
+    corners_mean = (
+        combined_images[:, 0, 0]
+        + combined_images[:, 0, -1]
+        + combined_images[:, -1, 0]
+        + combined_images[:, -1, -1]
+    ) / 4.0
     mask = corners_mean > 0.5
     combined_images[mask] = 1.0 - combined_images[mask]
     return combined_images, combined_labels
 
 
-# ── Quick sanity-check plot (only when run directly) ─────────────────────────
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
 

@@ -16,10 +16,18 @@ def _load_board(path: Path) -> np.ndarray:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Solve a 9x9 Sudoku grid with backtracking")
-    parser.add_argument("input", type=Path, help="Path to a .txt, .csv, or .npy board file")
+    parser = argparse.ArgumentParser(
+        description="Solve a 9x9 Sudoku grid with backtracking"
+    )
     parser.add_argument(
-        "-o", "--output", type=Path, default=None, help="Optional output path for the solved grid"
+        "input", type=Path, help="Path to a .txt, .csv, or .npy board file"
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=None,
+        help="Optional output path for the solved grid",
     )
     args = parser.parse_args()
 

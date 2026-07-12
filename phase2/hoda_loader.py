@@ -1,16 +1,3 @@
-# hoda_loader.py
-# Loads the Hoda dataset -- the standard handwritten Farsi digit dataset
-# (Khosravi & Kabir, 2005-2007) -- for use alongside the Kaggle sources.
-#
-# The dataset's official distribution format is a pair of custom binary
-# ".cdb" files (not the D.J. Bernstein "cdb" format). Rather than
-# re-implementing that binary parser from scratch, this loader fetches the
-# reference reader (amir-saniyan/HodaDatasetReader on GitHub), which also
-# bundles the dataset's .cdb files directly in the repo, and calls its
-# `read_hoda_cdb` function. This mirrors how kaggle_datasets_loader.py
-# fetches its sources at runtime via kagglehub instead of hand-parsing
-# vendor formats.
-
 import os
 import subprocess
 import sys
@@ -37,7 +24,9 @@ def _ensure_repo(cache_dir: str) -> str:
     repo_dir = os.path.join(cache_dir, "HodaDatasetReader")
 
     if not os.path.exists(repo_dir):
-        print(f"Hoda dataset not found at '{repo_dir}', cloning reference reader + data …")
+        print(
+            f"Hoda dataset not found at '{repo_dir}', cloning reference reader + data …"
+        )
         os.makedirs(cache_dir, exist_ok=True)
         try:
             subprocess.run(
@@ -76,7 +65,7 @@ def load_hoda(cache_dir: str = None, size: int = 28):
     cache_dir = str(cache_dir or HODA_CACHE_DIR)
     digitdb_dir = _ensure_repo(cache_dir)
 
-    from HodaDatasetReader import read_hoda_cdb  # provided by the cloned repo
+    from HodaDatasetReader import read_hoda_cdb
 
     all_images = []
     all_labels = []
@@ -107,7 +96,6 @@ def load_hoda(cache_dir: str = None, size: int = 28):
     return images, labels
 
 
-# ── Quick sanity-check plot (only when run directly) ─────────────────────────
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
 

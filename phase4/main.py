@@ -14,7 +14,9 @@ def main() -> None:
         description="Run the full Sudoku pipeline and overlay the solution on the source image"
     )
     parser.add_argument("image", type=Path, help="Input Sudoku image")
-    parser.add_argument("-m", "--model", type=Path, default=None, help="Optional digit model path")
+    parser.add_argument(
+        "-m", "--model", type=Path, default=None, help="Optional digit model path"
+    )
     parser.add_argument(
         "-o",
         "--output",
@@ -38,7 +40,9 @@ def main() -> None:
     print(result.solved)
     if args.board_output is not None:
         if args.board_output.suffix.lower() == ".npy":
-            np.save(args.board_output, {"predicted": result.board, "solved": result.solved})
+            np.save(
+                args.board_output, {"predicted": result.board, "solved": result.solved}
+            )
         else:
             with open(args.board_output, "w", encoding="utf-8") as f:
                 f.write("Predicted board:\n")

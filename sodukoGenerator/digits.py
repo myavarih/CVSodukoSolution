@@ -1,21 +1,9 @@
-#!/usr/bin/env python
-
-
-###########
-# Imports #
-###########
-
 import cv2
 import numpy as np
 import scipy.interpolate as spi
 import torch
 
 from torchvision import transforms
-
-
-#############
-# Functions #
-#############
 
 
 def load(imagepath, maxsize=500):
@@ -58,12 +46,12 @@ def preprocess(img, dsize=11):
             preprocessed gray scale image
     """
 
-    # Convert to gray scale
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-    # Normalize brightness
     close = cv2.morphologyEx(
-        gray, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dsize, dsize))
+        gray,
+        cv2.MORPH_CLOSE,
+        cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dsize, dsize)),
     )
 
     div = (np.uint16(gray) * 256) / np.uint16(close)
@@ -87,13 +75,14 @@ def detect(img):
             Returns (None, None, None, None) if no grid is found.
     """
 
-    # Detect grid countour
     _, thresh = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-    thresh = cv2.dilate(thresh, cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3)), iterations=2)
+    thresh = cv2.dilate(
+        thresh, cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3)), iterations=2
+    )
     cnts, _ = cv2.findContours(thresh, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
 
     grid = None
-    area = np.array(img.shape).prod() / 4  # at least a 4th of the image
+    area = np.array(img.shape).prod() / 4
 
     for cnt in cnts:
         temp = cv2.contourArea(cnt)
@@ -104,16 +93,13 @@ def detect(img):
     if grid is None:
         return None, None, None, None
 
-    # Convex hull: bridges inward gaps from faint lines or shadows
     hull = cv2.convexHull(grid)
 
-    # Isolate grid
     mask = np.zeros(img.shape, dtype=np.uint8)
     cv2.drawContours(mask, [hull], 0, 255, -1)
     img = img.copy()
     img[mask == 0] = 255
 
-    # Rotate
     center, _, angle = cv2.minAreaRect(hull)
 
     if angle < -45.0:
@@ -145,13 +131,13 @@ def lines(img, ksize=3, w=2, h=5):
             vertical edge mask
     """
 
-    # Vertical edge detection
     img = cv2.Sobel(img, cv2.CV_8U, 1, 0, ksize=ksize)
     _, img = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
 
-    img = cv2.dilate(img, cv2.getStructuringElement(cv2.MORPH_RECT, (w, h)), iterations=1)
+    img = cv2.dilate(
+        img, cv2.getStructuringElement(cv2.MORPH_RECT, (w, h)), iterations=1
+    )
 
-    # Connected component analysis
     criteria = min(img.shape)
 
     cnts, _ = cv2.findContours(img, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -163,13 +149,14 @@ def lines(img, ksize=3, w=2, h=5):
             (x, y), _, _ = cv2.minAreaRect(cnt)
             lines.append((x, cnt))
 
-    # Sorting from left to right
     lines.sort(key=lambda x: x[0])
 
     for _, cnt in lines:
         mask = np.zeros(img.shape, dtype=np.uint8)
         cv2.drawContours(mask, [cnt], 0, 255, -1)
-        mask = cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_RECT, (1, h)), iterations=2)
+        mask = cv2.dilate(
+            mask, cv2.getStructuringElement(cv2.MORPH_RECT, (1, h)), iterations=2
+        )
         yield mask
 
 
@@ -191,7 +178,6 @@ def straighten(img, n=9, px=50):
             straightened grid image
     """
 
-    # Intersections
     intersections = []
     anchors = []
 
@@ -214,11 +200,12 @@ def straighten(img, n=9, px=50):
     intersections = np.array(intersections)
     anchors = np.array(anchors)
 
-    # Interpolation
     mapping = spi.griddata(
         anchors,
         intersections,
-        np.array(np.meshgrid(np.arange(0, n * px + 1), np.arange(0, n * px + 1))).T.reshape(-1, 2),
+        np.array(
+            np.meshgrid(np.arange(0, n * px + 1), np.arange(0, n * px + 1))
+        ).T.reshape(-1, 2),
         method="cubic",
     ).astype("float32")
 
@@ -249,7 +236,6 @@ def split(img, nrows=9, ncols=9, padding=(3, 3), reshape=None):
             cell image
     """
 
-    # Split
     width = img.shape[1] // nrows
     height = img.shape[0] // ncols
 
@@ -303,17 +289,12 @@ def digits(img, model):
     return dgts
 
 
-########
-# Main #
-########
-
 if __name__ == "__main__":
-    # Imports
+
     import sys
 
     from model import RozNet
 
-    # Model
     model = RozNet()
 
     if torch.cuda.is_available():
@@ -322,9 +303,10 @@ if __name__ == "__main__":
         device = torch.device("cpu")
 
     model = model.to(device)
-    model.load_state_dict(torch.load("products/weights/roznet.pth", map_location=device))
+    model.load_state_dict(
+        torch.load("products/weights/roznet.pth", map_location=device)
+    )
 
-    # Process
     verbose = False
 
     for imgname in sys.argv[1:]:
@@ -356,7 +338,6 @@ if __name__ == "__main__":
             cv2.imshow("3 - Straightened", img)
             cv2.waitKey()
 
-        # Digits
         dgts = digits(img, model)
         np.savetxt(sys.stdout, dgts, fmt="%d", delimiter=" ")
 

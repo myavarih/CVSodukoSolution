@@ -1,5 +1,3 @@
-# image_ops.py - pure NumPy/OpenCV image helpers.
-
 import cv2
 import numpy as np
 

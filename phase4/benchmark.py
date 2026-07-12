@@ -12,7 +12,7 @@ from phase4.export_utils import export_onnx, export_torchscript, load_combined_m
 
 WARMUP = 10
 ROUNDS = 200
-BATCH = 81  # one full Sudoku grid worth of cells
+BATCH = 81
 
 
 def _total_size_mb(path: Path) -> float:
@@ -35,12 +35,17 @@ def _time_model(fn, warmup: int = WARMUP, rounds: int = ROUNDS) -> float:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Export and benchmark the phase 2 model")
+    parser = argparse.ArgumentParser(
+        description="Export and benchmark the phase 2 model"
+    )
     parser.add_argument(
         "--model", type=Path, default=Path(STAGE2_MODEL_PATH), help="PyTorch state dict"
     )
     parser.add_argument(
-        "--out-dir", type=Path, default=Path("phase4_exports"), help="Directory for artifacts"
+        "--out-dir",
+        type=Path,
+        default=Path("phase4_exports"),
+        help="Directory for artifacts",
     )
     args = parser.parse_args()
 
@@ -60,7 +65,9 @@ def main() -> None:
     try:
         import onnxruntime as ort
 
-        session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+        session = ort.InferenceSession(
+            str(onnx_path), providers=["CPUExecutionProvider"]
+        )
         input_name = session.get_inputs()[0].name
         sample_np = sample.numpy()
         onnx_ms = _time_model(lambda: session.run(None, {input_name: sample_np}))

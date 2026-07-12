@@ -1,10 +1,3 @@
-#!/usr/bin/env python
-
-
-###########
-# Imports #
-###########
-
 import base64
 import cairo
 import io
@@ -14,17 +7,9 @@ import json
 
 from PIL import Image
 
-#############
-# Functions #
-#############
-
-
-# Western digits 0-9.
 ENGLISH_DIGIT_CHARS = "0123456789"
 
-# Persian/Farsi digits (Extended Arabic-Indic block, U+06F0-U+06F9), in the
-# same 0-9 order as ENGLISH_DIGIT_CHARS so `ENGLISH_DIGIT_CHARS[d]` and
-# `PERSIAN_DIGIT_CHARS[d]` both mean digit `d`.
+
 PERSIAN_DIGIT_CHARS = "۰۱۲۳۴۵۶۷۸۹"
 
 
@@ -45,7 +30,9 @@ def _findFonts(required_chars, allowed_prefixes):
         try:
             props = fm.FontProperties(fname=font)
             family = props.get_name()
-            if not family or not any(family.startswith(prefix) for prefix in allowed_prefixes):
+            if not family or not any(
+                family.startswith(prefix) for prefix in allowed_prefixes
+            ):
                 continue
 
             tt = TTFont(font)
@@ -97,7 +84,7 @@ def findPersianFonts(allow_fallback=True):
     commonly available on Linux (e.g. via the `fonts-noto`, `fonts-lateef`,
     `fonts-scheherazade` packages), analogous to the allowlist used for
     findEnglishFonts().
-    
+
     If allow_fallback=True and no Persian fonts found, returns generic fallbacks
     that might work (though they won't display Arabic script perfectly).
     """
@@ -119,22 +106,22 @@ def findPersianFonts(allow_fallback=True):
         "Aref Ruqaa",
         "Markazi Text",
     )
-    # Extended Arabic-Indic digits (Persian) -- this is the block
-    # digitToChar() actually renders from, so it's the only one we require.
+
     required_chars = PERSIAN_DIGIT_CHARS
     fonts = _findFonts(required_chars, allowed_prefixes)
-    
-    # If no fonts found and fallback enabled, try generic fonts that might support Persian
+
     if not fonts and allow_fallback:
-        print("  [findPersianFonts] No Persian-specific fonts found, trying generic fallbacks...")
+        print(
+            "  [findPersianFonts] No Persian-specific fonts found, trying generic fallbacks..."
+        )
         fallback_prefixes = (
             "DejaVu",
             "Liberation",
             "Ubuntu",
-            "Noto",  # Any Noto font
+            "Noto",
         )
         fonts = _findFonts(required_chars, fallback_prefixes)
-    
+
     return fonts
 
 
@@ -174,24 +161,24 @@ def buildPrintedDigits(filename, size=28, langs=("en", "fa")):
 
             for lang in langs:
                 for font in font_finders[lang]():
-                    ## Select Font
-                    ctx.select_font_face(font, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+
+                    ctx.select_font_face(
+                        font, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL
+                    )
                     ctx.set_font_size(0.9)
 
                     for digit in range(10):
-                        ### Fill background
+
                         ctx.rectangle(0, 0, 1, 1)
                         ctx.set_source_rgb(0, 0, 0)
                         ctx.fill()
                         ctx.set_source_rgb(1, 1, 1)
 
-                        ### Write digit
                         char = digitToChar(digit, lang)
                         _, _, width, height, _, _ = ctx.text_extents(char)
                         ctx.move_to(0.5 - width / 2, 0.5 + height / 2)
                         ctx.show_text(char)
 
-                        ### Export
                         g = io.BytesIO()
                         surface.write_to_png(g)
                         img = Image.open(g).convert("L")
@@ -229,6 +216,7 @@ def apply_noise(arr, rng=random):
     """Disabled Gaussian noise (removed for cleaner dataset)."""
     return arr
 
+
 def apply_photo_effects(
     img,
     rng=random,
@@ -246,9 +234,6 @@ def apply_photo_effects(
         arr = apply_lighting(arr, rng=rng)
     if rng.random() < p_shadow:
         arr = apply_shadow(arr, rng=rng)
-    # Gaussian noise disabled
-    # if rng.random() < p_noise:
-    #     arr = apply_noise(arr, rng=rng)
 
     arr = np.clip(arr, 0, 255).astype(np.uint8)
     return Image.fromarray(arr)
@@ -265,12 +250,10 @@ def draw(grid, font, size=1024, lang="en"):
         end = 0.9
         step = (end - start) / n**2
 
-        # Background
         ctx.rectangle(0, 0, 1, 1)
         ctx.set_source_rgb(1, 1, 1)
         ctx.fill()
 
-        # Noise
         ctx.save()
         ctx.rotate((random.random() - 0.5) * np.pi / 18)
         ctx.rectangle(
@@ -287,7 +270,6 @@ def draw(grid, font, size=1024, lang="en"):
         ctx.fill()
         ctx.restore()
 
-        # Grid
         ctx.rectangle(start, start, end - start, end - start)
         ctx.set_source_rgb(1, 1, 1)
         ctx.fill_preserve()
@@ -309,7 +291,6 @@ def draw(grid, font, size=1024, lang="en"):
             ctx.line_to(x, end)
             ctx.stroke()
 
-        # Numbers
         ctx.select_font_face(font, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
         ctx.set_font_size(0.09 * (end - start))
 
@@ -331,47 +312,28 @@ def draw(grid, font, size=1024, lang="en"):
 
     img = Image.open(f).convert("RGB")
 
-    # ----------------------------
-    # CORNERS (in pixel space)
-    # ----------------------------
-    grid_corners = np.array([
-        [start * size, start * size],   # TL
-        [end * size, start * size],     # TR
-        [end * size, end * size],       # BR
-        [start * size, end * size],     # BL
-    ], dtype=np.float32)
+    grid_corners = np.array(
+        [
+            [start * size, start * size],
+            [end * size, start * size],
+            [end * size, end * size],
+            [start * size, end * size],
+        ],
+        dtype=np.float32,
+    )
 
-    # ----------------------------
-    # RANDOM ROTATION
-    # ----------------------------
     angle = random.uniform(-12, 12)
 
     rotated = img.rotate(
-        angle,
-        resample=Image.Resampling.BICUBIC,
-        expand=True,
-        fillcolor=(255, 255, 255)
+        angle, resample=Image.Resampling.BICUBIC, expand=True, fillcolor=(255, 255, 255)
     )
 
-    # ----------------------------
-    # CORRECT GEOMETRIC TRANSFORM
-    # ----------------------------
-    # NOTE 1: PIL's Image.rotate(angle) rotates the *displayed* image
-    # counter-clockwise for positive angle. Pixel coordinates have y
-    # pointing DOWN though, so the "standard" CCW rotation matrix
-    # [[c, -s], [s, c]] built from +theta actually corresponds to a
-    # visually CLOCKWISE rotation in image space -- the opposite of what
-    # rotate() just did to the pixels. Negating the angle here makes the
-    # matrix match PIL's convention.
     theta = np.radians(-angle)
     c, s = np.cos(theta), np.sin(theta)
 
-    R = np.array([
-        [c, -s],
-        [s,  c]
-    ], dtype=np.float32)
+    R = np.array([[c, -s], [s, c]], dtype=np.float32)
 
-    w, h = img.size  # pre-rotation size; rotation is about the pre-rotation center
+    w, h = img.size
     cx, cy = w / 2, h / 2
 
     def rotate_points(points):
@@ -382,40 +344,25 @@ def draw(grid, font, size=1024, lang="en"):
             out.append(p)
         return np.array(out)
 
-    # NOTE 2: expand=True resizes the canvas to fit the ROTATED FULL IMAGE,
-    # not the rotated grid. The grid sits inset from the image edges
-    # (start=0.1..end=0.9), so its own rotated bounding box has a different
-    # origin than the actual output canvas. Shifting by the grid corners'
-    # own minimum (as in the original code) introduces a constant offset
-    # error. The shift must instead be computed from the full image's four
-    # corners, since that's what determines where (0, 0) of the expanded
-    # canvas actually is. (Verified empirically: this matches the true
-    # rendered corner positions to sub-pixel accuracy.)
     image_corners = np.array([[0, 0], [w, 0], [w, h], [0, h]], dtype=np.float32)
     canvas_shift = rotate_points(image_corners).min(axis=0)
 
     rotated_corners = rotate_points(grid_corners) - canvas_shift
 
     corners_dict = {
-        "top_left":     [int(x) for x in rotated_corners[0]],
-        "top_right":    [int(x) for x in rotated_corners[1]],
+        "top_left": [int(x) for x in rotated_corners[0]],
+        "top_right": [int(x) for x in rotated_corners[1]],
         "bottom_right": [int(x) for x in rotated_corners[2]],
-        "bottom_left":  [int(x) for x in rotated_corners[3]],
+        "bottom_left": [int(x) for x in rotated_corners[3]],
     }
 
-    # ----------------------------
-    # PHOTO EFFECTS (lighting, shadow, sensor noise)
-    # ----------------------------
     rotated = apply_photo_effects(rotated)
 
     return rotated, corners_dict
 
-########
-# Main #
-########
 
 if __name__ == "__main__":
-    # Imports
+
     import argparse
     import os
     import random
@@ -424,7 +371,6 @@ if __name__ == "__main__":
 
     random.seed(42)
 
-    # Parser
     parser = argparse.ArgumentParser(description="Sudoku Solver")
     parser.add_argument("-o", "--output", default="sudoku")
     parser.add_argument("-n", "--number", type=int, default=300)
@@ -438,10 +384,8 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-    # Project root (one level above sodukoGenerator/)
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-    # Output directories inside data/raw/sudoku/source_3/
     gen_dir = os.path.join(project_root, "data", "raw", "sudoku", "source_3")
     images_dir = os.path.join(gen_dir, "images")
     manifests_dir = os.path.join(gen_dir, "manifests")
@@ -454,12 +398,11 @@ if __name__ == "__main__":
     dat_path = os.path.join(manifests_dir, args.output) + "_{:04}.dat"
     json_path = os.path.join(labels_dir, args.output) + "_{:04}.json"
 
-    # Fonts (only look up the ones we'll actually need)
     fonts_by_lang = {}
     if args.lang in ("en", "mixed"):
         fonts_by_lang["en"] = findEnglishFonts()
         print(f"[fonts] Found {len(fonts_by_lang['en'])} English fonts")
-    
+
     if args.lang in ("fa", "mixed"):
         fonts_by_lang["fa"] = findPersianFonts(allow_fallback=True)
         if not fonts_by_lang["fa"]:
@@ -473,17 +416,15 @@ if __name__ == "__main__":
             )
         else:
             print(f"[fonts] Found {len(fonts_by_lang['fa'])} Persian fonts")
-    
-    # Validate we have at least some fonts
+
     if args.lang == "fa" and not fonts_by_lang.get("fa"):
         print("❌ FATAL: Requested Farsi (--lang=fa) but no Persian fonts available!")
         exit(1)
-    
+
     if args.lang == "mixed" and not any(fonts_by_lang.values()):
         print("❌ FATAL: No fonts found at all (English or Persian)!")
         exit(1)
 
-    # Grids
     lang_counts = {"en": 0, "fa": 0}
     for i in range(1, args.number + 1):
         for solution in Sudoku(n=3, d=2).solve(shuffle=True):
@@ -491,50 +432,53 @@ if __name__ == "__main__":
 
         solution = Sudoku(grid=solution).unsolve()
 
-        ## Pick a language for this board
         available_langs = [l for l in fonts_by_lang if fonts_by_lang[l]]
-        
+
         if not available_langs:
-            print(f"❌ ERROR at iteration {i}: No fonts available! Check font installation.")
+            print(
+                f"❌ ERROR at iteration {i}: No fonts available! Check font installation."
+            )
             break
-        
+
         if args.lang == "mixed":
             lang = random.choice(available_langs)
         else:
             lang = args.lang
             if lang not in available_langs:
-                print(f"❌ ERROR at iteration {i}: Requested lang '{lang}' not available!")
+                print(
+                    f"❌ ERROR at iteration {i}: Requested lang '{lang}' not available!"
+                )
                 break
-        
+
         font = random.choice(fonts_by_lang[lang])
         lang_counts[lang] += 1
 
-        ## Draw
         img, corners = draw(solution, font, lang=lang)
-        
-        # Log every 50th image (progress indicator)
+
         if i % 50 == 0:
             print(f"  [{i:4d}/{args.number}] Generated {lang} sudoku with font: {font}")
 
-        ## Save
         img.save(jpg_path.format(i))
 
         np.savetxt(dat_path.format(i), solution, fmt="%d")
 
         with open(json_path.format(i), "w") as f:
             json.dump(corners, f, indent=4)
-    
-    # Print summary
-    print("\n" + "="*70)
+
+    print("\n" + "=" * 70)
     print("✅ GENERATION COMPLETE!")
-    print("="*70)
+    print("=" * 70)
     print(f"Total sudokus generated: {args.number}")
     if args.lang == "mixed":
-        print(f"  English sudokus: {lang_counts['en']} ({100*lang_counts['en']/args.number:.1f}%)")
-        print(f"  Farsi sudokus:   {lang_counts['fa']} ({100*lang_counts['fa']/args.number:.1f}%)")
+        print(
+            f"  English sudokus: {lang_counts['en']} ({100*lang_counts['en']/args.number:.1f}%)"
+        )
+        print(
+            f"  Farsi sudokus:   {lang_counts['fa']} ({100*lang_counts['fa']/args.number:.1f}%)"
+        )
     else:
         print(f"  Language: {args.lang}")
     print(f"Images saved to: {images_dir}")
     print(f"Manifests saved to: {manifests_dir}")
     print(f"Labels saved to: {labels_dir}")
-    print("="*70)
+    print("=" * 70)

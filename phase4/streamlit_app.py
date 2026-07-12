@@ -19,13 +19,8 @@ from phase1.main import CORNER_LABELS, THRESH_MODE
 from phase2.config import STAGE2_MODEL_PATH
 from phase4.pipeline import PipelineResult, load_digit_model, run_pipeline
 
-# ── Page config ───────────────────────────────────────────────────────────────
-
 st.set_page_config(page_title="Sudoku Solver", layout="wide")
 st.title("Sudoku Solver — Full Pipeline")
-
-
-# ── Model cache ───────────────────────────────────────────────────────────────
 
 
 @st.cache_resource
@@ -37,8 +32,6 @@ def _load_model(model_path: str) -> torch.nn.Module | None:
         return None
 
 
-# ── Sidebar config ────────────────────────────────────────────────────────────
-
 with st.sidebar:
     st.header("Configuration")
     model_path = st.text_input("Model path", value=str(STAGE2_MODEL_PATH))
@@ -46,8 +39,6 @@ with st.sidebar:
     show_raw_cells = st.checkbox("Show raw cell crops (as model sees them)", value=True)
     show_confidence = st.checkbox("Show per-cell confidence heatmap", value=True)
 
-
-# ── Upload ────────────────────────────────────────────────────────────────────
 
 uploaded = st.file_uploader(
     "Upload Sudoku image", type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"]
@@ -65,17 +56,15 @@ with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
 if not st.button("Run pipeline"):
     st.stop()
 
-# ── Run ───────────────────────────────────────────────────────────────────────
 
 model = _load_model(model_path)
 if model is None:
     st.stop()
 
 with st.spinner("Running pipeline…"):
-    result: PipelineResult = run_pipeline(tmp_path, model_path=Path(model_path), model=model)
-
-
-# ── Helper: bgr → rgb for st.image ───────────────────────────────────────────
+    result: PipelineResult = run_pipeline(
+        tmp_path, model_path=Path(model_path), model=model
+    )
 
 
 def _show(img: np.ndarray, **kwargs) -> None:
@@ -88,9 +77,6 @@ def _show(img: np.ndarray, **kwargs) -> None:
         st.image(img, clamp=True, **kwargs)
 
 
-# ── Helper: draw corners on a copy of an image ────────────────────────────────
-
-
 def _draw_corners(img: np.ndarray, corners: np.ndarray) -> np.ndarray:
     vis = img.copy()
     if vis.ndim == 2:
@@ -101,15 +87,19 @@ def _draw_corners(img: np.ndarray, corners: np.ndarray) -> np.ndarray:
         cv2.circle(vis, (x, y), 12, colors[i], -1)
         cv2.circle(vis, (x, y), 12, (255, 255, 255), 2)
         cv2.putText(
-            vis, label, (x + 14, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.7, colors[i], 2, cv2.LINE_AA
+            vis,
+            label,
+            (x + 14, y - 10),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.7,
+            colors[i],
+            2,
+            cv2.LINE_AA,
         )
-    # Draw quadrilateral
+
     pts = corners.astype(np.int32).reshape((-1, 1, 2))
     cv2.polylines(vis, [pts], isClosed=True, color=(0, 220, 220), thickness=2)
     return vis
-
-
-# ── Status bar ────────────────────────────────────────────────────────────────
 
 
 def _stage_badge(label: str, ok: bool) -> str:
@@ -135,8 +125,6 @@ if result.error:
     st.error(result.error)
 
 
-# ── Tabs ─────────────────────────────────────────────────────────────────────
-
 tab_input, tab_detect, tab_warp, tab_cells, tab_board, tab_solution = st.tabs(
     [
         "Input",
@@ -148,8 +136,6 @@ tab_input, tab_detect, tab_warp, tab_cells, tab_board, tab_solution = st.tabs(
     ]
 )
 
-
-# ── Tab 1: Input ─────────────────────────────────────────────────────────────
 
 with tab_input:
     col1, col2 = st.columns(2)
@@ -164,8 +150,6 @@ with tab_input:
             st.info("Preprocessing failed.")
 
 
-# ── Tab 2: Grid Detection ─────────────────────────────────────────────────────
-
 with tab_detect:
     col1, col2 = st.columns(2)
     with col1:
@@ -174,19 +158,22 @@ with tab_detect:
             corner_vis = _draw_corners(result.original, result.corners)
             _show(corner_vis, use_container_width=True)
             st.caption("Corner pixel coordinates (original image space):")
-            df_corners = pd.DataFrame(result.corners, columns=["x", "y"], index=CORNER_LABELS)
+            df_corners = pd.DataFrame(
+                result.corners, columns=["x", "y"], index=CORNER_LABELS
+            )
             st.dataframe(df_corners.style.format("{:.1f}"))
         else:
             st.info("No grid detected.")
     with col2:
         st.subheader("Grid contour overlay (on preprocessed)")
         if result.preprocessed is not None and result.corners is not None:
-            _show(_draw_corners(result.preprocessed, result.corners), use_container_width=True)
+            _show(
+                _draw_corners(result.preprocessed, result.corners),
+                use_container_width=True,
+            )
         else:
             st.info("Not available.")
 
-
-# ── Tab 3: Warp & Binarize ───────────────────────────────────────────────────
 
 with tab_warp:
     col1, col2, col3 = st.columns(3)
@@ -202,8 +189,6 @@ with tab_warp:
         st.caption("This is the image cells are extracted from.")
 
 
-# ── Tab 4: Cell Crops ─────────────────────────────────────────────────────────
-
 with tab_cells:
     if result.cells is None:
         st.info("Cell extraction did not run.")
@@ -218,8 +203,12 @@ with tab_cells:
             for r in range(9):
                 cols_ui = st.columns(9)
                 for c in range(9):
-                    cell = result.cells[r, c]  # (CELL_SIZE, CELL_SIZE) uint8
-                    pred = int(result.predictions[r, c]) if result.predictions is not None else -1
+                    cell = result.cells[r, c]
+                    pred = (
+                        int(result.predictions[r, c])
+                        if result.predictions is not None
+                        else -1
+                    )
                     conf = (
                         float(result.confidences[r, c, pred])
                         if result.confidences is not None
@@ -227,22 +216,26 @@ with tab_cells:
                     )
                     caption = f"{'_' if pred == 0 else pred} ({conf:.0%})"
                     with cols_ui[c]:
-                        st.image(cell, clamp=True, use_container_width=True, caption=caption)
+                        st.image(
+                            cell, clamp=True, use_container_width=True, caption=caption
+                        )
 
         st.subheader("Model input batch (81 cells tiled)")
         if result.batch is not None:
             batch_grid = np.concatenate(
                 [
-                    np.concatenate([result.batch[r * 9 + c, 0] for c in range(9)], axis=1)
+                    np.concatenate(
+                        [result.batch[r * 9 + c, 0] for c in range(9)], axis=1
+                    )
                     for r in range(9)
                 ],
                 axis=0,
             )
             st.image(batch_grid, clamp=True, use_container_width=True)
-            st.caption(f"Batch shape: {result.batch.shape}  dtype: {result.batch.dtype}")
+            st.caption(
+                f"Batch shape: {result.batch.shape}  dtype: {result.batch.dtype}"
+            )
 
-
-# ── Tab 5: Board ─────────────────────────────────────────────────────────────
 
 with tab_board:
     if result.predictions is None:
@@ -263,12 +256,12 @@ with tab_board:
                     np.arange(9)[:, None],
                     np.arange(9)[None, :],
                     result.predictions,
-                ]  # (9, 9) confidence of winning class
+                ]
                 df_conf = pd.DataFrame(conf_matrix, columns=list(range(9)))
                 st.dataframe(
-                    df_conf.style.background_gradient(cmap="RdYlGn", vmin=0, vmax=1).format(
-                        "{:.1%}"
-                    ),
+                    df_conf.style.background_gradient(
+                        cmap="RdYlGn", vmin=0, vmax=1
+                    ).format("{:.1%}"),
                     use_container_width=True,
                 )
                 low_conf = (conf_matrix < 0.5).sum()
@@ -291,14 +284,15 @@ with tab_board:
                         "cell": f"r{r}c{c}",
                         "pred": int(pred),
                         "conf": f"{conf:.1%}",
-                        **{str(k): f"{flat_conf[idx, k]:.2f}" for k in range(flat_conf.shape[1])},
+                        **{
+                            str(k): f"{flat_conf[idx, k]:.2f}"
+                            for k in range(flat_conf.shape[1])
+                        },
                     }
                 )
             with st.expander("Show full probability table (81 cells × NUM_CLASSES)"):
                 st.dataframe(pd.DataFrame(rows_display), use_container_width=True)
 
-
-# ── Tab 6: Solution ───────────────────────────────────────────────────────────
 
 with tab_solution:
     if result.solved is None:

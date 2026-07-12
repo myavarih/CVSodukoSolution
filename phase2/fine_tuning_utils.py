@@ -41,11 +41,15 @@ def load_finetune_dataset(path=FT_DATASET_PATH):
 
 
 def build_ft_train_dataset(x, y):
-    return DataLoader(SingleBranchDataset(x, y, train=True), batch_size=BATCH_SIZE, shuffle=True)
+    return DataLoader(
+        SingleBranchDataset(x, y, train=True), batch_size=BATCH_SIZE, shuffle=True
+    )
 
 
 def build_ft_val_dataset(x, y):
-    return DataLoader(SingleBranchDataset(x, y, train=False), batch_size=BATCH_SIZE, shuffle=False)
+    return DataLoader(
+        SingleBranchDataset(x, y, train=False), batch_size=BATCH_SIZE, shuffle=False
+    )
 
 
 def build_finetune_model(feature_a, feature_b):
@@ -57,7 +61,9 @@ def build_finetune_model(feature_a, feature_b):
 
 
 def compute_class_weights(y):
-    class_weights = compute_class_weight(class_weight="balanced", classes=np.unique(y), y=y)
+    class_weights = compute_class_weight(
+        class_weight="balanced", classes=np.unique(y), y=y
+    )
     return {int(k): float(v) for k, v in zip(np.unique(y), class_weights)}
 
 
@@ -68,7 +74,9 @@ def compile_and_train(
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
     lr = 1e-3 if phase == 1 else 1e-5
-    optimizer = torch.optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=lr)
+    optimizer = torch.optim.Adam(
+        filter(lambda p: p.requires_grad, model.parameters()), lr=lr
+    )
     criterion = nn.CrossEntropyLoss(
         weight=torch.tensor(
             [class_weight_dict[i] for i in sorted(class_weight_dict)],
@@ -115,7 +123,9 @@ def compile_and_train(
         history["val_loss"].append(vl)
         if va >= best_val:
             best_val = va
-            torch.save(model.state_dict(), os.path.join(run_dir, f"phase{phase}_best.pt"))
+            torch.save(
+                model.state_dict(), os.path.join(run_dir, f"phase{phase}_best.pt")
+            )
         print(
             f"phase {phase} epoch {epoch + 1}/{epochs} loss={tl:.4f} acc={ta:.4f} val_loss={vl:.4f} val_acc={va:.4f}"
         )

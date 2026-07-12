@@ -31,18 +31,24 @@ class DualBranchDataset(Dataset):
 
 
 def build_train_dataset(x, y):
-    return DataLoader(DualBranchDataset(x, y, train=True), batch_size=BATCH_SIZE, shuffle=True)
+    return DataLoader(
+        DualBranchDataset(x, y, train=True), batch_size=BATCH_SIZE, shuffle=True
+    )
 
 
 def build_val_dataset(x, y):
-    return DataLoader(DualBranchDataset(x, y, train=False), batch_size=BATCH_SIZE, shuffle=False)
+    return DataLoader(
+        DualBranchDataset(x, y, train=False), batch_size=BATCH_SIZE, shuffle=False
+    )
 
 
 def _accuracy(logits, target):
     return (logits.argmax(dim=1) == target).float().mean().item()
 
 
-def train_dual_branch_model(model, train_ds, val_ds, run_dir, checkpoint_dir, device=None):
+def train_dual_branch_model(
+    model, train_ds, val_ds, run_dir, checkpoint_dir, device=None
+):
     os.makedirs(checkpoint_dir, exist_ok=True)
     os.makedirs(run_dir, exist_ok=True)
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -89,7 +95,10 @@ def train_dual_branch_model(model, train_ds, val_ds, run_dir, checkpoint_dir, de
         history["val_accuracy"].append(val_acc)
         history["loss"].append(train_loss)
         history["val_loss"].append(val_loss)
-        torch.save(model.state_dict(), os.path.join(checkpoint_dir, f"epoch_{epoch + 1:03d}.pt"))
+        torch.save(
+            model.state_dict(),
+            os.path.join(checkpoint_dir, f"epoch_{epoch + 1:03d}.pt"),
+        )
         if val_acc >= best_val:
             best_val = val_acc
             torch.save(model.state_dict(), os.path.join(run_dir, "best_model.pt"))

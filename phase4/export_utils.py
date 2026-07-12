@@ -55,13 +55,11 @@ def export_onnx(
         input_names=["cell"],
         output_names=["logits"],
         export_params=True,
-        opset_version=17,  # legacy exporter; 18 triggers dynamo path in torch ≥ 2.x
+        opset_version=17,
         dynamic_axes={"cell": {0: "batch"}, "logits": {0: "batch"}},
         dynamo=False,
     )
 
-    # Consolidate external data (if torch split weights into a .data file) into
-    # a single self-contained .onnx file so the export artifact is one file.
     data_file = output_path.with_suffix(".onnx.data")
     if data_file.exists():
         proto = onnx.load(str(output_path), load_external_data=False)

@@ -18,23 +18,19 @@ def load_mnist():
     x_test = test_ds.data.numpy()
     y_test = test_ds.targets.numpy()
 
-    # Combine train + test splits
     images = np.concatenate([x_train, x_test], axis=0)
     labels = np.concatenate([y_train, y_test], axis=0)
 
-    # Remove digit 0 (not present on a sudoku board)
     mask = labels != 0
     images = images[mask]
     labels = labels[mask]
 
-    # Normalise to [0, 1]
     images = images.astype(np.float32) / 255.0
 
     print(f"MNIST loaded: {len(images):,} samples, classes: {np.unique(labels)}")
     return images, labels
 
 
-# ── Quick sanity-check plot (only when run directly) ─────────────────────────
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
 

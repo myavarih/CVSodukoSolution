@@ -23,8 +23,7 @@ from phase2.config import STAGE2_MODEL_PATH
 from phase2.model_builder import CombinedSudokuModel, FeatureExtractor
 from phase3.solver_utils import solve_sudoku
 
-# Fixed warp destination corners — matches straighten() exactly.
-OVERLAY_COLOR = (0, 100, 0)  # BGR — dark green; change here to restyle both overlays
+OVERLAY_COLOR = (0, 100, 0)
 
 _WARP_DST = np.array(
     [
@@ -44,15 +43,15 @@ class PipelineResult:
     warped: np.ndarray | None
     warped_thresh: np.ndarray | None
     warped_clean: np.ndarray | None
-    corners: np.ndarray | None  # detected corners in original image space
-    cells: np.ndarray | None  # (9, 9, CELL_SIZE, CELL_SIZE) uint8
-    batch: np.ndarray | None  # (81, 1, CELL_SIZE, CELL_SIZE) float32
-    predictions: np.ndarray | None  # (9, 9) int
-    confidences: np.ndarray | None  # (9, 9, NUM_CLASSES) float32
+    corners: np.ndarray | None
+    cells: np.ndarray | None
+    batch: np.ndarray | None
+    predictions: np.ndarray | None
+    confidences: np.ndarray | None
     board: np.ndarray | None
     solved: np.ndarray | None
-    overlay: np.ndarray | None  # solution on warped grid
-    overlay_original: np.ndarray | None  # solution projected back to original image
+    overlay: np.ndarray | None
+    overlay_original: np.ndarray | None
     exif_orientation: int | None
     error: str | None = None
 
@@ -82,7 +81,9 @@ def split_cells(img: np.ndarray) -> list[list[np.ndarray]]:
     for r in range(9):
         row: list[np.ndarray] = []
         for c in range(9):
-            cell = img[r * CELL_SIZE : (r + 1) * CELL_SIZE, c * CELL_SIZE : (c + 1) * CELL_SIZE]
+            cell = img[
+                r * CELL_SIZE : (r + 1) * CELL_SIZE, c * CELL_SIZE : (c + 1) * CELL_SIZE
+            ]
             if cell.shape[:2] != (CELL_SIZE, CELL_SIZE):
                 cell = cv2.resize(cell, (CELL_SIZE, CELL_SIZE))
             row.append(cell)
@@ -115,7 +116,9 @@ def predict_board(
         confidences: (9, 9, NUM_CLASSES) float32 softmax probabilities
     """
     device = device or next(model.parameters()).device
-    batch = torch.cat([_cell_to_tensor(c) for row in cells for c in row], dim=0).to(device)
+    batch = torch.cat([_cell_to_tensor(c) for row in cells for c in row], dim=0).to(
+        device
+    )
 
     with torch.no_grad():
         logits = model(batch)
@@ -143,7 +146,9 @@ def _apply_exif_orientation(
     return warped, None
 
 
-def _overlay_solution(warped: np.ndarray, board: np.ndarray, solved: np.ndarray) -> np.ndarray:
+def _overlay_solution(
+    warped: np.ndarray, board: np.ndarray, solved: np.ndarray
+) -> np.ndarray:
     """Draw solved digits onto the warped (GRID_SIZE×GRID_SIZE) image."""
     overlay = warped.copy()
     if overlay.ndim == 2:
@@ -163,7 +168,9 @@ def _overlay_solution(warped: np.ndarray, board: np.ndarray, solved: np.ndarray)
             scale, thickness = 0.5, 1
             (tw, th), _ = cv2.getTextSize(text, font, scale, thickness)
             org = (int(cx - tw / 2), int(cy + th / 2))
-            cv2.putText(overlay, text, org, font, scale, OVERLAY_COLOR, thickness, cv2.LINE_AA)
+            cv2.putText(
+                overlay, text, org, font, scale, OVERLAY_COLOR, thickness, cv2.LINE_AA
+            )
 
     return overlay
 
@@ -185,11 +192,10 @@ def _overlay_solution_on_original(
          image coordinates.
       4. Composite non-zero canvas pixels over the original image.
     """
-    # Reconstruct M from corners (same as straighten() internally).
+
     M = cv2.getPerspectiveTransform(corners.astype(np.float32), _WARP_DST)
     M_inv = np.linalg.inv(M)
 
-    # ── 1. Render digits on warped canvas ────────────────────────────────────
     canvas = np.zeros((GRID_SIZE, GRID_SIZE, 3), dtype=np.uint8)
     font = cv2.FONT_HERSHEY_SIMPLEX
     for r in range(9):
@@ -205,12 +211,11 @@ def _overlay_solution_on_original(
             scale, thickness = 0.5, 1
             (tw, th), _ = cv2.getTextSize(text, font, scale, thickness)
             org = (int(cx - tw / 2), int(cy + th / 2))
-            # LINE_8 avoids antialiasing gray fringe pixels that become black borders after warp
-            cv2.putText(canvas, text, org, font, scale, OVERLAY_COLOR, thickness, cv2.LINE_8)
 
-    # ── 2. Un-apply EXIF rotation ─────────────────────────────────────────────
-    # _apply_exif_orientation rotated the warped image; reverse that so M_inv
-    # maps canvas back to original (pre-EXIF) image coordinates.
+            cv2.putText(
+                canvas, text, org, font, scale, OVERLAY_COLOR, thickness, cv2.LINE_8
+            )
+
     if exif_orientation == 6:
         canvas = cv2.rotate(canvas, cv2.ROTATE_90_CLOCKWISE)
     elif exif_orientation == 8:
@@ -218,15 +223,13 @@ def _overlay_solution_on_original(
     elif exif_orientation == 3:
         canvas = cv2.rotate(canvas, cv2.ROTATE_180)
 
-    # ── 3. Inverse warp canvas → original image space ─────────────────────────
     h, w = original.shape[:2]
     text_in_orig = cv2.warpPerspective(canvas, M_inv, (w, h))
 
-    # ── 4. Composite ──────────────────────────────────────────────────────────
     result = original.copy()
     if result.ndim == 2:
         result = cv2.cvtColor(result, cv2.COLOR_GRAY2BGR)
-    mask = text_in_orig.max(axis=2) > 40  # skip near-black warp interpolation artifacts
+    mask = text_in_orig.max(axis=2) > 40
     result[mask] = text_in_orig[mask]
     return result
 
@@ -266,19 +269,18 @@ def run_pipeline(
         defaults.update(kw)
         return PipelineResult(**defaults)
 
-    # ── Step 1: Load ──────────────────────────────────────────────────────────
     try:
         original = load(str(image_path))
     except Exception as exc:
         return _partial(error=f"Could not read image: {exc}")
 
-    # ── Step 2: Preprocess ────────────────────────────────────────────────────
     try:
         preprocessed = preprocess(original)
     except Exception as exc:
-        return _partial(original=original, error=f"Illumination normalization failed: {exc}")
+        return _partial(
+            original=original, error=f"Illumination normalization failed: {exc}"
+        )
 
-    # ── Step 3: Grid detection ────────────────────────────────────────────────
     grid_contour = detect_grid(preprocessed)
     if grid_contour is None:
         return _partial(
@@ -290,7 +292,6 @@ def run_pipeline(
             ),
         )
 
-    # ── Step 4: Perspective warp ──────────────────────────────────────────────
     try:
         warped, corners = straighten(original, grid_contour)
     except Exception as exc:
@@ -300,10 +301,8 @@ def run_pipeline(
             error=f"Perspective correction failed: {exc}",
         )
 
-    # ── Step 5: EXIF orientation ──────────────────────────────────────────────
     warped, exif_orientation = _apply_exif_orientation(warped, image_path)
 
-    # ── Step 6: Binarize (matches phase 1 exactly) ────────────────────────────
     try:
         warped_thresh, warped_clean = binarize_warped(warped, mode=THRESH_MODE)
     except Exception as exc:
@@ -316,12 +315,10 @@ def run_pipeline(
             error=f"Binarization failed: {exc}",
         )
 
-    # ── Step 7: Cell extraction ───────────────────────────────────────────────
     cells_list = split_cells(warped_clean)
     cells_arr = np.array([[cell for cell in row] for row in cells_list], dtype=np.uint8)
     batch = cells_to_batch(cells_list)
 
-    # ── Step 8: Model ─────────────────────────────────────────────────────────
     try:
         if model is None:
             model = load_digit_model(model_path)
@@ -339,7 +336,6 @@ def run_pipeline(
             error=f"Model loading failed: {exc}",
         )
 
-    # ── Step 9: Predict digits ────────────────────────────────────────────────
     try:
         board, confidences = predict_board(cells_list, model)
     except Exception as exc:
@@ -356,7 +352,6 @@ def run_pipeline(
             error=f"Digit recognition failed: {exc}",
         )
 
-    # ── Step 10: Solve ────────────────────────────────────────────────────────
     solved = overlay = overlay_original = None
     error = None
     try:

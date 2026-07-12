@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build a Keras-ready NPZ from phase 1 Sudoku cell crops.
 
 The output contains:
@@ -17,7 +16,6 @@ from typing import Iterable
 import cv2
 import numpy as np
 
-
 DERIVED_CELLS = Path("./phase1/cropped_cells")
 LABELS_ROOT = Path("./clean/data")
 DEFAULT_OUTPUT = Path("./clean/phase1/npz") / "phase1_cells_dataset.npz"
@@ -35,7 +33,11 @@ class CellRecord:
 
 
 def parse_dat_manifest(path: Path) -> np.ndarray:
-    lines = [line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    lines = [
+        line.strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     grid_lines = []
     for line in lines:
         parts = line.split()
@@ -49,16 +51,22 @@ def parse_dat_manifest(path: Path) -> np.ndarray:
     for line in grid_lines:
         row = [int(token) for token in line.split()]
         if len(row) != 9:
-            raise ValueError(f"Expected 9 values per row in {path}, got {len(row)} in: {line}")
+            raise ValueError(
+                f"Expected 9 values per row in {path}, got {len(row)} in: {line}"
+            )
         grid.append(row)
     return np.array(grid, dtype=np.uint8)
 
 
-def iter_records(source: str, cell_root: Path, manifest_root: Path) -> Iterable[CellRecord]:
+def iter_records(
+    source: str, cell_root: Path, manifest_root: Path
+) -> Iterable[CellRecord]:
     for image_dir in sorted(p for p in cell_root.iterdir() if p.is_dir()):
         manifest_path = manifest_root / f"{image_dir.name}.dat"
         if not manifest_path.exists():
-            raise FileNotFoundError(f"Missing manifest for {image_dir.name}: {manifest_path}")
+            raise FileNotFoundError(
+                f"Missing manifest for {image_dir.name}: {manifest_path}"
+            )
         grid = parse_dat_manifest(manifest_path)
         for row in range(9):
             for col in range(9):
@@ -108,7 +116,9 @@ def split_indices(
     labels: np.ndarray, seed: int, train_ratio: float, val_ratio: float
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     if not np.isclose(train_ratio + val_ratio, 0.9):
-        raise ValueError("train_ratio + val_ratio must leave 10% for test in this script")
+        raise ValueError(
+            "train_ratio + val_ratio must leave 10% for test in this script"
+        )
 
     rng = np.random.default_rng(seed)
     train_idx: list[int] = []
@@ -130,18 +140,22 @@ def split_indices(
         val_idx.extend(class_idx[n_train : n_train + n_val].tolist())
         test_idx.extend(class_idx[n_train + n_val : n_train + n_val + n_test].tolist())
 
-    train_idx = np.array(train_idx, dtype=np.int64)  # type: ignore
-    val_idx = np.array(val_idx, dtype=np.int64)  # type: ignore
-    test_idx = np.array(test_idx, dtype=np.int64)  # type: ignore
+    train_idx = np.array(train_idx, dtype=np.int64)
+    val_idx = np.array(val_idx, dtype=np.int64)
+    test_idx = np.array(test_idx, dtype=np.int64)
 
     rng.shuffle(train_idx)
     rng.shuffle(val_idx)
     rng.shuffle(test_idx)
-    return train_idx, val_idx, test_idx  # type: ignore
+    return train_idx, val_idx, test_idx
 
 
-def split_dataset(x: np.ndarray, y: np.ndarray, seed: int = DEFAULT_SEED) -> dict[str, np.ndarray]:
-    train_idx, val_idx, test_idx = split_indices(y, seed=seed, train_ratio=0.8, val_ratio=0.1)
+def split_dataset(
+    x: np.ndarray, y: np.ndarray, seed: int = DEFAULT_SEED
+) -> dict[str, np.ndarray]:
+    train_idx, val_idx, test_idx = split_indices(
+        y, seed=seed, train_ratio=0.8, val_ratio=0.1
+    )
     return {
         "X_train": x[train_idx],
         "y_train": y[train_idx],
@@ -156,11 +170,20 @@ def split_dataset(x: np.ndarray, y: np.ndarray, seed: int = DEFAULT_SEED) -> dic
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build an NPZ from phase 1 Sudoku cell crops.")
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Output .npz path")
-    parser.add_argument("--size", type=int, default=28, help="Resize each crop to NxN pixels")
+    parser = argparse.ArgumentParser(
+        description="Build an NPZ from phase 1 Sudoku cell crops."
+    )
     parser.add_argument(
-        "--seed", type=int, default=DEFAULT_SEED, help="Random seed for stratified splitting"
+        "--output", type=Path, default=DEFAULT_OUTPUT, help="Output .npz path"
+    )
+    parser.add_argument(
+        "--size", type=int, default=28, help="Resize each crop to NxN pixels"
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=DEFAULT_SEED,
+        help="Random seed for stratified splitting",
     )
     args = parser.parse_args()
 
@@ -184,7 +207,7 @@ def main() -> None:
     splits = split_dataset(dataset["X"], dataset["y"], seed=args.seed)
     dataset.update(splits)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(args.output, **dataset)  # type: ignore
+    np.savez_compressed(args.output, **dataset)
 
     print(f"Wrote {args.output}")
     print(f"Samples: {dataset['X'].shape[0]}")

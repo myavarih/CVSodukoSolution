@@ -84,18 +84,21 @@ def _main(run_dir, ft_run_dir, plots_root, device):
     if not os.path.exists(KAGGLE_DATASET_PATH):
         build_dataset(KAGGLE_DATASET_PATH)
 
-    X_train, y_train, X_val, y_val, X_test, y_test = load_npz_dataset(KAGGLE_DATASET_PATH)
+    X_train, y_train, X_val, y_val, X_test, y_test = load_npz_dataset(
+        KAGGLE_DATASET_PATH
+    )
     print(X_train.shape)
     print(X_val.shape)
     print(X_test.shape)
 
-    # ── Visualize raw dataset samples (from Kaggle sources) ───────────────
     import matplotlib.pyplot as plt
 
     classes = sorted(np.unique(y_train))
     n_per_class = 5
     fig, axes = plt.subplots(len(classes), n_per_class, figsize=(14, 16))
-    fig.suptitle("Dataset samples (5 Kaggle datasets + Hoda + empty cells)", fontsize=14)
+    fig.suptitle(
+        "Dataset samples (5 Kaggle datasets + Hoda + empty cells)", fontsize=14
+    )
     for row, cls in enumerate(classes):
         idx = np.where(y_train == cls)[0]
         chosen = np.random.choice(idx, size=n_per_class, replace=False)
@@ -106,10 +109,11 @@ def _main(run_dir, ft_run_dir, plots_root, device):
             if col == 0:
                 ax.set_title(f"Class {cls}", fontsize=9, loc="left", pad=2)
     plt.tight_layout()
-    plt.savefig(os.path.join(plots_root, "dataset_samples.png"), dpi=160, bbox_inches="tight")
+    plt.savefig(
+        os.path.join(plots_root, "dataset_samples.png"), dpi=160, bbox_inches="tight"
+    )
     plt.show()
 
-    # ── Stage 1: train CombinedSudokuModel on Kaggle dataset ──────────────
     stage1_train_ds = build_ft_train_dataset(X_train, y_train)
     stage1_val_ds = build_ft_val_dataset(X_val, y_val)
     stage1_class_weights = compute_class_weights(y_train)
@@ -131,11 +135,15 @@ def _main(run_dir, ft_run_dir, plots_root, device):
     torch.save(stage1_model.state_dict(), STAGE1_MODEL_PATH)
     print(f"Saved best Stage 1 model to {STAGE1_MODEL_PATH}")
     evaluate_finetuned_model(
-        stage1_model, build_ft_val_dataset(X_test, y_test), y_test, X_test, device=device
+        stage1_model,
+        build_ft_val_dataset(X_test, y_test),
+        y_test,
+        X_test,
+        device=device,
     )
 
-    X_ft_train, y_ft_train, X_ft_val, y_ft_val, X_ft_test, y_ft_test = load_finetune_dataset(
-        FT_DATASET_PATH
+    X_ft_train, y_ft_train, X_ft_val, y_ft_val, X_ft_test, y_ft_test = (
+        load_finetune_dataset(FT_DATASET_PATH)
     )
     print("Fine-tune dataset loaded")
     print(f"  train : {X_ft_train.shape}  labels: {y_ft_train.shape}")
@@ -150,7 +158,6 @@ def _main(run_dir, ft_run_dir, plots_root, device):
     for cls, w in class_weight_dict.items():
         print(f"  class {cls}: {w:.3f}")
 
-    # ── Stage 2: load Stage 1 pretrained weights, fine-tune on real data ──
     combined_model = CombinedSudokuModel()
     combined_model.load_state_dict(torch.load(STAGE1_MODEL_PATH, map_location=device))
     for p in combined_model.feature_a.parameters():
