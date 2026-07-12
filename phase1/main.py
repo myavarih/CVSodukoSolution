@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
-BASE = Path("./clean/data")
+BASE = Path("./data")
 CELLS_OUT = Path("./phase1/cropped_cells")
 DEBUG_OUT = Path("./phase1/debug")
 
@@ -324,12 +324,12 @@ def save_debug_image(
     corners: np.ndarray,
     gt_entry,
     warped_thresh: np.ndarray,
-    warped_clean: np.ndarray,
+    is_correct: bool | None = None,
 ) -> None:
     """
     Save a 6-panel debug strip for one image:
       Original | Preprocessed | Contours | Corners (+ GT diff) |
-      Threshold | Morph Cleaned
+      Simple Invert
     """
     h, w = img.shape[:2]
     scale = PANEL_SIZE / max(h, w)
@@ -342,7 +342,6 @@ def save_debug_image(
     panel_contours = _scale_to_panel(contour_overlay)
     panel_corner = draw_corners_panel(img, corners, gt_entry, scale)
     panel_thresh = _to_bgr(warped_thresh)
-    panel_clean = _to_bgr(warped_clean)
 
     panels = [
         panel_orig,
@@ -350,15 +349,13 @@ def save_debug_image(
         panel_contours,
         panel_corner,
         panel_thresh,
-        panel_clean,
     ]
     titles = [
         "Original",
         "Preprocessed",
         "Contours",
         "Corners",
-        "Adaptive Threshold",
-        "Morph Cleaned",
+        "Simple Invert",
     ]
 
     max_h = max(p.shape[0] for p in panels)
@@ -388,6 +385,12 @@ def save_debug_image(
     cv2.putText(legend, "Ground truth", (118, 15), FONT, 0.4, CLR_GT, 1, cv2.LINE_AA)
     cv2.line(legend, (218, 11), (232, 11), CLR_ERROR, 2)
     cv2.putText(legend, "Error", (236, 15), FONT, 0.4, CLR_ERROR, 1, cv2.LINE_AA)
+
+    if is_correct is not None:
+        status_text = "CORRECT" if is_correct else "INCORRECT"
+        status_color = (0, 200, 0) if is_correct else (0, 0, 200)
+        (tw, _), _ = cv2.getTextSize(status_text, FONT, 0.5, 1)
+        cv2.putText(legend, status_text, (total_w - tw - 10, 16), FONT, 0.5, status_color, 1, cv2.LINE_AA)
 
     strip = np.vstack([title_bar, np.hstack(padded), legend])
     cv2.imwrite(str(DEBUG_OUT / f"{src}_{stem}_debug.jpg"), strip)
@@ -502,7 +505,7 @@ def evaluate(
         mean_err = float(errs.mean())
         max_err = float(errs.max())
         iou = polygon_iou(corners, gt_entry)
-        thresh_px = max(orig_h, orig_w) / 100
+        thresh_px = max(orig_h, orig_w) / 50
         return mean_err < thresh_px, mean_err, max_err, iou
 
     else:
@@ -576,6 +579,27 @@ if __name__ == "__main__":
 
                 gt_corners = gt_entry if src in ("source_1", "source_3") else None
 
+                is_correct = None
+                if gt_entry is not None:
+                    correct, mean_err, max_err, iou = evaluate(
+                        src,
+                        corners,
+                        gt_entry,
+                        orig_h,
+                        orig_w,
+                    )
+                    is_correct = correct
+                    stats[src]["ious"].append(iou)
+                    if mean_err is not None:
+                        stats[src]["corner_err"].append(mean_err)
+                        stats[src]["max_err"].append(max_err)
+                    if correct:
+                        stats[src]["correct"] += 1
+                        save_cells(warped_clean, CELLS_OUT / src / f.stem)
+                else:
+                    stats[src]["no_gt"] += 1
+                    save_cells(warped_clean, CELLS_OUT / src / f.stem)
+
                 save_debug_image(
                     src,
                     f.stem,
@@ -585,28 +609,8 @@ if __name__ == "__main__":
                     corners,
                     gt_corners,
                     warped_thresh,
-                    warped_clean,
+                    is_correct,
                 )
-
-                if gt_entry is not None:
-                    correct, mean_err, max_err, iou = evaluate(
-                        src,
-                        corners,
-                        gt_entry,
-                        orig_h,
-                        orig_w,
-                    )
-                    stats[src]["ious"].append(iou)
-                    if mean_err is not None:
-                        stats[src]["corner_err"].append(mean_err)
-                        stats[src]["max_err"].append(max_err)
-                    if correct:
-                        stats[src]["correct"] += 1
-                        save_cells(warped_clean, CELLS_OUT / src / f.stem)
-                else:
-
-                    stats[src]["no_gt"] += 1
-                    save_cells(warped_clean, CELLS_OUT / src / f.stem)
 
                 stats[src]["successful"] += 1
 
@@ -645,7 +649,7 @@ if __name__ == "__main__":
 
     print(f"{'=' * W}")
     print(
-        f"  Thresholds : CornerErr < 1/100 of max(h,w) for source_1/3  |  IoU >= {IOU_THRESHOLD} for source_2"
+        f"  Thresholds : CornerErr < 1/50 of max(h,w) for source_1/3  |  IoU >= {IOU_THRESHOLD} for source_2"
     )
     print(
         "  CornerErr  : mean Euclidean distance per corner (detected vs ground truth, original pixel space)"

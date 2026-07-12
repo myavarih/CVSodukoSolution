@@ -17,8 +17,8 @@ import cv2
 import numpy as np
 
 DERIVED_CELLS = Path("./phase1/cropped_cells")
-LABELS_ROOT = Path("./clean/data")
-DEFAULT_OUTPUT = Path("./clean/phase1/npz") / "phase1_cells_dataset.npz"
+LABELS_ROOT = Path("./data")
+DEFAULT_OUTPUT = Path("./phase1/npz") / "phase1_cells_dataset.npz"
 DEFAULT_SEED = 43
 
 

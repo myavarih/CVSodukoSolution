@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
-BASE = Path("./clean/data")
+BASE = Path("./data")
 CELLS_OUT = Path("./phase1/cropped_cells")
 DEBUG_OUT = Path("./phase1/debug")
 
