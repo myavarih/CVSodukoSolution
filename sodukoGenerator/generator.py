@@ -162,13 +162,20 @@ def apply_shadow(arr, rng=random):
     return arr * darken[..., None]
 
 
+def apply_noise(arr, rng=random):
+    """Add Gaussian noise to simulate camera sensor noise."""
+    noise = rng.normal(0, rng.uniform(2, 8), arr.shape)
+    return arr + noise
+
+
 def apply_photo_effects(
     img,
     rng=random,
     p_lighting=0.85,
     p_shadow=0.5,
+    p_noise=0.7,
 ):
-    """Apply a random subset of lighting/shadow effects to a rendered
+    """Apply a random subset of lighting/shadow/noise effects to a rendered
     PIL image, returning a new PIL image. Each effect is independently
     randomised and independently toggled, so not every photo gets every
     effect (mirrors how real photos vary)."""
@@ -178,6 +185,8 @@ def apply_photo_effects(
         arr = apply_lighting(arr, rng=rng)
     if rng.random() < p_shadow:
         arr = apply_shadow(arr, rng=rng)
+    if rng.random() < p_noise:
+        arr = apply_noise(arr, rng=rng)
 
     arr = np.clip(arr, 0, 255).astype(np.uint8)
     return Image.fromarray(arr)
