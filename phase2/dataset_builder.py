@@ -107,7 +107,7 @@ if __name__ == "__main__":
     )
 
     for row, cls in enumerate(classes):
-        idx = np.where(y_train == cls)[0]
+        idx = np.nonzero(y_train == cls)[0]
         chosen = rng.choice(idx, size=samples_per_class, replace=False)
         for col, i in enumerate(chosen):
             ax = axes[row, col]

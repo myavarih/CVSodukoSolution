@@ -1,14 +1,16 @@
 import os
 
+import numpy as np
 import torch
+from sklearn.utils.class_weight import compute_class_weight
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 from .augment_pipeline import augment_numpy
-from .config import BATCH_SIZE, EPOCHS
+from .config import BATCH_SIZE, FT_DATASET_PATH, FT_RUN_DIR
 
 
-class DualBranchDataset(Dataset):
+class SingleBranchDataset(Dataset):
     def __init__(self, x, y, train=False):
         self.x = x
         self.y = y
@@ -20,89 +22,112 @@ class DualBranchDataset(Dataset):
     def __getitem__(self, idx):
         img = self.x[idx]
         if self.train:
-            aug = augment_numpy(img)
-        else:
-            aug = img
+            img = augment_numpy(img)
         img = torch.from_numpy(img).permute(2, 0, 1).float()
-        aug = torch.from_numpy(aug).permute(2, 0, 1).float()
         label = torch.tensor(self.y[idx], dtype=torch.long)
-        return img, aug, label
+        return img, label
 
 
-def build_train_dataset(x, y):
-    return DataLoader(
-        DualBranchDataset(x, y, train=True), batch_size=BATCH_SIZE, shuffle=True
+def load_finetune_dataset(path=FT_DATASET_PATH):
+    ft_data = np.load(path, allow_pickle=True)
+    return (
+        ft_data["X_train"],
+        ft_data["y_train"],
+        ft_data["X_val"],
+        ft_data["y_val"],
+        ft_data["X_test"],
+        ft_data["y_test"],
     )
 
 
-def build_val_dataset(x, y):
+def build_ft_train_dataset(x, y):
     return DataLoader(
-        DualBranchDataset(x, y, train=False), batch_size=BATCH_SIZE, shuffle=False
+        SingleBranchDataset(x, y, train=True), batch_size=BATCH_SIZE, shuffle=True
     )
 
 
-def _accuracy(logits, target):
-    return (logits.argmax(dim=1) == target).float().mean().item()
+def build_ft_val_dataset(x, y):
+    return DataLoader(
+        SingleBranchDataset(x, y, train=False), batch_size=BATCH_SIZE, shuffle=False
+    )
 
 
-def train_dual_branch_model(
-    model, train_ds, val_ds, run_dir, checkpoint_dir, device=None
+def build_finetune_model(feature_a, feature_b):
+    from .model_builder import CombinedSudokuModel
+
+    feature_a.requires_grad_(False)
+    feature_b.requires_grad_(False)
+    return CombinedSudokuModel(feature_a=feature_a, feature_b=feature_b)
+
+
+def compute_class_weights(y):
+    class_weights = compute_class_weight(
+        class_weight="balanced", classes=np.unique(y), y=y
+    )
+    return {int(k): float(v) for k, v in zip(np.unique(y), class_weights)}
+
+
+def compile_and_train(
+    model, train_ds, val_ds, class_weight_dict, run_dir=FT_RUN_DIR, phase=1, device=None
 ):
-    os.makedirs(checkpoint_dir, exist_ok=True)
     os.makedirs(run_dir, exist_ok=True)
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
-    optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
-    criterion = nn.CrossEntropyLoss()
+    lr = 1e-3 if phase == 1 else 1e-5
+    optimizer = torch.optim.Adam(
+        filter(lambda p: p.requires_grad, model.parameters()), lr=lr
+    )
+    criterion = nn.CrossEntropyLoss(
+        weight=torch.tensor(
+            [class_weight_dict[i] for i in sorted(class_weight_dict)],
+            dtype=torch.float32,
+            device=device,
+        )
+    )
     history = {"accuracy": [], "val_accuracy": [], "loss": [], "val_loss": []}
     best_val = -1.0
+    epochs = 40
 
-    for epoch in range(EPOCHS):
+    for epoch in range(epochs):
         model.train()
-        total_loss = 0.0
-        total_acc = 0.0
+        tl = ta = 0.0
         steps = 0
-        for img, aug, y in train_ds:
-            img, aug, y = img.to(device), aug.to(device), y.to(device)
+        for img, y in train_ds:
+            img, y = img.to(device), y.to(device)
             optimizer.zero_grad()
-            out1, out2 = model(img, aug)
-            loss = criterion(out1, y) + criterion(out2, y)
+            out = model(img)
+            loss = criterion(out, y)
             loss.backward()
             optimizer.step()
-            total_loss += loss.item()
-            total_acc += (_accuracy(out1, y) + _accuracy(out2, y)) / 2
+            tl += loss.item()
+            ta += (out.argmax(1) == y).float().mean().item()
             steps += 1
-        train_loss = total_loss / max(steps, 1)
-        train_acc = total_acc / max(steps, 1)
-
-        model.eval()
-        val_loss = 0.0
-        val_acc = 0.0
+        vl = va = 0.0
         vsteps = 0
+        model.eval()
         with torch.no_grad():
-            for img, aug, y in val_ds:
-                img, aug, y = img.to(device), aug.to(device), y.to(device)
-                out1, out2 = model(img, aug)
-                loss = criterion(out1, y) + criterion(out2, y)
-                val_loss += loss.item()
-                val_acc += (_accuracy(out1, y) + _accuracy(out2, y)) / 2
+            for img, y in val_ds:
+                img, y = img.to(device), y.to(device)
+                out = model(img)
+                loss = criterion(out, y)
+                vl += loss.item()
+                va += (out.argmax(1) == y).float().mean().item()
                 vsteps += 1
-        val_loss /= max(vsteps, 1)
-        val_acc /= max(vsteps, 1)
-
-        history["accuracy"].append(train_acc)
-        history["val_accuracy"].append(val_acc)
-        history["loss"].append(train_loss)
-        history["val_loss"].append(val_loss)
-        torch.save(
-            model.state_dict(),
-            os.path.join(checkpoint_dir, f"epoch_{epoch + 1:03d}.pt"),
-        )
-        if val_acc >= best_val:
-            best_val = val_acc
-            torch.save(model.state_dict(), os.path.join(run_dir, "best_model.pt"))
+        tl /= max(steps, 1)
+        ta /= max(steps, 1)
+        vl /= max(vsteps, 1)
+        va /= max(vsteps, 1)
+        history["accuracy"].append(ta)
+        history["val_accuracy"].append(va)
+        history["loss"].append(tl)
+        history["val_loss"].append(vl)
+        if va >= best_val:
+            best_val = va
+            torch.save(
+                model.state_dict(), os.path.join(run_dir, f"phase{phase}_best.pt")
+            )
         print(
-            f"epoch {epoch + 1}/{EPOCHS} loss={train_loss:.4f} acc={train_acc:.4f} val_loss={val_loss:.4f} val_acc={val_acc:.4f}"
+            f"phase {phase} epoch {epoch + 1}/{epochs} loss={tl:.4f} acc={ta:.4f} val_loss={vl:.4f} val_acc={va:.4f}"
         )
 
     class History:

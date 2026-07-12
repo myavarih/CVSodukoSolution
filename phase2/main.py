@@ -32,7 +32,7 @@ from phase2.evaluation_utils import (
     set_plot_dir,
     show_wrong_predictions,
 )
-from phase2.fine_tuning_utils import (
+from phase2.training_utils import (
     build_ft_train_dataset,
     build_ft_val_dataset,
     compute_class_weights,

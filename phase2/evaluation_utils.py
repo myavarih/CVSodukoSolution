@@ -71,7 +71,7 @@ def evaluate_dual_branch_model(model, test_ds, y_test, device=None):
         print("=" * 50)
         print(classification_report(y_test, preds))
 
-    fig, axes = plt.subplots(1, 3, figsize=(20, 6))
+    _, axes = plt.subplots(1, 3, figsize=(20, 6))
     for ax, preds, title in zip(
         axes,
         [pred1, pred2, pred_ens],
@@ -96,7 +96,7 @@ def evaluate_dual_branch_model(model, test_ds, y_test, device=None):
     return pred1, pred2, pred_ens
 
 
-def evaluate_finetuned_model(model, ft_test_ds, y_ft_test, x_ft_test, device=None):
+def evaluate_finetuned_model(model, ft_test_ds, y_ft_test, device=None):
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
     model.eval()
@@ -110,7 +110,7 @@ def evaluate_finetuned_model(model, ft_test_ds, y_ft_test, x_ft_test, device=Non
     print("\nClassification Report:")
     print(classification_report(y_ft_test, y_pred))
 
-    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+    _, axes = plt.subplots(1, 2, figsize=(14, 5))
     cm = confusion_matrix(y_ft_test, y_pred)
     sns.heatmap(
         cm,
@@ -148,7 +148,7 @@ def evaluate_finetuned_model(model, ft_test_ds, y_ft_test, x_ft_test, device=Non
 
 
 def show_wrong_predictions(x_ft_test, y_ft_test, y_pred):
-    wrong_idx = np.where(y_pred != y_ft_test)[0]
+    wrong_idx = np.nonzero(y_pred != y_ft_test)[0]
     print(
         f"Wrong predictions: {len(wrong_idx)} / {len(y_ft_test)} ({100 * len(wrong_idx) / len(y_ft_test):.1f}%)"
     )
@@ -156,7 +156,7 @@ def show_wrong_predictions(x_ft_test, y_ft_test, y_pred):
     n = len(show_idx)
     cols = 10
     rows = int(np.ceil(n / cols))
-    fig, axes = plt.subplots(rows, cols, figsize=(cols * 1.8, rows * 2.2))
+    _, axes = plt.subplots(rows, cols, figsize=(cols * 1.8, rows * 2.2))
     axes = axes.flatten()
     for i, idx in enumerate(show_idx):
         ax = axes[i]
