@@ -52,26 +52,55 @@ def _findFonts(required_chars, allowed_prefixes):
 
 def findEnglishFonts():
     allowed_prefixes = (
-        "DejaVu",
-        "Liberation",
-        "Lato",
-        "Ubuntu",
-        "Adwaita",
-        "Carlito",
-        "Caladea",
-        "FreeSans",
-        "FreeSerif",
-        "FreeMono",
-        "Nimbus",
-        "JetBrains Mono",
-        "Caskaydia Mono",
-        "Cascadia Code",
-        "Hack",
-        "Open Sans",
-        "Roboto",
-        "Source Code Pro",
-        "PT Sans",
-        "PT Serif",
+    # Google / modern UI fonts
+    "Inter",
+    "Roboto",
+    "Open Sans",
+    "Poppins",
+    "Montserrat",
+    "Lato",
+    "Nunito",
+    "Nunito Sans",
+    "Manrope",
+    "Work Sans",
+    "DM Sans",
+    "Raleway",
+    "Source Sans",
+    "Source Serif",
+    "IBM Plex",
+    "Fira Sans",
+    "Fira Code",
+    "JetBrains Mono",
+
+    # Microsoft fonts
+    "Arial",
+    "Calibri",
+    "Cambria",
+    "Segoe",
+    "Consolas",
+    "Courier New",
+    "Times New Roman",
+
+    # Adobe / professional fonts
+    "Source Code Pro",
+
+    # Linux common fonts
+    "DejaVu",
+    "Liberation",
+    "Ubuntu",
+    "FreeSans",
+    "FreeSerif",
+    "FreeMono",
+    "Nimbus",
+    "Carlito",
+    "Caladea",
+
+    # Coding fonts
+    "Cascadia",
+    "Hack",
+    "Caskaydia",
+    "Monaco",
+    "Menlo",
     )
     required_chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
     return _findFonts(required_chars, allowed_prefixes)
@@ -89,22 +118,59 @@ def findPersianFonts(allow_fallback=True):
     that might work (though they won't display Arabic script perfectly).
     """
     allowed_prefixes = (
-        "Noto Naskh Arabic",
-        "Noto Sans Arabic",
-        "Noto Kufi Arabic",
-        "Amiri",
-        "Lateef",
-        "Scheherazade",
-        "Katibeh",
-        "Reem Kufi",
-        "Vazirmatn",
-        "Vazir",
-        "Mada",
-        "Cairo",
-        "Jomhuria",
-        "Harmattan",
-        "Aref Ruqaa",
-        "Markazi Text",
+    # Noto Arabic/Persian family
+    "Noto Naskh Arabic",
+    "Noto Sans Arabic",
+    "Noto Serif Arabic",
+    "Noto Kufi Arabic",
+    "Noto Mono",
+    "Noto Serif",
+
+    # Persian specific fonts
+    "Vazirmatn",
+    "Vazir",
+    "Estedad",
+    "Yekan",
+    "Yekan Bakh",
+    "Dana",
+    "Peyda",
+    "Sahel",
+    "Shabnam",
+    "Samim",
+    "Mikhak",
+    "Gandom",
+    "Parastoo",
+
+    # Arabic/Persian Google fonts
+    "Amiri",
+    "Lateef",
+    "Scheherazade",
+    "Scheherazade New",
+    "Cairo",
+    "Mada",
+    "Reem Kufi",
+    "Reem Kufi Ink",
+    "Harmattan",
+    "Katibeh",
+    "Aref Ruqaa",
+    "Markazi Text",
+    "Jomhuria",
+
+    # Traditional Windows Persian fonts
+    "Tahoma",
+    "Arial",
+    "Arial Unicode",
+    "Segoe UI",
+    "Segoe UI Historic",
+    "Traditional Arabic",
+    "Arabic Typesetting",
+    "Simplified Arabic",
+    "Urdu Typesetting",
+
+    # Linux fallback fonts
+    "DejaVu",
+    "Liberation",
+    "Ubuntu",
     )
 
     required_chars = PERSIAN_DIGIT_CHARS
@@ -119,6 +185,8 @@ def findPersianFonts(allow_fallback=True):
             "Liberation",
             "Ubuntu",
             "Noto",
+            "Arial",
+            "Courier",
         )
         fonts = _findFonts(required_chars, fallback_prefixes)
 
@@ -325,9 +393,9 @@ if __name__ == "__main__":
 
     random.seed(42)
 
-    parser = argparse.ArgumentParser(description="Sudoku Solver")
+    parser = argparse.ArgumentParser(description="Sudoku Generator")
     parser.add_argument("-o", "--output", default="sudoku")
-    parser.add_argument("-n", "--number", type=int, default=300)
+    parser.add_argument("-n", "--number", type=int, default=400)
     parser.add_argument(
         "-l",
         "--lang",
@@ -335,6 +403,12 @@ if __name__ == "__main__":
         default="mixed",
         help="Digit script to render on generated boards: English, Farsi, or a "
         "random mix of both per board (default).",
+    )
+    parser.add_argument(
+        "--farsi-ratio",
+        type=float,
+        default=0.5,
+        help="When using 'mixed' mode, ratio of Farsi sudokus (0.0-1.0). Default: 0.5 (50%)",
     )
     args = parser.parse_args()
 
@@ -346,9 +420,9 @@ if __name__ == "__main__":
     os.makedirs(images_dir, exist_ok=True)
     os.makedirs(labels_dir, exist_ok=True)
 
-    jpg_path = os.path.join(images_dir, args.output) + "_{:04}.jpg"
-    dat_path = os.path.join(labels_dir, args.output) + "_{:04}.dat"
-    json_path = os.path.join(labels_dir, args.output) + "_{:04}.json"
+    jpg_path = os.path.join(images_dir, args.output) + "_{:03}.jpg"
+    dat_path = os.path.join(labels_dir, args.output) + "_{:03}.dat"
+    json_path = os.path.join(labels_dir, args.output) + "_{:03}.json"
 
     fonts_by_lang = {}
     if args.lang in ("en", "mixed"):
@@ -378,6 +452,15 @@ if __name__ == "__main__":
         exit(1)
 
     lang_counts = {"en": 0, "fa": 0}
+    
+    # Generate list of languages for mixed mode to ensure ratio
+    if args.lang == "mixed":
+        langs_list = (
+            ["fa"] * int(args.number * args.farsi_ratio) +
+            ["en"] * (args.number - int(args.number * args.farsi_ratio))
+        )
+       
+    
     for i in range(1, args.number + 1):
         for solution in Sudoku(n=3, d=2).solve(shuffle=True):
             break
@@ -393,7 +476,10 @@ if __name__ == "__main__":
             break
 
         if args.lang == "mixed":
-            lang = random.choice(available_langs)
+            lang = langs_list[i - 1]
+            if lang not in available_langs:
+                # Fall back to what's available
+                lang = available_langs[0]
         else:
             lang = args.lang
             if lang not in available_langs:
@@ -402,7 +488,7 @@ if __name__ == "__main__":
                 )
                 break
 
-        font = random.choice(fonts_by_lang[lang])
+        font = fonts_by_lang[lang][i % len(fonts_by_lang[lang])]
         lang_counts[lang] += 1
 
         img, corners = draw(solution, font, lang=lang)

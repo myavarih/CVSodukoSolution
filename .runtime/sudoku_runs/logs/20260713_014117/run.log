@@ -1,0 +1,5 @@
+(104725, 28, 28, 1)
+(22441, 28, 28, 1)
+(22442, 28, 28, 1)
+phase 1 epoch 1/5 loss=1.4065 acc=0.5645 val_loss=0.5998 val_acc=0.8286
+phase 1 epoch 2/5 loss=0.6346 acc=0.8114 val_loss=0.2838 val_acc=0.9181
