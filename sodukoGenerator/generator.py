@@ -164,7 +164,8 @@ def apply_shadow(arr, rng=random):
 
 def apply_noise(arr, rng=random):
     """Add Gaussian noise to simulate camera sensor noise."""
-    noise = rng.normal(0, rng.uniform(2, 8), arr.shape)
+    sigma = rng.uniform(2, 8)
+    noise = np.random.normal(0, sigma, arr.shape)
     return arr + noise
 
 

@@ -7,7 +7,7 @@ BATCH_SIZE = 256
 NUM_CLASSES = 10
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LOCAL_RUNTIME_ROOT = PROJECT_ROOT / ".runtime"
 LOCAL_DATASET_ROOT = PROJECT_ROOT / "phase1" / "npz"
 PLOTS_ROOT = LOCAL_RUNTIME_ROOT / "sudoku_runs" / "plots"

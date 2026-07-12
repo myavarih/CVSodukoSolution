@@ -6,8 +6,8 @@ rng = np.random.default_rng()
 
 def add_grid_edges(img):
     h, w = img.shape
-    color = rng.integers(60, 180)
-    thickness = rng.choice([1, 1, 1, 2, 2, 3, 4])
+    color = int(rng.integers(60, 180))
+    thickness = int(rng.choice([1, 1, 1, 2, 2, 3, 4]))
 
     sides = []
     if rng.random() < 0.5:
@@ -22,13 +22,13 @@ def add_grid_edges(img):
     for side in sides:
         partial = rng.random() < 0.5
         if side in ["left", "right"]:
-            y1 = rng.integers(0, h // 2) if partial else 0
-            y2 = rng.integers(h // 2, h) if partial else h - 1
+            y1 = int(rng.integers(0, h // 2)) if partial else 0
+            y2 = int(rng.integers(h // 2, h)) if partial else h - 1
             x = 0 if side == "left" else w - 1
             cv2.line(img, (x, y1), (x, y2), color, thickness)
         else:
-            x1 = rng.integers(0, w // 2) if partial else 0
-            x2 = rng.integers(w // 2, w) if partial else w - 1
+            x1 = int(rng.integers(0, w // 2)) if partial else 0
+            x2 = int(rng.integers(w // 2, w)) if partial else w - 1
             y = 0 if side == "top" else h - 1
             cv2.line(img, (x1, y), (x2, y), color, thickness)
     return img
@@ -80,9 +80,10 @@ def add_dust(img):
 def add_smudge(img):
     h, w = img.shape
     for _ in range(rng.integers(1, 4)):
-        center = (rng.integers(w), rng.integers(h))
-        radius = rng.integers(1, 3)
-        cv2.circle(img, center, radius, rng.integers(120, 180), -1)
+        center = (int(rng.integers(w)), int(rng.integers(h)))
+        radius = int(rng.integers(1, 3))
+        color = int(rng.integers(120, 180))
+        cv2.circle(img, center, radius, color, -1)
     return img
 
 

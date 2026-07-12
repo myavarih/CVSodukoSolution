@@ -102,7 +102,7 @@ def _main(run_dir, ft_run_dir, plots_root, device):
         "Dataset samples (5 Kaggle datasets + Hoda + empty cells)", fontsize=14
     )
     for row, cls in enumerate(classes):
-        idx = np.where(y_train == cls)[0]
+        idx = np.nonzero(y_train == cls)[0]
         chosen = rng.choice(idx, size=n_per_class, replace=False)
         for col, i in enumerate(chosen):
             ax = axes[row, col]
