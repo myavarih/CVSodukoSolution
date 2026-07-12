@@ -1,0 +1,53 @@
+Loading Kaggle data from npz: /home/emmwhy/Projects/phase1/npz/kaggle_raw.npz
+
+Total from Kaggle datasets: 39,354 samples
+  class 1: 4,486
+  class 2: 4,494
+  class 3: 4,349
+  class 4: 4,374
+  class 5: 4,336
+  class 6: 4,270
+  class 7: 4,432
+  class 8: 4,304
+  class 9: 4,309
+Kaggle digits: 39,354 samples
+Reading Train 60000.cdb …
+Reading Test 20000.cdb …
+Reading RemainingSamples.cdb …
+Hoda loaded: 92,282 samples, classes: [1 2 3 4 5 6 7 8 9]
+Combined digits: 131,636 samples
+Average per digit class: 14626 → generating 14,626 empty cells
+Applying enhance_digit …
+Generating 14,626 empty cells …
+Full dataset: (146262, 28, 28)  labels: (146262,)
+  class 0: 14,626
+  class 1: 14,816
+  class 2: 14,417
+  class 3: 14,683
+  class 4: 14,707
+  class 5: 14,446
+  class 6: 14,524
+  class 7: 14,795
+  class 8: 14,568
+  class 9: 14,680
+train: (102383, 28, 28, 1)  val: (21939, 28, 28, 1)  test: (21940, 28, 28, 1)
+Dataset saved to: /home/emmwhy/Projects/phase1/npz/kaggle_dataset.npz
+(102383, 28, 28, 1)
+(21939, 28, 28, 1)
+(21940, 28, 28, 1)
+phase 1 epoch 1/40 loss=0.7224 acc=0.7632 val_loss=0.1170 val_acc=0.9651
+phase 1 epoch 2/40 loss=0.3014 acc=0.9064 val_loss=0.0830 val_acc=0.9745
+phase 1 epoch 3/40 loss=0.2323 acc=0.9278 val_loss=0.0610 val_acc=0.9813
+phase 1 epoch 4/40 loss=0.2008 acc=0.9378 val_loss=0.0497 val_acc=0.9848
+phase 1 epoch 5/40 loss=0.1858 acc=0.9429 val_loss=0.0529 val_acc=0.9842
+phase 1 epoch 6/40 loss=0.1726 acc=0.9472 val_loss=0.0599 val_acc=0.9802
+phase 1 epoch 7/40 loss=0.1632 acc=0.9491 val_loss=0.0496 val_acc=0.9850
+phase 1 epoch 8/40 loss=0.1522 acc=0.9527 val_loss=0.0416 val_acc=0.9870
+phase 1 epoch 9/40 loss=0.1464 acc=0.9546 val_loss=0.0405 val_acc=0.9878
+phase 1 epoch 10/40 loss=0.1383 acc=0.9568 val_loss=0.0379 val_acc=0.9883
+phase 1 epoch 11/40 loss=0.1353 acc=0.9579 val_loss=0.0348 val_acc=0.9894
+phase 1 epoch 12/40 loss=0.1309 acc=0.9596 val_loss=0.0420 val_acc=0.9873
+phase 1 epoch 13/40 loss=0.1270 acc=0.9607 val_loss=0.0381 val_acc=0.9876
+phase 1 epoch 14/40 loss=0.1240 acc=0.9614 val_loss=0.0309 val_acc=0.9897
+phase 1 epoch 15/40 loss=0.1195 acc=0.9628 val_loss=0.0321 val_acc=0.9898
+phase 1 epoch 16/40 loss=0.1169 acc=0.9637 val_loss=0.0296 val_acc=0.9905

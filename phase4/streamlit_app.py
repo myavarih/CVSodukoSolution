@@ -11,11 +11,11 @@ import streamlit as st
 import torch
 
 if __package__ in (None, ""):
-    repo_root = Path(__file__).resolve().parents[2]
+    repo_root = Path(__file__).resolve().parents[1]
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
 
-from phase1.main import CORNER_LABELS, THRESH_MODE
+from phase1.main import CORNER_LABELS
 from phase2.config import STAGE2_MODEL_PATH
 from phase4.pipeline import PipelineResult, load_digit_model, run_pipeline
 
@@ -35,7 +35,7 @@ def _load_model(model_path: str) -> torch.nn.Module | None:
 with st.sidebar:
     st.header("Configuration")
     model_path = st.text_input("Model path", value=str(STAGE2_MODEL_PATH))
-    st.caption(f"Binarize mode: **{THRESH_MODE}**")
+    st.caption("Binarize mode: **simple_invert**")
     show_raw_cells = st.checkbox("Show raw cell crops (as model sees them)", value=True)
     show_confidence = st.checkbox("Show per-cell confidence heatmap", value=True)
 
@@ -181,7 +181,7 @@ with tab_warp:
         st.subheader("Warped (color)")
         _show(result.warped, use_container_width=True)
     with col2:
-        st.subheader(f"Threshold ({THRESH_MODE})")
+        st.subheader("Threshold (simple_invert)")
         _show(result.warped_thresh, use_container_width=True)
     with col3:
         st.subheader("Binarized / Cleaned (model input)")

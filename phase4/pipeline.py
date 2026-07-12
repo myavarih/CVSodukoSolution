@@ -12,7 +12,6 @@ from PIL import Image
 from phase1.main import (
     CELL_SIZE,
     GRID_SIZE,
-    THRESH_MODE,
     binarize_warped,
     detect_grid,
     load,
@@ -304,7 +303,7 @@ def run_pipeline(
     warped, exif_orientation = _apply_exif_orientation(warped, image_path)
 
     try:
-        warped_thresh, warped_clean = binarize_warped(warped, mode=THRESH_MODE)
+        warped_thresh = warped_clean = binarize_warped(warped)
     except Exception as exc:
         return _partial(
             original=original,
