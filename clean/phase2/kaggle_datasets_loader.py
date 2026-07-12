@@ -123,7 +123,11 @@ def load_all_kaggle_datasets(npz_path: str = KAGGLE_RAW_NPZ_PATH):
     for cls, cnt in zip(unique, counts):
         print(f"  class {cls}: {cnt:,}")
 
-    combined_images = 1.0 - combined_images
+    # Ensure all images are white-on-black by checking corner brightness
+    corners_mean = (combined_images[:, 0, 0] + combined_images[:, 0, -1] + 
+                    combined_images[:, -1, 0] + combined_images[:, -1, -1]) / 4.0
+    mask = corners_mean > 0.5
+    combined_images[mask] = 1.0 - combined_images[mask]
     return combined_images, combined_labels
 
 
