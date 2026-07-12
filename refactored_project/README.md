@@ -2,7 +2,7 @@ What a Project!
 
 ## Run Guide
 
-Phase 2 trains the digit model and saves the final weights to `.runtime/sudoku_runs/stage2_finetune/<run_stamp>/stage2_final.pt`.
+Phase 2 trains the digit model and saves the final weights to `.runtime/sudoku_runs/stage2_finetune/stage2_final.pt`.
 
 Phase 3 solves a 9x9 Sudoku board file:
 

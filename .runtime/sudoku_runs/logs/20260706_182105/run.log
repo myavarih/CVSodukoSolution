@@ -1,0 +1,226 @@
+Loading Kaggle data from npz: /home/emmwhy/Projects/CV_Sudoku_Solution/clean/phase1/npz/kaggle_raw.npz
+
+Total from Kaggle datasets: 43,726 samples
+  class 0: 4,372
+  class 1: 4,486
+  class 2: 4,494
+  class 3: 4,349
+  class 4: 4,374
+  class 5: 4,336
+  class 6: 4,270
+  class 7: 4,432
+  class 8: 4,304
+  class 9: 4,309
+Kaggle digits: 43,726 samples
+Hoda dataset not found at '/home/emmwhy/Projects/CV_Sudoku_Solution/.runtime/hoda_dataset/HodaDatasetReader', cloning reference reader + data …
+Reading Train 60000.cdb …
+Reading Test 20000.cdb …
+Reading RemainingSamples.cdb …
+Hoda loaded: 92,282 samples, classes: [1 2 3 4 5 6 7 8 9]
+Combined digits: 136,008 samples
+Average per digit class: 13600 → generating 13,600 empty cells
+Applying enhance_digit …
+Generating 13,600 empty cells …
+Full dataset: (149608, 28, 28)  labels: (149608,)
+  class 0: 17,972
+  class 1: 14,816
+  class 2: 14,417
+  class 3: 14,683
+  class 4: 14,707
+  class 5: 14,446
+  class 6: 14,524
+  class 7: 14,795
+  class 8: 14,568
+  class 9: 14,680
+train: (104725, 28, 28, 1)  val: (22441, 28, 28, 1)  test: (22442, 28, 28, 1)
+Dataset saved to: /home/emmwhy/Projects/CV_Sudoku_Solution/clean/phase1/npz/kaggle_dataset.npz
+(104725, 28, 28, 1)
+(22441, 28, 28, 1)
+(22442, 28, 28, 1)
+phase 1 epoch 1/40 loss=0.6346 acc=0.7964 val_loss=0.1938 val_acc=0.9350
+phase 1 epoch 2/40 loss=0.2433 acc=0.9239 val_loss=0.1296 val_acc=0.9594
+phase 1 epoch 3/40 loss=0.1893 acc=0.9424 val_loss=0.0577 val_acc=0.9821
+phase 1 epoch 4/40 loss=0.1596 acc=0.9503 val_loss=0.0513 val_acc=0.9846
+phase 1 epoch 5/40 loss=0.1430 acc=0.9558 val_loss=0.0638 val_acc=0.9815
+phase 1 epoch 6/40 loss=0.1313 acc=0.9599 val_loss=0.0433 val_acc=0.9865
+phase 1 epoch 7/40 loss=0.1250 acc=0.9614 val_loss=0.0384 val_acc=0.9883
+phase 1 epoch 8/40 loss=0.1136 acc=0.9650 val_loss=0.0460 val_acc=0.9861
+phase 1 epoch 9/40 loss=0.1124 acc=0.9652 val_loss=0.0334 val_acc=0.9890
+phase 1 epoch 10/40 loss=0.1055 acc=0.9676 val_loss=0.0339 val_acc=0.9892
+phase 1 epoch 11/40 loss=0.1026 acc=0.9684 val_loss=0.0347 val_acc=0.9896
+phase 1 epoch 12/40 loss=0.0999 acc=0.9691 val_loss=0.0323 val_acc=0.9896
+phase 1 epoch 13/40 loss=0.0944 acc=0.9710 val_loss=0.0284 val_acc=0.9909
+phase 1 epoch 14/40 loss=0.0927 acc=0.9720 val_loss=0.0316 val_acc=0.9905
+phase 1 epoch 15/40 loss=0.0899 acc=0.9724 val_loss=0.0320 val_acc=0.9900
+phase 1 epoch 16/40 loss=0.0858 acc=0.9729 val_loss=0.0243 val_acc=0.9925
+phase 1 epoch 17/40 loss=0.0868 acc=0.9734 val_loss=0.0317 val_acc=0.9897
+phase 1 epoch 18/40 loss=0.0822 acc=0.9741 val_loss=0.0297 val_acc=0.9904
+phase 1 epoch 19/40 loss=0.0825 acc=0.9748 val_loss=0.0213 val_acc=0.9931
+phase 1 epoch 20/40 loss=0.0805 acc=0.9754 val_loss=0.0257 val_acc=0.9918
+phase 1 epoch 21/40 loss=0.0810 acc=0.9747 val_loss=0.0218 val_acc=0.9929
+phase 1 epoch 22/40 loss=0.0739 acc=0.9769 val_loss=0.0207 val_acc=0.9932
+phase 1 epoch 23/40 loss=0.0740 acc=0.9772 val_loss=0.0220 val_acc=0.9932
+phase 1 epoch 24/40 loss=0.0747 acc=0.9772 val_loss=0.0228 val_acc=0.9929
+phase 1 epoch 25/40 loss=0.0734 acc=0.9773 val_loss=0.0218 val_acc=0.9935
+phase 1 epoch 26/40 loss=0.0711 acc=0.9784 val_loss=0.0250 val_acc=0.9926
+phase 1 epoch 27/40 loss=0.0735 acc=0.9774 val_loss=0.0181 val_acc=0.9940
+phase 1 epoch 28/40 loss=0.0711 acc=0.9779 val_loss=0.0208 val_acc=0.9942
+phase 1 epoch 29/40 loss=0.0703 acc=0.9780 val_loss=0.0215 val_acc=0.9937
+phase 1 epoch 30/40 loss=0.0672 acc=0.9790 val_loss=0.0218 val_acc=0.9937
+phase 1 epoch 31/40 loss=0.0665 acc=0.9794 val_loss=0.0207 val_acc=0.9932
+phase 1 epoch 32/40 loss=0.0670 acc=0.9792 val_loss=0.0186 val_acc=0.9941
+phase 1 epoch 33/40 loss=0.0650 acc=0.9795 val_loss=0.0248 val_acc=0.9924
+phase 1 epoch 34/40 loss=0.0650 acc=0.9800 val_loss=0.0183 val_acc=0.9942
+phase 1 epoch 35/40 loss=0.0649 acc=0.9798 val_loss=0.0186 val_acc=0.9943
+phase 1 epoch 36/40 loss=0.0649 acc=0.9799 val_loss=0.0204 val_acc=0.9935
+phase 1 epoch 37/40 loss=0.0634 acc=0.9803 val_loss=0.0179 val_acc=0.9942
+phase 1 epoch 38/40 loss=0.0628 acc=0.9806 val_loss=0.0174 val_acc=0.9945
+phase 1 epoch 39/40 loss=0.0604 acc=0.9813 val_loss=0.0182 val_acc=0.9943
+phase 1 epoch 40/40 loss=0.0602 acc=0.9811 val_loss=0.0167 val_acc=0.9952
+Saved best Stage 1 model to /home/emmwhy/Projects/CV_Sudoku_Solution/.runtime/sudoku_runs/stage1_dual_branch/stage1_best.pt
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       1.00      1.00      1.00      2696
+           1       0.99      0.99      0.99      2223
+           2       0.99      0.99      0.99      2162
+           3       0.99      0.99      0.99      2203
+           4       1.00      0.99      1.00      2206
+           5       0.99      1.00      0.99      2167
+           6       0.99      1.00      0.99      2178
+           7       1.00      1.00      1.00      2220
+           8       0.99      1.00      0.99      2185
+           9       1.00      0.99      1.00      2202
+
+    accuracy                           0.99     22442
+   macro avg       0.99      0.99      0.99     22442
+weighted avg       0.99      0.99      0.99     22442
+
+Fine-tune dataset loaded
+  train : (19246, 28, 28, 1)  labels: (19246,)
+  val   : (2406, 28, 28, 1)  labels: (2406,)
+  test  : (2405, 28, 28, 1)  labels: (2405,)
+  classes: [0 1 2 3 4 5 6 7 8 9]
+Class weights:
+  class 0: 0.152
+  class 1: 2.707
+  class 2: 2.636
+  class 3: 2.553
+  class 4: 2.696
+  class 5: 2.644
+  class 6: 2.830
+  class 7: 2.622
+  class 8: 2.480
+  class 9: 2.594
+phase 1 epoch 1/40 loss=0.6092 acc=0.7899 val_loss=0.1067 val_acc=0.9793
+phase 1 epoch 2/40 loss=0.3232 acc=0.9221 val_loss=0.0808 val_acc=0.9863
+phase 1 epoch 3/40 loss=0.2887 acc=0.9408 val_loss=0.0783 val_acc=0.9891
+phase 1 epoch 4/40 loss=0.2683 acc=0.9452 val_loss=0.0698 val_acc=0.9898
+phase 1 epoch 5/40 loss=0.2489 acc=0.9487 val_loss=0.0621 val_acc=0.9922
+phase 1 epoch 6/40 loss=0.2309 acc=0.9544 val_loss=0.0700 val_acc=0.9914
+phase 1 epoch 7/40 loss=0.2216 acc=0.9554 val_loss=0.0570 val_acc=0.9926
+phase 1 epoch 8/40 loss=0.2144 acc=0.9595 val_loss=0.0585 val_acc=0.9898
+phase 1 epoch 9/40 loss=0.2087 acc=0.9609 val_loss=0.0575 val_acc=0.9930
+phase 1 epoch 10/40 loss=0.2035 acc=0.9597 val_loss=0.0531 val_acc=0.9922
+phase 1 epoch 11/40 loss=0.1989 acc=0.9594 val_loss=0.0450 val_acc=0.9941
+phase 1 epoch 12/40 loss=0.1802 acc=0.9639 val_loss=0.0428 val_acc=0.9930
+phase 1 epoch 13/40 loss=0.1825 acc=0.9630 val_loss=0.0519 val_acc=0.9910
+phase 1 epoch 14/40 loss=0.1830 acc=0.9625 val_loss=0.0480 val_acc=0.9938
+phase 1 epoch 15/40 loss=0.1983 acc=0.9606 val_loss=0.0424 val_acc=0.9945
+phase 1 epoch 16/40 loss=0.1841 acc=0.9641 val_loss=0.0434 val_acc=0.9934
+phase 1 epoch 17/40 loss=0.1779 acc=0.9652 val_loss=0.0455 val_acc=0.9941
+phase 1 epoch 18/40 loss=0.1706 acc=0.9674 val_loss=0.0372 val_acc=0.9949
+phase 1 epoch 19/40 loss=0.1813 acc=0.9653 val_loss=0.0356 val_acc=0.9941
+phase 1 epoch 20/40 loss=0.1691 acc=0.9708 val_loss=0.0386 val_acc=0.9941
+phase 1 epoch 21/40 loss=0.1701 acc=0.9679 val_loss=0.0398 val_acc=0.9945
+phase 1 epoch 22/40 loss=0.1632 acc=0.9676 val_loss=0.0479 val_acc=0.9934
+phase 1 epoch 23/40 loss=0.1632 acc=0.9667 val_loss=0.0329 val_acc=0.9949
+phase 1 epoch 24/40 loss=0.1615 acc=0.9703 val_loss=0.0428 val_acc=0.9938
+phase 1 epoch 25/40 loss=0.1613 acc=0.9688 val_loss=0.0356 val_acc=0.9953
+phase 1 epoch 26/40 loss=0.1705 acc=0.9689 val_loss=0.0356 val_acc=0.9945
+phase 1 epoch 27/40 loss=0.1529 acc=0.9715 val_loss=0.0311 val_acc=0.9965
+phase 1 epoch 28/40 loss=0.1547 acc=0.9711 val_loss=0.0329 val_acc=0.9953
+phase 1 epoch 29/40 loss=0.1578 acc=0.9710 val_loss=0.0377 val_acc=0.9941
+phase 1 epoch 30/40 loss=0.1543 acc=0.9668 val_loss=0.0306 val_acc=0.9961
+phase 1 epoch 31/40 loss=0.1527 acc=0.9697 val_loss=0.0387 val_acc=0.9941
+phase 1 epoch 32/40 loss=0.1547 acc=0.9702 val_loss=0.0407 val_acc=0.9934
+phase 1 epoch 33/40 loss=0.1549 acc=0.9688 val_loss=0.0377 val_acc=0.9945
+phase 1 epoch 34/40 loss=0.1493 acc=0.9715 val_loss=0.0366 val_acc=0.9953
+phase 1 epoch 35/40 loss=0.1434 acc=0.9729 val_loss=0.0280 val_acc=0.9965
+phase 1 epoch 36/40 loss=0.1561 acc=0.9709 val_loss=0.0339 val_acc=0.9957
+phase 1 epoch 37/40 loss=0.1614 acc=0.9689 val_loss=0.0278 val_acc=0.9965
+phase 1 epoch 38/40 loss=0.1519 acc=0.9737 val_loss=0.0289 val_acc=0.9961
+phase 1 epoch 39/40 loss=0.1373 acc=0.9740 val_loss=0.0248 val_acc=0.9969
+phase 1 epoch 40/40 loss=0.1504 acc=0.9729 val_loss=0.0302 val_acc=0.9957
+phase 2 epoch 1/40 loss=0.1513 acc=0.9726 val_loss=0.0255 val_acc=0.9969
+phase 2 epoch 2/40 loss=0.1241 acc=0.9756 val_loss=0.0252 val_acc=0.9969
+phase 2 epoch 3/40 loss=0.1404 acc=0.9733 val_loss=0.0250 val_acc=0.9965
+phase 2 epoch 4/40 loss=0.1392 acc=0.9749 val_loss=0.0233 val_acc=0.9969
+phase 2 epoch 5/40 loss=0.1368 acc=0.9746 val_loss=0.0235 val_acc=0.9969
+phase 2 epoch 6/40 loss=0.1273 acc=0.9770 val_loss=0.0236 val_acc=0.9969
+phase 2 epoch 7/40 loss=0.1328 acc=0.9764 val_loss=0.0230 val_acc=0.9969
+phase 2 epoch 8/40 loss=0.1265 acc=0.9755 val_loss=0.0232 val_acc=0.9969
+phase 2 epoch 9/40 loss=0.1330 acc=0.9736 val_loss=0.0236 val_acc=0.9969
+phase 2 epoch 10/40 loss=0.1332 acc=0.9754 val_loss=0.0223 val_acc=0.9969
+phase 2 epoch 11/40 loss=0.1329 acc=0.9740 val_loss=0.0224 val_acc=0.9969
+phase 2 epoch 12/40 loss=0.1316 acc=0.9734 val_loss=0.0230 val_acc=0.9965
+phase 2 epoch 13/40 loss=0.1234 acc=0.9751 val_loss=0.0227 val_acc=0.9965
+phase 2 epoch 14/40 loss=0.1257 acc=0.9774 val_loss=0.0224 val_acc=0.9965
+phase 2 epoch 15/40 loss=0.1282 acc=0.9762 val_loss=0.0227 val_acc=0.9965
+phase 2 epoch 16/40 loss=0.1339 acc=0.9755 val_loss=0.0216 val_acc=0.9969
+phase 2 epoch 17/40 loss=0.1427 acc=0.9727 val_loss=0.0217 val_acc=0.9965
+phase 2 epoch 18/40 loss=0.1199 acc=0.9777 val_loss=0.0216 val_acc=0.9965
+phase 2 epoch 19/40 loss=0.1471 acc=0.9733 val_loss=0.0216 val_acc=0.9965
+phase 2 epoch 20/40 loss=0.1294 acc=0.9742 val_loss=0.0215 val_acc=0.9965
+phase 2 epoch 21/40 loss=0.1270 acc=0.9774 val_loss=0.0219 val_acc=0.9965
+phase 2 epoch 22/40 loss=0.1363 acc=0.9749 val_loss=0.0214 val_acc=0.9965
+phase 2 epoch 23/40 loss=0.1284 acc=0.9768 val_loss=0.0215 val_acc=0.9965
+phase 2 epoch 24/40 loss=0.1262 acc=0.9765 val_loss=0.0215 val_acc=0.9965
+phase 2 epoch 25/40 loss=0.1321 acc=0.9736 val_loss=0.0214 val_acc=0.9965
+phase 2 epoch 26/40 loss=0.1237 acc=0.9764 val_loss=0.0217 val_acc=0.9965
+phase 2 epoch 27/40 loss=0.1306 acc=0.9744 val_loss=0.0212 val_acc=0.9965
+phase 2 epoch 28/40 loss=0.1322 acc=0.9762 val_loss=0.0213 val_acc=0.9965
+phase 2 epoch 29/40 loss=0.1347 acc=0.9751 val_loss=0.0216 val_acc=0.9965
+phase 2 epoch 30/40 loss=0.1426 acc=0.9737 val_loss=0.0216 val_acc=0.9965
+phase 2 epoch 31/40 loss=0.1413 acc=0.9751 val_loss=0.0212 val_acc=0.9965
+phase 2 epoch 32/40 loss=0.1325 acc=0.9752 val_loss=0.0210 val_acc=0.9965
+phase 2 epoch 33/40 loss=0.1235 acc=0.9760 val_loss=0.0208 val_acc=0.9965
+phase 2 epoch 34/40 loss=0.1197 acc=0.9759 val_loss=0.0210 val_acc=0.9965
+phase 2 epoch 35/40 loss=0.1216 acc=0.9770 val_loss=0.0208 val_acc=0.9965
+phase 2 epoch 36/40 loss=0.1331 acc=0.9745 val_loss=0.0214 val_acc=0.9965
+phase 2 epoch 37/40 loss=0.1373 acc=0.9744 val_loss=0.0209 val_acc=0.9965
+phase 2 epoch 38/40 loss=0.1262 acc=0.9758 val_loss=0.0207 val_acc=0.9965
+phase 2 epoch 39/40 loss=0.1247 acc=0.9759 val_loss=0.0210 val_acc=0.9965
+phase 2 epoch 40/40 loss=0.1277 acc=0.9764 val_loss=0.0205 val_acc=0.9965
+Saved best Stage 2 model to /home/emmwhy/Projects/CV_Sudoku_Solution/.runtime/sudoku_runs/stage2_finetune/stage2_final.pt
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       1.00      1.00      1.00      1584
+           1       1.00      0.99      0.99        89
+           2       1.00      0.99      0.99        91
+           3       0.98      0.98      0.98        95
+           4       1.00      1.00      1.00        89
+           5       1.00      1.00      1.00        91
+           6       0.99      0.96      0.98        85
+           7       1.00      1.00      1.00        92
+           8       0.94      0.97      0.95        97
+           9       0.99      0.99      0.99        92
+
+    accuracy                           1.00      2405
+   macro avg       0.99      0.99      0.99      2405
+weighted avg       1.00      1.00      1.00      2405
+
+Wrong predictions: 11 / 2405 (0.5%)
+
+Error breakdown (true class → predicted class):
+  6 → 8 : 3x
+  3 → 8 : 2x
+  8 → 3 : 1x
+  2 → 8 : 1x
+  9 → 3 : 1x
+  8 → 9 : 1x
+  8 → 6 : 1x
+  1 → 0 : 1x

@@ -25,4 +25,5 @@ phase4_exports/
 reports/
 outputs/
 refactored_project/outputs/
-.runtime/
+.runtime/hoda_dataset/
+!.runtime/sudoku_runs/**/*.pt

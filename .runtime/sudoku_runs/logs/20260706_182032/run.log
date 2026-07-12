@@ -1,0 +1,15 @@
+Loading Kaggle data from npz: /home/emmwhy/Projects/CV_Sudoku_Solution/clean/phase1/npz/kaggle_raw.npz
+
+Total from Kaggle datasets: 43,726 samples
+  class 0: 4,372
+  class 1: 4,486
+  class 2: 4,494
+  class 3: 4,349
+  class 4: 4,374
+  class 5: 4,336
+  class 6: 4,270
+  class 7: 4,432
+  class 8: 4,304
+  class 9: 4,309
+Kaggle digits: 43,726 samples
+Hoda dataset not found at '/home/emmwhy/Projects/CV_Sudoku_Solution/.runtime/hoda_dataset/HodaDatasetReader', cloning reference reader + data …
