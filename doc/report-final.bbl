@@ -1,0 +1,240 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated as
+% required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+\datalist[entry]{nyt/global//global/global/global}
+  \entry{kaggle_printed1}{misc}{}{}
+    \name{author}{1}{}{%
+      {{hash=DK}{%
+         family={Dhama},
+         familyi={D\bibinitperiod},
+         given={K.},
+         giveni={K\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{DK1}
+    \strng{fullhash}{DK1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labeldatesource}{nodate}
+    \field{sortinit}{D}
+    \field{sortinithash}{D}
+    \field{title}{Printed Digits Dataset. Kaggle}
+    \verb{url}
+    \verb https://www.kaggle.com/datasets/kshitijdhama/printed-digits-dataset
+    \endverb
+  \endentry
+
+  \entry{kaggle_printed2}{misc}{}{}
+    \name{author}{1}{}{%
+      {{hash=D}{%
+         family={Dhruvmomoman},
+         familyi={D\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{D1}
+    \strng{fullhash}{D1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labeldatesource}{nodate}
+    \field{sortinit}{D}
+    \field{sortinithash}{D}
+    \field{title}{Printed Digits. Kaggle}
+    \verb{url}
+    \verb https://www.kaggle.com/datasets/dhruvmomoman/printed-digits
+    \endverb
+  \endentry
+
+  \entry{source2roboflow}{misc}{}{}
+    \name{author}{1}{}{%
+      {{hash=I}{%
+         family={{IA Topics}},
+         familyi={I\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{I1}
+    \strng{fullhash}{I1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labeldatesource}{nodate}
+    \field{sortinit}{I}
+    \field{sortinithash}{I}
+    \field{howpublished}{Roboflow Universe}
+    \field{title}{Segmentation Sudokus Dataset}
+    \verb{url}
+    \verb https://universe.roboflow.com/iatopics/segmentation_sudokus
+    \endverb
+  \endentry
+
+  \entry{isong2025lightweight}{article}{}{}
+    \name{author}{1}{}{%
+      {{hash=IN}{%
+         family={Isong},
+         familyi={I\bibinitperiod},
+         given={N.},
+         giveni={N\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{IN1}
+    \strng{fullhash}{IN1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labelyear}{2025}
+    \field{labeldatesource}{}
+    \field{sortinit}{I}
+    \field{sortinithash}{I}
+    \field{title}{Building Efficient Lightweight CNN Models}
+    \field{journaltitle}{arXiv preprint arXiv:2501.15547}
+    \field{year}{2025}
+  \endentry
+
+  \entry{kaggle_digits}{misc}{}{}
+    \name{author}{1}{}{%
+      {{hash=KK}{%
+         family={Kapoor},
+         familyi={K\bibinitperiod},
+         given={K.},
+         giveni={K\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{KK1}
+    \strng{fullhash}{KK1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labeldatesource}{nodate}
+    \field{sortinit}{K}
+    \field{sortinithash}{K}
+    \field{title}{Digits. Kaggle}
+    \verb{url}
+    \verb https://www.kaggle.com/datasets/karnikakapoor/digits
+    \endverb
+  \endentry
+
+  \entry{kaggle_stdfonts}{misc}{}{}
+    \name{author}{1}{}{%
+      {{hash=P}{%
+         family={Preatcher},
+         familyi={P\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{P1}
+    \strng{fullhash}{P1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labeldatesource}{nodate}
+    \field{sortinit}{P}
+    \field{sortinithash}{P}
+    \field{title}{Standard Fonts Digit Dataset 0--9. Kaggle}
+    \verb{url}
+    \verb https://www.kaggle.com/datasets/preatcher/standard-fonts-digit-datase
+    \verb t-09
+    \endverb
+  \endentry
+
+  \entry{source3gen}{misc}{}{}
+    \name{author}{1}{}{%
+      {{hash=RF}{%
+         family={Rozet},
+         familyi={R\bibinitperiod},
+         given={F.},
+         giveni={F\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{RF1}
+    \strng{fullhash}{RF1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labeldatesource}{nodate}
+    \field{sortinit}{R}
+    \field{sortinithash}{R}
+    \field{title}{Sudoku Image Generator}
+    \verb{url}
+    \verb https://github.com/francois-rozet/sudoku
+    \endverb
+  \endentry
+
+  \entry{kaggle_synth}{misc}{}{}
+    \name{author}{1}{}{%
+      {{hash=SS}{%
+         family={Subbu},
+         familyi={S\bibinitperiod},
+         given={S.},
+         giveni={S\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{SS1}
+    \strng{fullhash}{SS1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labeldatesource}{nodate}
+    \field{sortinit}{S}
+    \field{sortinithash}{S}
+    \field{title}{Synthetic Character Set. Kaggle}
+    \verb{url}
+    \verb https://www.kaggle.com/datasets/shreyasubbu/synthetic-character-set
+    \endverb
+  \endentry
+
+  \entry{wicht2014camera}{article}{}{}
+    \name{author}{2}{}{%
+      {{hash=WB}{%
+         family={Wicht},
+         familyi={W\bibinitperiod},
+         given={B.},
+         giveni={B\bibinitperiod},
+      }}%
+      {{hash=HJ}{%
+         family={Hennebert},
+         familyi={H\bibinitperiod},
+         given={J.},
+         giveni={J\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{WBHJ1}
+    \strng{fullhash}{WBHJ1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labelyear}{2014}
+    \field{labeldatesource}{}
+    \field{sortinit}{W}
+    \field{sortinithash}{W}
+    \field{title}{Camera-based Sudoku recognition with Deep Belief Network}
+    \field{journaltitle}{Soft Computing and Pattern Recognition (SoCPaR)}
+    \field{year}{2014}
+  \endentry
+
+  \entry{source1repo}{misc}{}{}
+    \name{author}{1}{}{%
+      {{hash=w}{%
+         family={wichtounet},
+         familyi={w\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{w1}
+    \strng{fullhash}{w1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{labeldatesource}{nodate}
+    \field{sortinit}{W}
+    \field{sortinithash}{W}
+    \field{title}{Sudoku Dataset}
+    \verb{url}
+    \verb https://github.com/wichtounet/sudoku_dataset
+    \endverb
+  \endentry
+\enddatalist
+\endinput

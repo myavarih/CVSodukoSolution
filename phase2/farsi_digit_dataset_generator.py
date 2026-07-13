@@ -30,37 +30,36 @@ def find_persian_fonts():
     from fontTools.ttLib import TTFont
     
     allowed_prefixes = (
-        "Noto Naskh Arabic",
-        "Noto Sans Arabic",
-        "Noto Kufi Arabic",
-        "Noto Mono",
-        "Noto Serif",
-        "Amiri",
-        "Lateef",
-        "Scheherazade",
-        "Scheherazade New",
-        "Katibeh",
-        "Reem Kufi",
-        "Reem Kufi Ink",
-        "Vazirmatn",
-        "Vazir",
-        "Mada",
-        "Cairo",
-        "Jomhuria",
-        "Harmattan",
-        "Aref Ruqaa",
-        "Markazi Text",
-        "GE Dinar",
-        "Urdu Typesetting",
-        "Arabic Typesetting",
-        "Simplified Arabic",
-        "Traditional Arabic",
-        "Arabic Transparent",
-        "DejaVu Sans",
-        "DejaVu Serif",
-        "Liberation Sans",
-        "Liberation Serif",
-        "Ubuntu",
+        "Anjoman",
+        "Aviny",
+        "AzarMehr",
+        "Badee",
+        "Bahman",
+        "Bidad",
+        "Bonyade Koodak",
+        "Dana",
+        "Darab",
+        "Dibaj",
+        "Doran",
+        "Dorna",
+        "Falsafeh",
+        "Farang",
+        "Farhang",
+        "Gofteh",
+        "Gohar",
+        "Hasti",
+        "Hilda",
+        "IranNastaliq",
+        "IRANSans",
+        "IRANYekan",
+        "Kahroba",
+        "Kalameh",
+        "Kenaar",
+        "Leila",
+        "Liana",
+        "Mahoor",
+        "Modam",
+        "Morabba",
     )
     
     required_chars = PERSIAN_DIGIT_CHARS
@@ -72,7 +71,7 @@ def find_persian_fonts():
         try:
             props = fm.FontProperties(fname=font_path)
             family = props.get_name()
-            if not family or not any(family.startswith(prefix) for prefix in allowed_prefixes):
+            if not family or family not in allowed_prefixes:
                 continue
             
             tt = TTFont(font_path)
@@ -181,8 +180,21 @@ def apply_random_contrast(img, factor_range=(0.8, 1.2)):
 
 def resize_to_target(img, target_size=28):
     """Resize image to target size with padding."""
+    # Crop to bounding box to remove font-specific and rotation padding
+    # Threshold at 128 to ignore background noise
+    _, thresh = cv2.threshold(img, 128, 255, cv2.THRESH_BINARY_INV)
+    coords = cv2.findNonZero(thresh)
+    if coords is not None:
+        x, y, w_box, h_box = cv2.boundingRect(coords)
+        x = max(0, x - 2)
+        y = max(0, y - 2)
+        w_box = min(img.shape[1] - x, w_box + 4)
+        h_box = min(img.shape[0] - y, h_box + 4)
+        img = img[y:y+h_box, x:x+w_box]
+
     h, w = img.shape
-    scale = min(target_size * 0.8 / h, target_size * 0.8 / w)
+    # Scale to 75% of target size (reduces empty space significantly)
+    scale = min(target_size * 0.75 / h, target_size * 0.75 / w)
     new_h, new_w = int(h * scale), int(w * scale)
     
     resized = cv2.resize(img, (new_w, new_h), interpolation=cv2.INTER_AREA)
@@ -198,7 +210,7 @@ def resize_to_target(img, target_size=28):
 
 def generate_farsi_digit_dataset(
     output_dir: str,
-    num_samples_per_digit: int = 1000,
+    num_samples_per_digit: int = 4372,
     target_size: int = 28,
     apply_augmentation: bool = True,
     random_seed: int = 42,
@@ -236,7 +248,7 @@ def generate_farsi_digit_dataset(
     
     print(f"\n📝 Generating {num_samples_per_digit} samples per digit...")
     
-    for digit in range(10):
+    for digit in range(1, 10):
         print(f"\n  Digit {digitToChar(digit)} ({digit}/9):")
         
         digit_images = []
@@ -264,6 +276,9 @@ def generate_farsi_digit_dataset(
                 
                 # Resize to target
                 img = resize_to_target(img, target_size=target_size)
+                
+                # Invert to white digit on black background
+                img = 255 - img
                 
                 digit_images.append(img)
                 all_images.append(img)
@@ -294,7 +309,7 @@ def generate_farsi_digit_dataset(
     os.makedirs(samples_dir, exist_ok=True)
     
     print(f"\n🖼️  Saving sample images...")
-    for digit in range(10):
+    for digit in range(1, 10):
         digit_mask = labels == digit
         digit_indices = np.where(digit_mask)[0]
         
@@ -320,8 +335,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--num-samples",
         type=int,
-        default=1000,
-        help="Number of samples per digit (default: 1000)",
+        default=4372,
+        help="Number of samples per digit (default: 4372)",
     )
     parser.add_argument(
         "--target-size",

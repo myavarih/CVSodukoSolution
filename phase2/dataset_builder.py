@@ -31,8 +31,11 @@ def build_dataset(
     """
 
     kaggle_images, kaggle_labels = load_all_kaggle_datasets()
+    print(f"Kaggle digits: {len(kaggle_images):,} samples")
+    
     if include_farsi:
         farsi_images, farsi_labels = load_farsi_dataset(farsi_dataset_path)
+        print(f"Farsi digits: {len(farsi_images):,} samples")
 
         kaggle_images = np.concatenate(
             [kaggle_images, farsi_images],
@@ -43,7 +46,8 @@ def build_dataset(
             [kaggle_labels, farsi_labels],
             axis=0
         )
-    print(f"Kaggle digits: {len(kaggle_images):,} samples")
+    else:
+        print("Farsi digits skipped.")
 
     # Hoda dataset loading removed - use generated Farsi digits instead
     # See: farsi_digit_dataset_generator.py for generating Farsi digit dataset

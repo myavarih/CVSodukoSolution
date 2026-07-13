@@ -30,9 +30,7 @@ def _findFonts(required_chars, allowed_prefixes):
         try:
             props = fm.FontProperties(fname=font)
             family = props.get_name()
-            if not family or not any(
-                family.startswith(prefix) for prefix in allowed_prefixes
-            ):
+            if not family or family not in allowed_prefixes:
                 continue
 
             tt = TTFont(font)
@@ -52,55 +50,16 @@ def _findFonts(required_chars, allowed_prefixes):
 
 def findEnglishFonts():
     allowed_prefixes = (
-    # Google / modern UI fonts
-    "Inter",
-    "Roboto",
-    "Open Sans",
-    "Poppins",
-    "Montserrat",
-    "Lato",
-    "Nunito",
-    "Nunito Sans",
-    "Manrope",
-    "Work Sans",
-    "DM Sans",
-    "Raleway",
-    "Source Sans",
-    "Source Serif",
-    "IBM Plex",
-    "Fira Sans",
-    "Fira Code",
-    "JetBrains Mono",
-
-    # Microsoft fonts
-    "Arial",
-    "Calibri",
-    "Cambria",
-    "Segoe",
-    "Consolas",
-    "Courier New",
-    "Times New Roman",
-
-    # Adobe / professional fonts
-    "Source Code Pro",
-
-    # Linux common fonts
-    "DejaVu",
-    "Liberation",
-    "Ubuntu",
-    "FreeSans",
-    "FreeSerif",
-    "FreeMono",
-    "Nimbus",
-    "Carlito",
-    "Caladea",
-
-    # Coding fonts
-    "Cascadia",
-    "Hack",
-    "Caskaydia",
-    "Monaco",
-    "Menlo",
+        "Adwaita Mono",
+        "Adwaita Sans",
+        "iA Writer Duo S",
+        "JetBrains Mono",
+        "Liberation Mono",
+        "Liberation Sans",
+        "Nimbus Roman",
+        "Nimbus Sans",
+        "Roboto",
+        "Source Sans Pro",
     )
     required_chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
     return _findFonts(required_chars, allowed_prefixes)
@@ -118,59 +77,36 @@ def findPersianFonts(allow_fallback=True):
     that might work (though they won't display Arabic script perfectly).
     """
     allowed_prefixes = (
-    # Noto Arabic/Persian family
-    "Noto Naskh Arabic",
-    "Noto Sans Arabic",
-    "Noto Serif Arabic",
-    "Noto Kufi Arabic",
-    "Noto Mono",
-    "Noto Serif",
-
-    # Persian specific fonts
-    "Vazirmatn",
-    "Vazir",
-    "Estedad",
-    "Yekan",
-    "Yekan Bakh",
-    "Dana",
-    "Peyda",
-    "Sahel",
-    "Shabnam",
-    "Samim",
-    "Mikhak",
-    "Gandom",
-    "Parastoo",
-
-    # Arabic/Persian Google fonts
-    "Amiri",
-    "Lateef",
-    "Scheherazade",
-    "Scheherazade New",
-    "Cairo",
-    "Mada",
-    "Reem Kufi",
-    "Reem Kufi Ink",
-    "Harmattan",
-    "Katibeh",
-    "Aref Ruqaa",
-    "Markazi Text",
-    "Jomhuria",
-
-    # Traditional Windows Persian fonts
-    "Tahoma",
-    "Arial",
-    "Arial Unicode",
-    "Segoe UI",
-    "Segoe UI Historic",
-    "Traditional Arabic",
-    "Arabic Typesetting",
-    "Simplified Arabic",
-    "Urdu Typesetting",
-
-    # Linux fallback fonts
-    "DejaVu",
-    "Liberation",
-    "Ubuntu",
+        "Anjoman",
+        "Aviny",
+        "AzarMehr",
+        "Badee",
+        "Bahman",
+        "Bidad",
+        "Bonyade Koodak",
+        "Dana",
+        "Darab",
+        "Dibaj",
+        "Doran",
+        "Dorna",
+        "Falsafeh",
+        "Farang",
+        "Farhang",
+        "Gofteh",
+        "Gohar",
+        "Hasti",
+        "Hilda",
+        "IranNastaliq",
+        "IRANSans",
+        "IRANYekan",
+        "Kahroba",
+        "Kalameh",
+        "Kenaar",
+        "Leila",
+        "Liana",
+        "Mahoor",
+        "Modam",
+        "Morabba",
     )
 
     required_chars = PERSIAN_DIGIT_CHARS
@@ -408,7 +344,7 @@ if __name__ == "__main__":
         "--farsi-ratio",
         type=float,
         default=0.5,
-        help="When using 'mixed' mode, ratio of Farsi sudokus (0.0-1.0). Default: 0.5 (50%)",
+        help="When using 'mixed' mode, ratio of Farsi sudokus (0.0-1.0). Default: 0.5 (50%%)",
     )
     args = parser.parse_args()
 

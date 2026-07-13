@@ -1,0 +1,50 @@
+No cached npz found at /home/emmwhy/Projects/CV_Sudoku_Solution/phase1/npz/kaggle_raw.npz, downloading from Kaggle …
+Loading Kaggle dataset: kshitijdhama/printed-digits-dataset …
+  Downloaded to: /home/emmwhy/.cache/kagglehub/datasets/kshitijdhama/printed-digits-dataset/versions/66
+  Loaded 5,658 samples, classes: [1 2 3 4 5 6 7 8 9]
+Loading Kaggle dataset: dhruvmomoman/printed-digits …
+  Downloaded to: /home/emmwhy/.cache/kagglehub/datasets/dhruvmomoman/printed-digits/versions/1
+  Loaded 5,085 samples, classes: [1 2 3 4 5 6 7 8 9]
+Loading Kaggle dataset: preatcher/standard-fonts-digit-dataset-09 …
+  Downloaded to: /home/emmwhy/.cache/kagglehub/datasets/preatcher/standard-fonts-digit-dataset-09/versions/1
+  Loaded 10,323 samples, classes: [1 2 3 4 5 6 7 8 9]
+Loading Kaggle dataset: shreyasubbu/synthetic-character-set …
+  Downloaded to: /home/emmwhy/.cache/kagglehub/datasets/shreyasubbu/synthetic-character-set/versions/1
+  WARNING: No digit images found in 'shreyasubbu/synthetic-character-set'
+Loading Kaggle dataset: karnikakapoor/digits …
+  Downloaded to: /home/emmwhy/.cache/kagglehub/datasets/karnikakapoor/digits/versions/4
+  Loaded 18,288 samples, classes: [1 2 3 4 5 6 7 8 9]
+Kaggle raw data saved to: /home/emmwhy/Projects/CV_Sudoku_Solution/phase1/npz/kaggle_raw.npz
+
+Total from Kaggle datasets: 39,354 samples
+  class 1: 4,486
+  class 2: 4,494
+  class 3: 4,349
+  class 4: 4,374
+  class 5: 4,336
+  class 6: 4,270
+  class 7: 4,432
+  class 8: 4,304
+  class 9: 4,309
+Kaggle digits: 49,354 samples
+Combined digits: 49,354 samples
+💡 Tip: To add Farsi digit data, run farsi_digit_dataset_generator.py
+Average per digit class: 4935 → generating 4,935 empty cells
+Applying enhance_digit …
+Generating 4,935 empty cells …
+Full dataset: (54289, 28, 28)  labels: (54289,)
+  class 0: 5,935
+  class 1: 5,486
+  class 2: 5,494
+  class 3: 5,349
+  class 4: 5,374
+  class 5: 5,336
+  class 6: 5,270
+  class 7: 5,432
+  class 8: 5,304
+  class 9: 5,309
+train: (38002, 28, 28, 1)  val: (8143, 28, 28, 1)  test: (8144, 28, 28, 1)
+Dataset saved to: /home/emmwhy/Projects/CV_Sudoku_Solution/phase1/npz/kaggle_dataset.npz
+(38002, 28, 28, 1)
+(8143, 28, 28, 1)
+(8144, 28, 28, 1)
