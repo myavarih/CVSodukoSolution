@@ -14,7 +14,7 @@
 \title{Computer Vision based Automatic Sudoku Recognition and Solving System}
 
 \author{
-	\authorstyle{Mohammad Yavari \& Mahdi TaghiDoolabi}
+	\authorstyle{Mohammad Yavari - 402522229 \& Mahdi TaghiDoolabi - 402521108}
 	\newline\newline
 	\institution{
 		Iran University of Science and Technology (IUST) \\
@@ -880,10 +880,10 @@ the \texttt{CPUExecutionProvider} from \texttt{onnxruntime}.
 
 \begin{lstlisting}[breaklines=true, basicstyle=\ttfamily\footnotesize, language=bash]
 # Phase 1: Grid detection and cell extraction
-cd clean && python -m phase1.main
+python -m phase1.main
 
 # Phase 1 -> NPZ: Build labeled cell dataset
-cd clean && python -m phase1.make_npz
+python -m phase1.make_npz
 
 # Phase 2: Train digit recognition model
 python -m phase2.main

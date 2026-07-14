@@ -76,7 +76,7 @@ python -m phase4.main path/to/sudoku_image.jpg -o solved.png
 ### 5️⃣ Streamlit Web App
 Launch the interactive web interface in your browser:
 ```bash
-streamlit run clean/phase4/streamlit_app.py
+streamlit run phase4/streamlit_app.py
 ```
 
 ### 6️⃣ Benchmarking & Export

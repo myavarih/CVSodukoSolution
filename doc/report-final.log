@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2026/dev/Arch Linux) (preloaded format=pdflatex 2026.1.8)  13 JUL 2026 19:45
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2026/dev/Arch Linux) (preloaded format=pdflatex 2026.1.8)  14 JUL 2026 13:11
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1632,11 +1632,6 @@ File: lstlang1.sty 2024/09/23 1.10c listings language file
 File: lstlang1.sty 2024/09/23 1.10c listings language file
 )
 
-LaTeX Font Warning: Font shape `T1/cmtt/bx/n' in size <8> not available
-(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 883.
-
-
-
 [19{/usr/share/texmf-dist/fonts/enc/dvips/xcharter/xch1_co4ru4.enc}]
 
 enddocument/afterlastpage (AED): lastpage setting LastPage.
@@ -1650,10 +1645,10 @@ Package logreq Info: Writing requests to 'report-final.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 33687 strings out of 475159
- 665002 string characters out of 5766697
- 1539146 words of memory out of 5000000
- 55851 multiletter control sequences out of 15000+600000
+ 33684 strings out of 475159
+ 664955 string characters out of 5766697
+ 1533194 words of memory out of 5000000
+ 55848 multiletter control sequences out of 15000+600000
  709418 words of font info for 274 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  84i,15n,99p,1880b,1736s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -1676,7 +1671,7 @@ exmf-dist/fonts/type1/public/cm-super/sfsx1000.pfb></usr/share/texmf-dist/fonts
 /type1/public/cm-super/sftt0800.pfb></usr/share/texmf-dist/fonts/type1/public/c
 m-super/sftt1000.pfb></usr/share/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb
 ></usr/share/texmf-dist/fonts/type1/urw/helvetic/uhvro8a.pfb>
-Output written on report-final.pdf (19 pages, 4760440 bytes).
+Output written on report-final.pdf (19 pages, 4760638 bytes).
 PDF statistics:
  342 PDF objects out of 1000 (max. 8388607)
  184 compressed objects within 2 object streams
